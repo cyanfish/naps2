@@ -41,6 +41,7 @@ public class AutoSaverTests : ContextualTests
             ImageContext,
             new UiImageList(),
             new NameManager(),
+            ScanningContext,
             new WriteAccessManager(new StubSandboxBackend(), _errorOutput)
         );
     }
