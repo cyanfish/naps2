@@ -12,7 +12,6 @@ cleanup:
   - /lib64/*.a
   - /lib/*.la
   - /lib/cmake
-  - /lib/debug
   - /lib/pkgconfig
   - /share/doc
   - /share/man
@@ -55,6 +54,8 @@ modules:
   - name: leptonica
     buildsystem: cmake-ninja
     builddir: true
+    license-files:
+      - leptonica-license.txt
     sources:
       - type: git
         url: https://github.com/DanBloomberg/leptonica
@@ -126,9 +127,9 @@ modules:
       - mkdir -p /app/bin
       - dotnet publish NAPS2.App.Gtk -c Release -r $RUNTIME --self-contained /p:DebugType=None /p:DebugSymbols=false --source ./nuget-sources
       - cp -r --remove-destination /run/build/main/NAPS2.App.Gtk/bin/Release/net10.0/$RUNTIME/publish/. /app/bin/
-      - install -Dm644 com.naps2.Naps2.png /app/share/icons/hicolor/128x128/apps/com.naps2.Naps2.png
-      - install -Dm644 com.naps2.Naps2.metainfo.xml /app/share/metainfo/com.naps2.Naps2.metainfo.xml
-      - install -Dm644 com.naps2.Naps2.desktop /app/share/applications/com.naps2.Naps2.desktop
+      - install -Dm644 NAPS2.Setup/config/linux/com.naps2.Naps2.png /app/share/icons/hicolor/256x256/apps/com.naps2.Naps2.png
+      - install -Dm644 NAPS2.Setup/config/linux/com.naps2.Naps2.metainfo.xml /app/share/metainfo/com.naps2.Naps2.metainfo.xml
+      - install -Dm644 NAPS2.Setup/config/linux/com.naps2.Naps2.desktop /app/share/applications/com.naps2.Naps2.desktop
     cleanup:
       - /bin/_linuxarm/tesseract
       - /bin/_linux/tesseract
@@ -136,12 +137,6 @@ modules:
       - type: git
         path: ../../../../../..
       - nuget-sources.json
-      - type: file
-        path: com.naps2.Naps2.png
-      - type: file
-        path: com.naps2.Naps2.metainfo.xml
-      - type: file
-        path: com.naps2.Naps2.desktop
 finish-args:
   # GUI
   - --socket=wayland
@@ -151,8 +146,7 @@ finish-args:
   - --device=all
   # Network scanning
   - --share=network
-  # We need /usr access to read host-installed SANE backends
-  # CLI/batch scanning might also need read/write access to arbitrary folders without being able to use a portal
+  # CLI/batch scanning, date placeholders, etc. need read/write access to arbitrary folders without being able to use a portal
   - --filesystem=host
   # App data
   - --filesystem=xdg-config/naps2

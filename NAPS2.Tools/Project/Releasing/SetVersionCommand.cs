@@ -31,6 +31,17 @@ public class SetVersionCommand : ICommand<SetVersionOptions>
             @"(<key>CFBundleShortVersionString</key>\r?\n    <string>).*(</string>)",
             $"${{1}}{versionNumber}${{2}}");
 
+        var metaInfo = Path.Combine(Paths.SetupLinux, "com.naps2.Naps2.metainfo.xml");
+        if (!File.ReadAllText(metaInfo).Contains($"<release version=\"{versionName}\""))
+        {
+            var date = DateTime.Now.ToString("yyyy-MM-dd");
+            var type = versionName.Contains('b') ? " type=\"development\"" : "";
+            ReplaceInFile(
+                metaInfo,
+                @"(<releases>(\r?\n))([ \t]*)",
+                $"${{1}}${{3}}<release version=\"{versionName}\" date=\"{date}\"{type}/>${{2}}${{3}}");
+        }
+
         Output.OperationEnd("Version set.");
         return 0;
     }
