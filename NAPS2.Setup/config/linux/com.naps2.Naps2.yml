@@ -73,8 +73,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/tesseract-ocr/tesseract
-        tag: 5.5.0
-        commit: 64eab6c457b2337dd690746a5fde5c222b40d5f8
+        tag: 5.5.5
+        commit: 4292f6890aa86ef64eba32090358f40f69dd6d28
   - name: avahi
     buildsystem: autotools
     config-opts:
@@ -105,8 +105,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/alexpevzner/sane-airscan
-        tag: 0.99.37
-        commit: 03eddd0d8058c482462bccabadad0e56e8400cb4
+        tag: 0.99.38
+        commit: 9da18d88c88f542671b24fc0433dd7d69dcb0132
   - name: main
     buildsystem: simple
     build-options:
