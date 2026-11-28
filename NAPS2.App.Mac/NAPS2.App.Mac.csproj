@@ -18,6 +18,7 @@
 
   <Import Project="..\NAPS2.Setup\targets\CommonTargets.targets" />
   <Import Project="..\NAPS2.Setup\targets\SdkUsers.targets" />
+  <Import Project="..\NAPS2.Setup\targets\PublishExclusions.targets" />
   <Import Project="..\NAPS2.Setup\targets\ReadyToRun.Mac.targets" Condition="'$(Configuration)' == 'Release'" />
   
   <ItemGroup>
