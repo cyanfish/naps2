@@ -22,6 +22,14 @@
         <TrimmableAssembly Include="GrpcDotNetNamedPipes" />
     </ItemGroup>
 
+    <!-- ReadyToRun uses the embedded trimmer descriptors to precompile methods only called by the runtime (e.g. in
+         CoreLib). Without them, those methods are JIT compiled at startup. -->
+    <Target Name="Naps2KeepTrimmerDescriptors" AfterTargets="PrepareForILLink">
+        <PropertyGroup>
+            <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --strip-descriptors false</_ExtraTrimmerArgs>
+        </PropertyGroup>
+    </Target>
+
     <!-- Removes the files (matched by name prefix) from the published output and from the generated deps.json. -->
     <Target Name="Naps2ExcludeRuntimeFiles" AfterTargets="ResolveRuntimePackAssets"
             Condition="'$(_IsPublishing)' == 'true'">
