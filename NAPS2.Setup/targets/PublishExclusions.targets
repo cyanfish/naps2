@@ -10,6 +10,18 @@
         <_Naps2UsedRuntimeResources>PresentationCore|PresentationFramework|UIAutomationTypes</_Naps2UsedRuntimeResources>
     </PropertyGroup>
 
+    <!-- With TrimMode=partial, only assemblies marked as trimmable are trimmed. These dependencies don't rely on
+         reflection that could break. Any of their types used by our XmlSerializer need a DynamicDependency. -->
+    <ItemGroup>
+        <TrimmableAssembly Include="SixLabors.Fonts" />
+        <TrimmableAssembly Include="zxing" />
+        <TrimmableAssembly Include="Makaretu.Dns" />
+        <TrimmableAssembly Include="Makaretu.Dns.Multicast.New" />
+        <TrimmableAssembly Include="StandardSocketsHttpHandler" />
+        <TrimmableAssembly Include="Grpc.Core.Api" />
+        <TrimmableAssembly Include="GrpcDotNetNamedPipes" />
+    </ItemGroup>
+
     <!-- Removes the files (matched by name prefix) from the published output and from the generated deps.json. -->
     <Target Name="Naps2ExcludeRuntimeFiles" AfterTargets="ResolveRuntimePackAssets"
             Condition="'$(_IsPublishing)' == 'true'">
