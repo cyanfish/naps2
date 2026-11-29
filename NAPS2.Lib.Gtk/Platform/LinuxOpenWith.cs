@@ -80,38 +80,38 @@ public class LinuxOpenWith : IOpenWith
 
     public bool UsesSystemPicker => File.Exists("/.flatpak-info");
 
-    public void OpenWithSystemPicker(IEnumerable<string> filePaths)
+    public async Task<bool> OpenWithSystemPicker(string filePath)
     {
-        foreach (var path in filePaths)
+        using var request = new PortalRequest();
+        CallOpenFile(request, filePath);
+        var response = await request.Response;
+        if (response == PortalResponse.Other)
         {
-            OpenFileWithPortal(path);
+            Log.Error($"OpenURI portal request failed for {filePath}");
         }
+        return response == PortalResponse.Success;
     }
 
-    private static void OpenFileWithPortal(string path)
+    private static void CallOpenFile(PortalRequest request, string filePath)
     {
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite);
+        using var stream = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite);
         using var fdList = new GLib.UnixFDList();
         int fdIndex = fdList.Append((int) stream.SafeFileHandle.DangerousGetHandle());
         using var parentWindow = new GLib.Variant("");
         using var fd = new GLib.Variant(g_variant_new_handle(fdIndex));
+        using var handleToken = new GLib.Variant(request.HandleToken);
         using var ask = new GLib.Variant(true);
         using var writable = new GLib.Variant(true);
         using var options = new GLib.Variant(new Dictionary<string, GLib.Variant>
         {
+            ["handle_token"] = handleToken,
             ["ask"] = ask,
             ["writable"] = writable
         });
         using var args = GLib.Variant.NewTuple([parentWindow, fd, options]);
-        var conn = g_bus_get_sync(G_BUS_TYPE_SESSION, IntPtr.Zero, out var error);
-        if (conn == IntPtr.Zero)
-        {
-            throw new GLib.GException(error);
-        }
-        var reply = g_dbus_connection_call_with_unix_fd_list_sync(conn, "org.freedesktop.portal.Desktop",
-            "/org/freedesktop/portal/desktop", "org.freedesktop.portal.OpenURI", "OpenFile", args.Handle,
-            IntPtr.Zero, 0, 5000, fdList.Handle, IntPtr.Zero, IntPtr.Zero, out error);
-        g_object_unref(conn);
+        var reply = g_dbus_connection_call_with_unix_fd_list_sync(request.Connection, PortalRequest.BUS_NAME,
+            PortalRequest.OBJECT_PATH, "org.freedesktop.portal.OpenURI", "OpenFile", args.Handle, IntPtr.Zero, 0,
+            5000, fdList.Handle, IntPtr.Zero, IntPtr.Zero, out var error);
         if (reply == IntPtr.Zero)
         {
             throw new GLib.GException(error);

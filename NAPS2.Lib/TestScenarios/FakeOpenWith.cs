@@ -20,6 +20,6 @@ internal class FakeOpenWith(IOpenWith inner, TestScenarioSetup setup) : IOpenWit
 
     public bool UsesSystemPicker => setup.FakeOpenWith == null && inner.UsesSystemPicker;
 
-    public void OpenWithSystemPicker(IEnumerable<string> filePaths) => inner.OpenWithSystemPicker(filePaths);
+    public Task<bool> OpenWithSystemPicker(string filePath) => inner.OpenWithSystemPicker(filePath);
 }
 #endif

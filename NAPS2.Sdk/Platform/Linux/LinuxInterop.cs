@@ -53,6 +53,21 @@ internal static class LinuxInterop
         string objectPath, string interfaceName, string methodName, IntPtr parameters, IntPtr replyType, int flags,
         int timeoutMsec, IntPtr fdList, IntPtr outFdList, IntPtr cancellable, out IntPtr error);
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    public delegate void GDBusSignalCallback(IntPtr connection, IntPtr senderName, IntPtr objectPath,
+        IntPtr interfaceName, IntPtr signalName, IntPtr parameters, IntPtr userData);
+
+    [DllImport("libgio-2.0.so.0")]
+    public static extern uint g_dbus_connection_signal_subscribe(IntPtr connection, string sender,
+        string interfaceName, string member, string objectPath, string? arg0, int flags,
+        GDBusSignalCallback callback, IntPtr userData, IntPtr userDataFreeFunc);
+
+    [DllImport("libgio-2.0.so.0")]
+    public static extern void g_dbus_connection_signal_unsubscribe(IntPtr connection, uint subscriptionId);
+
+    [DllImport("libgio-2.0.so.0")]
+    public static extern IntPtr g_dbus_connection_get_unique_name(IntPtr connection);
+
     [DllImport("libglib-2.0.so.0")]
     public static extern IntPtr g_variant_new_handle(int value);
 

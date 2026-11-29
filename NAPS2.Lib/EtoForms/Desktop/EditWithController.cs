@@ -63,15 +63,7 @@ public class EditWithController(
     {
         if (openWith.UsesSystemPicker)
         {
-            var tempFilePaths = StartEditorSessions(selection);
-            try
-            {
-                openWith.OpenWithSystemPicker(tempFilePaths);
-            }
-            catch (Exception ex)
-            {
-                errorOutput.DisplayError(ex.Message, ex);
-            }
+            EditWithSystemPicker(selection.ToList()).AssertNoAwait();
             return;
         }
         var pickForm = formFactory.Create<EditWithForm>();
@@ -89,24 +81,35 @@ public class EditWithController(
         }
     }
 
-    private List<string> StartEditorSessions(IEnumerable<UiImage> selection)
+    private async Task EditWithSystemPicker(List<UiImage> selection)
     {
-        var tempFilePaths = new List<string>();
-        foreach (var uiImage in selection)
+        foreach (var uiImage in selection.Where(x => !x.IsDisposed))
         {
-            if (!uiImage.IsDisposed)
+            try
             {
-                var editorSession = new ExternalEditorSession(scanningContext, imageList, uiImage);
-                uiImage.EditorSessions.Add(editorSession);
-                tempFilePaths.Add(editorSession.TempFilePath);
+                if (!await openWith.OpenWithSystemPicker(StartEditorSession(uiImage)))
+                {
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                errorOutput.DisplayError(ex.Message, ex);
+                return;
             }
         }
-        return tempFilePaths;
+    }
+
+    private string StartEditorSession(UiImage uiImage)
+    {
+        var editorSession = new ExternalEditorSession(scanningContext, imageList, uiImage);
+        uiImage.EditorSessions.Add(editorSession);
+        return editorSession.TempFilePath;
     }
 
     private void EditWithPath(string appPath, IEnumerable<UiImage> selection)
     {
-        var tempFilePaths = StartEditorSessions(selection);
+        var tempFilePaths = selection.Where(x => !x.IsDisposed).Select(StartEditorSession).ToList();
         try
         {
             openWith.OpenWith(appPath, tempFilePaths);
