@@ -15,4 +15,5 @@ public class StubSandboxBackend : ISandboxBackend
     public bool PromptForAccess(string dirPath) => false;
     public bool IsMappedToSandbox(string dirPath) => true;
     public string GetHostPath(string path) => path;
+    public bool IsPrivatePathInSandbox(string path) => false;
 }

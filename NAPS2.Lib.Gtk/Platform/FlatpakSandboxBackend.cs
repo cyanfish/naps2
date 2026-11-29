@@ -71,11 +71,24 @@ public class FlatpakSandboxBackend : ISandboxBackend
     public string GetHostPath(string path) =>
         TryGetHostPath(path, out var hostPath) ? hostPath : path;
 
+    public bool IsPrivatePathInSandbox(string path)
+    {
+        if (path == _docRoot || path.StartsWith(_docRoot + "/"))
+        {
+            return false;
+        }
+        var mountPoint = DriveInfo.GetDrives().Select(x => x.Name)
+            .Where(x => path == x || path.StartsWith(x.TrimEnd('/') + "/"))
+            .MaxBy(x => x.Length);
+        return mountPoint is "/" or "/tmp";
+    }
+
     private bool TryGetSandboxDirPath(string dirPath, bool requireWriteAccess,
         [NotNullWhen(true)] out string? sandboxDirPath)
     {
         sandboxDirPath = null;
-        if (!IsDocIdDirectory(dirPath) && Directory.Exists(dirPath) && (!requireWriteAccess || CanWrite(dirPath)))
+        if (!IsDocIdDirectory(dirPath) && !IsPrivatePathInSandbox(dirPath) && Directory.Exists(dirPath) &&
+            (!requireWriteAccess || CanWrite(dirPath)))
         {
             sandboxDirPath = dirPath;
             return true;

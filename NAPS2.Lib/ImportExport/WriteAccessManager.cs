@@ -27,7 +27,7 @@ public class WriteAccessManager(ISandboxBackend backend, ErrorOutput errorOutput
         var fullPath = Path.GetFullPath(Environment.ExpandEnvironmentVariables(path));
         bool hasPlaceholders = fullPath.Contains("$(");
         if (context == WriteAccessContext.Default && !hasPlaceholders &&
-            PlatformCompat.System.IsFileWriteable(fullPath))
+            PlatformCompat.System.IsFileWriteable(fullPath) && !backend.IsPrivatePathInSandbox(fullPath))
         {
             accessPath = path;
             return true;

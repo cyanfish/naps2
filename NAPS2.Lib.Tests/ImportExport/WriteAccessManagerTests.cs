@@ -93,6 +93,17 @@ public class WriteAccessManagerTests : ContextualTests
     }
 
     [Fact]
+    public void SingleFileSandboxPrivate_UsesDirectory()
+    {
+        var path = P("scan.pdf");
+        _backend.IsPrivatePathInSandbox(path).Returns(true);
+        SetHasAccess(FolderPath, P("granted"));
+
+        Assert.True(_manager.EnsureWriteAccess(path, out var accessPath));
+        Assert.Equal(P("granted", "scan.pdf"), accessPath);
+    }
+
+    [Fact]
     public void NoPermissionAfterPrompt()
     {
         _backend.PromptForAccess(FolderPath).Returns(true);
