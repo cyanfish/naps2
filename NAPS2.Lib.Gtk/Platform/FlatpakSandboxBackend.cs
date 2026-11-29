@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Eto.Forms;
@@ -20,18 +21,19 @@ public class FlatpakSandboxBackend : ISandboxBackend
     private const string DOCUMENTS_OBJECT_PATH = "/org/freedesktop/portal/documents";
     private const int DBUS_TIMEOUT_MS = 5000;
 
-    private readonly string _docRoot =
+    private readonly string _portalRoot =
         Path.Combine(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") ?? "/run/user/1000", "doc");
 
-    private readonly Lazy<bool> _enabled;
+    private readonly Lazy<bool> _enabled = new(() => File.Exists("/.flatpak-info"));
+    private readonly Lazy<bool> _canGetHostPaths;
     private readonly ErrorOutput _errorOutput;
+    private readonly Naps2Config _config;
 
-    public FlatpakSandboxBackend(ErrorOutput errorOutput)
+    public FlatpakSandboxBackend(ErrorOutput errorOutput, Naps2Config config)
     {
         _errorOutput = errorOutput;
-        // Requires the Documents portal v5 (for GetHostPaths), as otherwise we can't tell which directories the
-        // document portal entries correspond to.
-        _enabled = new Lazy<bool>(() => File.Exists("/.flatpak-info") && GetDocumentsPortalVersion() >= 5);
+        _config = config;
+        _canGetHostPaths = new Lazy<bool>(() => GetDocumentsPortalVersion() >= 5);
     }
 
     public bool IsEnabled => _enabled.Value;
@@ -42,6 +44,7 @@ public class FlatpakSandboxBackend : ISandboxBackend
     public bool PromptForAccess(string dirPath)
     {
         var hostDirPath = GetHostPath(dirPath);
+        bool isHostPathKnown = !IsInPortalDirectory(hostDirPath);
         if (_errorOutput is ConsoleErrorOutput)
         {
             _errorOutput.DisplayError(string.Format(UiStrings.NoAccess, hostDirPath) + Environment.NewLine +
@@ -52,7 +55,9 @@ public class FlatpakSandboxBackend : ISandboxBackend
         bool confirmed = MessageDialog.Show(new MessageDialogOptions
         {
             Title = UiStrings.AccessRequired,
-            Text = string.Format(UiStrings.PleaseGrantAccess, hostDirPath),
+            Text = isHostPathKnown
+                ? string.Format(UiStrings.PleaseGrantAccess, hostDirPath)
+                : UiStrings.PleaseGrantAccessUnknownPath,
             PrimaryText = UiStrings.GrantAccess
         }) == MessageDialogResult.Primary;
         if (!confirmed)
@@ -61,7 +66,15 @@ public class FlatpakSandboxBackend : ISandboxBackend
         }
         var dialog = new SelectFolderDialog { Title = UiStrings.GrantAccess, Directory = hostDirPath };
         EtoPlatform.Current.ConfigureFileDialog(dialog);
-        return dialog.ShowDialog(null) == DialogResult.Ok;
+        if (dialog.ShowDialog(null) != DialogResult.Ok)
+        {
+            return false;
+        }
+        if (!_canGetHostPaths.Value)
+        {
+            RecordGrant(dirPath, dialog.Directory, checkName: isHostPathKnown);
+        }
+        return true;
     }
 
     public bool IsMappedToSandbox(string dirPath) =>
@@ -78,7 +91,7 @@ public class FlatpakSandboxBackend : ISandboxBackend
 
     public bool IsPrivatePathInSandbox(string path)
     {
-        if (path == _docRoot || path.StartsWith(_docRoot + "/"))
+        if (IsInPortalDirectory(path))
         {
             return false;
         }
@@ -92,58 +105,107 @@ public class FlatpakSandboxBackend : ISandboxBackend
         [NotNullWhen(true)] out string? sandboxDirPath)
     {
         sandboxDirPath = null;
-        if (!IsDocIdDirectory(dirPath) && !IsPrivatePathInSandbox(dirPath) && Directory.Exists(dirPath) &&
+        if (!IsPortalDirectory(dirPath) && !IsPrivatePathInSandbox(dirPath) && Directory.Exists(dirPath) &&
             (!requireWriteAccess || CanWrite(dirPath)))
         {
             sandboxDirPath = dirPath;
             return true;
         }
+        if (!_canGetHostPaths.Value)
+        {
+            return TryMapToGrant(dirPath, GetRecordedGrants(), requireWriteAccess, out sandboxDirPath);
+        }
         if (!TryGetHostPath(dirPath, out var hostDirPath))
         {
             return false;
         }
-        var docIds = Directory.Exists(_docRoot)
-            ? Directory.GetDirectories(_docRoot).Select(Path.GetFileName).WhereNotNull().ToArray()
+        var portalIds = Directory.Exists(_portalRoot)
+            ? Directory.GetDirectories(_portalRoot).Select(Path.GetFileName).WhereNotNull().ToArray()
             : [];
-        foreach (var (docId, hostDocPath) in GetDocHostPaths(docIds))
+        var portalGrants = GetPortalHostPaths(portalIds).Select(x =>
+            (x.Value, Path.Combine(_portalRoot, x.Key, Path.GetFileName(x.Value))));
+        return TryMapToGrant(hostDirPath, portalGrants, requireWriteAccess, out sandboxDirPath);
+    }
+
+    private static bool TryMapToGrant(string dirPath, IEnumerable<(string path, string sandboxPath)> grants,
+        bool requireWriteAccess, [NotNullWhen(true)] out string? sandboxDirPath)
+    {
+        foreach (var (path, sandboxPath) in grants)
         {
-            var sandboxDocPath = Path.Combine(_docRoot, docId, Path.GetFileName(hostDocPath));
-            if ((hostDirPath == hostDocPath || hostDirPath.StartsWith(hostDocPath + "/")) &&
-                Directory.Exists(sandboxDocPath) && (!requireWriteAccess || CanWrite(sandboxDocPath)))
+            if (TryMapPrefix(dirPath, path, sandboxPath, out sandboxDirPath) && Directory.Exists(sandboxPath) &&
+                (!requireWriteAccess || CanWrite(sandboxPath)))
             {
-                sandboxDirPath = hostDirPath == hostDocPath
-                    ? sandboxDocPath
-                    : Path.Combine(sandboxDocPath, Path.GetRelativePath(hostDocPath, hostDirPath));
                 return true;
             }
         }
+        sandboxDirPath = null;
         return false;
+    }
+
+    private static bool TryMapPrefix(string path, string fromPrefix, string toPrefix,
+        [NotNullWhen(true)] out string? mappedPath)
+    {
+        mappedPath = path == fromPrefix ? toPrefix
+            : path.StartsWith(fromPrefix + "/") ? Path.Combine(toPrefix, Path.GetRelativePath(fromPrefix, path))
+            : null;
+        return mappedPath != null;
+    }
+
+    private IEnumerable<(string requestedPath, string sandboxPath)> GetRecordedGrants() =>
+        _config.User.GetOr(c => c.SandboxGrants, ImmutableList<SandboxGrant>.Empty)
+            .Reverse()
+            .Where(x => x.HostDirectoryPath != null && x.SandboxDirectoryPath != null)
+            .Select(x => (x.HostDirectoryPath!, x.SandboxDirectoryPath!));
+
+    private void RecordGrant(string requestedPath, string sandboxPath, bool checkName)
+    {
+        if (checkName && Path.GetFileName(requestedPath.TrimEnd('/')) != Path.GetFileName(sandboxPath.TrimEnd('/')))
+        {
+            return;
+        }
+        var grants = _config.User.GetOr(c => c.SandboxGrants, ImmutableList<SandboxGrant>.Empty)
+            .RemoveAll(x => x.HostDirectoryPath == requestedPath)
+            .Add(new SandboxGrant { HostDirectoryPath = requestedPath, SandboxDirectoryPath = sandboxPath });
+        _config.User.Set(c => c.SandboxGrants, grants);
     }
 
     private static bool CanWrite(string path) => access(path, W_OK) == 0;
 
-    private bool IsDocIdDirectory(string path) => Path.GetDirectoryName(path.TrimEnd('/')) == _docRoot;
+    private bool IsPortalDirectory(string path) => Path.GetDirectoryName(path.TrimEnd('/')) == _portalRoot;
+
+    private bool IsInPortalDirectory(string path) => path == _portalRoot || path.StartsWith(_portalRoot + "/");
 
     /// <summary>
-    /// Maps a document portal path to the real path outside the sandbox. Other paths are returned as-is. Returns false
-    /// if the path is in the document portal but the portal doesn't know its document ID.
+    /// Maps a portal path to the real path outside the sandbox. Other paths are returned as-is. Returns false
+    /// if the path is in the portal but the portal doesn't know its ID.
     /// </summary>
     private bool TryGetHostPath(string path, [NotNullWhen(true)] out string? hostPath)
     {
         hostPath = null;
-        var relative = Path.GetRelativePath(_docRoot, path);
+        var relative = Path.GetRelativePath(_portalRoot, path);
         if (relative == "." || relative.StartsWith(".."))
         {
             hostPath = path;
             return true;
         }
+        if (!_canGetHostPaths.Value)
+        {
+            foreach (var (requestedPath, sandboxPath) in GetRecordedGrants())
+            {
+                if (!IsInPortalDirectory(requestedPath) && TryMapPrefix(path, sandboxPath, requestedPath, out hostPath))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
         var parts = relative.Split('/', 2);
-        if (!GetDocHostPaths([parts[0]]).TryGetValue(parts[0], out var hostDocPath))
+        if (!GetPortalHostPaths([parts[0]]).TryGetValue(parts[0], out var hostPortalPath))
         {
             return false;
         }
-        // A document portal entry looks like "<doc root>/<doc id>/<name>", where name is the host file or directory
-        var hostParent = Path.GetDirectoryName(hostDocPath)!;
+        // A portal entry looks like "<portal root>/<portal id>/<name>", where name is the host file or directory
+        var hostParent = Path.GetDirectoryName(hostPortalPath)!;
         hostPath = parts.Length > 1 ? Path.Combine(hostParent, parts[1]) : hostParent;
         return true;
     }
@@ -164,14 +226,14 @@ public class FlatpakSandboxBackend : ISandboxBackend
         return (uint) value;
     }
 
-    private Dictionary<string, string> GetDocHostPaths(string[] docIds)
+    private Dictionary<string, string> GetPortalHostPaths(string[] portalIds)
     {
         var result = new Dictionary<string, string>();
-        if (docIds.Length == 0)
+        if (portalIds.Length == 0)
         {
             return result;
         }
-        using var ids = new GLib.Variant(docIds);
+        using var ids = new GLib.Variant(portalIds);
         using var args = GLib.Variant.NewTuple([ids]);
         using var reply = CallDocumentsPortal(DOCUMENTS_BUS_NAME, "GetHostPaths", args);
         if (reply == null)
@@ -182,11 +244,11 @@ public class FlatpakSandboxBackend : ISandboxBackend
         foreach (var entry in map.ToArray())
         {
             var kv = entry.ToArray();
-            var docId = (string) kv[0];
-            var hostDocPath = Marshal.PtrToStringUTF8(g_variant_get_bytestring(kv[1].Handle));
-            if (!string.IsNullOrEmpty(hostDocPath))
+            var portalId = (string) kv[0];
+            var hostPortalPath = Marshal.PtrToStringUTF8(g_variant_get_bytestring(kv[1].Handle));
+            if (!string.IsNullOrEmpty(hostPortalPath))
             {
-                result[docId] = hostDocPath;
+                result[portalId] = hostPortalPath;
             }
             kv[0].Dispose();
             kv[1].Dispose();

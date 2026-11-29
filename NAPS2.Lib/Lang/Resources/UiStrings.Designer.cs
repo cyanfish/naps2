@@ -2859,6 +2859,12 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string PleaseGrantAccessUnknownPath {
+            get {
+                return ResourceManager.GetString("PleaseGrantAccessUnknownPath", resourceCulture);
+            }
+        }
+        
         internal static string NoAccess {
             get {
                 return ResourceManager.GetString("NoAccess", resourceCulture);

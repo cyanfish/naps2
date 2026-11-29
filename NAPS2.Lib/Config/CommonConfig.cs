@@ -254,4 +254,7 @@ public class CommonConfig
 
     [User]
     public bool ApplyToAllSelected { get; set; }
+    
+    [User]
+    public ImmutableList<SandboxGrant> SandboxGrants { get; set; } = ImmutableList<SandboxGrant>.Empty;
 }

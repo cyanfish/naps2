@@ -1546,6 +1546,9 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
     <value>Please grant NAPS2 access to this directory:
 {0}</value>
   </data>
+  <data name="PleaseGrantAccessUnknownPath" xml:space="preserve">
+    <value>Please grant NAPS2 access to this directory.</value>
+  </data>
   <data name="NoAccess" xml:space="preserve">
     <value>NAPS2 doesn't have access to this directory:
 {0}</value>
