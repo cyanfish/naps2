@@ -76,5 +76,7 @@ internal interface ISystemCompat
 
     IDisposable? FileWriteLock(string path);
 
+    bool IsFileWriteable(string path);
+
     void SetEnv(string name, string value);
 }

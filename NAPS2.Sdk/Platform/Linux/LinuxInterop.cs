@@ -4,6 +4,8 @@ namespace NAPS2.Platform.Linux;
 
 internal static class LinuxInterop
 {
+    public const int W_OK = 2;
+
     [DllImport("libdl.so.2")]
     public static extern IntPtr dlopen(string filename, int flags);
 
@@ -33,4 +35,7 @@ internal static class LinuxInterop
 
     [DllImport("libgtk-3.so.0")]
     public static extern void gtk_native_dialog_set_transient_for(IntPtr dialog, IntPtr parent);
+
+    [DllImport("libc.so.6")]
+    public static extern int access(string path, int mode);
 }
