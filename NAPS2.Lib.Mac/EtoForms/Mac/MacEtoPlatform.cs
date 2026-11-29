@@ -514,7 +514,7 @@ public class MacEtoPlatform : EtoPlatform
         }
     }
 
-    public override void ConfigureFileDialog(FileDialog fileDialog)
+    public override void ConfigureFileDialog(CommonDialog fileDialog)
     {
         if (fileDialog is SaveFileDialog sd)
         {
