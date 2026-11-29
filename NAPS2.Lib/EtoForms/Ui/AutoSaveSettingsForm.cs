@@ -16,10 +16,13 @@ public class AutoSaveSettingsForm : EtoDialogBase
     private readonly RadioButton _filePerScan;
     private readonly RadioButton _separateByPatchT;
     private readonly CheckBox _clearAfterSaving = new() { Text = UiStrings.ClearAfterSaving };
+    private readonly WriteAccessManager _writeAccessManager;
 
-    public AutoSaveSettingsForm(Naps2Config config, DialogHelper dialogHelper, ISandboxBackend sandboxBackend)
+    public AutoSaveSettingsForm(Naps2Config config, DialogHelper dialogHelper, ISandboxBackend sandboxBackend,
+        WriteAccessManager writeAccessManager)
         : base(config)
     {
+        _writeAccessManager = writeAccessManager;
         _filePath = new(this, dialogHelper, sandboxBackend);
         _filePerPage = new() { Text = UiStrings.OneFilePerPage, Checked = true };
         _filePerScan = new(_filePerPage) { Text = UiStrings.OneFilePerScan };
@@ -87,6 +90,11 @@ public class AutoSaveSettingsForm : EtoDialogBase
             _filePath.IsMissingExtension)
         {
             _filePath.Focus();
+            return false;
+        }
+        if (!_promptForFilePath.IsChecked() &&
+            !_writeAccessManager.EnsureWriteAccess(_filePath.Text!, out _, WriteAccessContext.RequireDirectory))
+        {
             return false;
         }
         var separator = _filePerScan.Checked ? SaveSeparator.FilePerScan
