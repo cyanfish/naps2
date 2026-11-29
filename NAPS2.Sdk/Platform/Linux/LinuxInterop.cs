@@ -48,6 +48,14 @@ internal static class LinuxInterop
         string interfaceName, string methodName, IntPtr parameters, IntPtr replyType, int flags, int timeoutMsec,
         IntPtr cancellable, out IntPtr error);
 
+    [DllImport("libgio-2.0.so.0")]
+    public static extern IntPtr g_dbus_connection_call_with_unix_fd_list_sync(IntPtr connection, string busName,
+        string objectPath, string interfaceName, string methodName, IntPtr parameters, IntPtr replyType, int flags,
+        int timeoutMsec, IntPtr fdList, IntPtr outFdList, IntPtr cancellable, out IntPtr error);
+
+    [DllImport("libglib-2.0.so.0")]
+    public static extern IntPtr g_variant_new_handle(int value);
+
     [DllImport("libglib-2.0.so.0")]
     public static extern IntPtr g_variant_get_bytestring(IntPtr value);
 

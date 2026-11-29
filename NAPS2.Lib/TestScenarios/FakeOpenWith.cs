@@ -17,5 +17,9 @@ internal class FakeOpenWith(IOpenWith inner, TestScenarioSetup setup) : IOpenWit
     }
 
     public IMemoryImage? LoadIcon(OpenWithEntry entry) => setup.FakeOpenWith != null ? null : inner.LoadIcon(entry);
+
+    public bool UsesSystemPicker => setup.FakeOpenWith == null && inner.UsesSystemPicker;
+
+    public void OpenWithSystemPicker(IEnumerable<string> filePaths) => inner.OpenWithSystemPicker(filePaths);
 }
 #endif

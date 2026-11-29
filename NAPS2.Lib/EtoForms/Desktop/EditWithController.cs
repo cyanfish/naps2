@@ -14,7 +14,7 @@ public class EditWithController(
 {
     public event EventHandler? AppChanged;
 
-    public bool HasApp => !string.IsNullOrEmpty(config.Get(c => c.EditWithAppName));
+    public bool HasApp => !openWith.UsesSystemPicker && !string.IsNullOrEmpty(config.Get(c => c.EditWithAppName));
 
     public Image? AppIcon { get; private set; }
 
@@ -22,7 +22,7 @@ public class EditWithController(
     {
         // Load the icon of the configured app in the background
         string? appId = config.Get(c => c.EditWithAppPath);
-        if (string.IsNullOrEmpty(appId))
+        if (!HasApp || string.IsNullOrEmpty(appId))
         {
             return;
         }
@@ -51,7 +51,7 @@ public class EditWithController(
     public void EditWithApp(IEnumerable<UiImage> selection)
     {
         string? appId = config.Get(c => c.EditWithAppPath);
-        if (string.IsNullOrEmpty(appId))
+        if (!HasApp || string.IsNullOrEmpty(appId))
         {
             EditWithPick(selection);
             return;
@@ -61,6 +61,19 @@ public class EditWithController(
 
     public void EditWithPick(IEnumerable<UiImage> selection)
     {
+        if (openWith.UsesSystemPicker)
+        {
+            var tempFilePaths = StartEditorSessions(selection);
+            try
+            {
+                openWith.OpenWithSystemPicker(tempFilePaths);
+            }
+            catch (Exception ex)
+            {
+                errorOutput.DisplayError(ex.Message, ex);
+            }
+            return;
+        }
         var pickForm = formFactory.Create<EditWithForm>();
         pickForm.ShowModal();
         var entry = pickForm.Result;
@@ -76,7 +89,7 @@ public class EditWithController(
         }
     }
 
-    private void EditWithPath(string appPath, IEnumerable<UiImage> selection)
+    private List<string> StartEditorSessions(IEnumerable<UiImage> selection)
     {
         var tempFilePaths = new List<string>();
         foreach (var uiImage in selection)
@@ -88,6 +101,12 @@ public class EditWithController(
                 tempFilePaths.Add(editorSession.TempFilePath);
             }
         }
+        return tempFilePaths;
+    }
+
+    private void EditWithPath(string appPath, IEnumerable<UiImage> selection)
+    {
+        var tempFilePaths = StartEditorSessions(selection);
         try
         {
             openWith.OpenWith(appPath, tempFilePaths);

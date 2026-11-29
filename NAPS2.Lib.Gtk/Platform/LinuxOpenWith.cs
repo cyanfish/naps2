@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Gdk;
 using Gtk;
 using NAPS2.Images.Gtk;
+using static NAPS2.Platform.Linux.LinuxInterop;
 
 namespace NAPS2.Platform;
 
@@ -75,6 +76,47 @@ public class LinuxOpenWith : IOpenWith
         string expandedFilePaths = string.Join(" ", filePaths.Select(path => $"\"{path}\""));
         string args = match.Success ? match.Result(expandedFilePaths) : $"{argsSpec} {expandedFilePaths}";
         Process.Start(exe, args);
+    }
+
+    public bool UsesSystemPicker => File.Exists("/.flatpak-info");
+
+    public void OpenWithSystemPicker(IEnumerable<string> filePaths)
+    {
+        foreach (var path in filePaths)
+        {
+            OpenFileWithPortal(path);
+        }
+    }
+
+    private static void OpenFileWithPortal(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite);
+        using var fdList = new GLib.UnixFDList();
+        int fdIndex = fdList.Append((int) stream.SafeFileHandle.DangerousGetHandle());
+        using var parentWindow = new GLib.Variant("");
+        using var fd = new GLib.Variant(g_variant_new_handle(fdIndex));
+        using var ask = new GLib.Variant(true);
+        using var writable = new GLib.Variant(true);
+        using var options = new GLib.Variant(new Dictionary<string, GLib.Variant>
+        {
+            ["ask"] = ask,
+            ["writable"] = writable
+        });
+        using var args = GLib.Variant.NewTuple([parentWindow, fd, options]);
+        var conn = g_bus_get_sync(G_BUS_TYPE_SESSION, IntPtr.Zero, out var error);
+        if (conn == IntPtr.Zero)
+        {
+            throw new GLib.GException(error);
+        }
+        var reply = g_dbus_connection_call_with_unix_fd_list_sync(conn, "org.freedesktop.portal.Desktop",
+            "/org/freedesktop/portal/desktop", "org.freedesktop.portal.OpenURI", "OpenFile", args.Handle,
+            IntPtr.Zero, 0, 5000, fdList.Handle, IntPtr.Zero, IntPtr.Zero, out error);
+        g_object_unref(conn);
+        if (reply == IntPtr.Zero)
+        {
+            throw new GLib.GException(error);
+        }
+        g_variant_unref(reply);
     }
 
     public IMemoryImage? LoadIcon(OpenWithEntry entry)
