@@ -156,7 +156,9 @@ public class AutoSaver
         if (settings.PromptForFilePath)
         {
             if (!_writeAccessManager.EnsureWriteAccess(path, out var accessPath,
-                    isPdf || images.Count == 1 ? WriteAccessContext.Default : WriteAccessContext.RequireDirectory))
+                    images.Count == 1 || isPdf && !_config.Get(c => c.PdfSettings.SinglePagePdfs)
+                        ? WriteAccessContext.Default
+                        : WriteAccessContext.RequireDirectory))
             {
                 return (false, null);
             }

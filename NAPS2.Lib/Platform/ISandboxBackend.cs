@@ -10,11 +10,25 @@ public interface ISandboxBackend
 {
     bool IsEnabled { get; }
 
+    /// <summary>
+    /// Checks if the user has provided the sandbox access to the given directory, and if so, the path needed to access
+    /// that directory from within the sandbox. 
+    /// </summary>
     bool HasAccess(string dirPath, [NotNullWhen(true)] out string? sandboxDirPath);
 
+    /// <summary>
+    /// Prompts the user to grant access to the given directory.
+    /// </summary>
     bool PromptForAccess(string dirPath);
 
+    /// <summary>
+    /// Checks if the given directory is mounted somewhere in the sandbox, even if the user doesn't have normal
+    /// filesystem permissions for it. 
+    /// </summary>
     bool IsMappedToSandbox(string dirPath);
 
+    /// <summary>
+    /// Converts the given path (which may be a host path or a sandbox path) to a host path.
+    /// </summary>
     string GetHostPath(string path);
 }

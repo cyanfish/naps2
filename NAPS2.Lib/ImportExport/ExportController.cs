@@ -173,7 +173,10 @@ public class ExportController : IExportController
 
     private async Task<bool> DoSavePdf(IList<ProcessedImage> images, ISaveNotify notify, string savePath)
     {
-        if (!_writeAccessManager.EnsureWriteAccess(savePath, out var accessPath))
+        if (!_writeAccessManager.EnsureWriteAccess(savePath, out var accessPath,
+                images.Count > 1 && _config.Get(c => c.PdfSettings.SinglePagePdfs)
+                    ? WriteAccessContext.RequireDirectory
+                    : WriteAccessContext.Default))
         {
             return false;
         }

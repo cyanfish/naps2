@@ -18,6 +18,7 @@ public class FlatpakSandboxBackend : ISandboxBackend
 {
     private const string DOCUMENTS_BUS_NAME = "org.freedesktop.portal.Documents";
     private const string DOCUMENTS_OBJECT_PATH = "/org/freedesktop/portal/documents";
+    private const int DBUS_TIMEOUT_MS = 5000;
 
     private readonly string _docRoot =
         Path.Combine(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") ?? "/run/user/1000", "doc");
@@ -60,6 +61,7 @@ public class FlatpakSandboxBackend : ISandboxBackend
             return false;
         }
         var dialog = new SelectFolderDialog { Title = UiStrings.GrantAccess, Directory = hostDirPath };
+        EtoPlatform.Current.ConfigureFileDialog(dialog);
         return dialog.ShowDialog(null) == DialogResult.Ok;
     }
 
@@ -184,7 +186,7 @@ public class FlatpakSandboxBackend : ISandboxBackend
             return null;
         }
         var reply = g_dbus_connection_call_sync(conn, DOCUMENTS_BUS_NAME, DOCUMENTS_OBJECT_PATH, interfaceName,
-            methodName, args.Handle, IntPtr.Zero, 0, -1, IntPtr.Zero, out error);
+            methodName, args.Handle, IntPtr.Zero, 0, DBUS_TIMEOUT_MS, IntPtr.Zero, out error);
         g_object_unref(conn);
         if (reply == IntPtr.Zero)
         {

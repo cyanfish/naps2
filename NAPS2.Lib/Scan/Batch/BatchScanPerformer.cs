@@ -37,7 +37,7 @@ public class BatchScanPerformer : IBatchScanPerformer
         _writeAccessManager = writeAccessManager;
     }
 
-    public async Task PerformBatchScan(BatchSettings settings, IFormBase batchForm,
+    public async Task<bool> PerformBatchScan(BatchSettings settings, IFormBase batchForm,
         Action<ProcessedImage> imageCallback, Action<string> progressCallback, CancellationToken cancelToken)
     {
         var savePath = settings.SavePath;
@@ -45,13 +45,14 @@ public class BatchScanPerformer : IBatchScanPerformer
         {
             if (!_writeAccessManager.EnsureWriteAccess(savePath, out savePath, WriteAccessContext.RequireDirectory))
             {
-                return;
+                return false;
             }
         }
         var state = new BatchState(_scanPerformer, _pdfExporter, _operationFactory, _formFactory, _config,
             _profileManager, _thumbnailController, _nameManager, settings, savePath, progressCallback, cancelToken,
             batchForm, imageCallback);
         await state.Do();
+        return true;
     }
 
     private class BatchState

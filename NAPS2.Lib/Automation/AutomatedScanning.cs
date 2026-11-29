@@ -32,6 +32,7 @@ internal class AutomatedScanning
     private readonly IScanBridgeFactory _scanBridgeFactory;
     private readonly NameManager _nameManager;
     private readonly WriteAccessManager _writeAccessManager;
+    private readonly ISandboxBackend _sandboxBackend;
 
     private readonly ConsoleOutput _output;
     private readonly AutomatedScanningOptions _options;
@@ -51,7 +52,8 @@ internal class AutomatedScanning
         FileImporter fileImporter, IOperationFactory operationFactory,
         TesseractLanguageManager tesseractLanguageManager, IFormFactory formFactory, Naps2Config config,
         IProfileManager profileManager, RecoveryStorageManager recoveryStorageManager, ScanningContext scanningContext,
-        IScanBridgeFactory scanBridgeFactory, NameManager nameManager, WriteAccessManager writeAccessManager)
+        IScanBridgeFactory scanBridgeFactory, NameManager nameManager, WriteAccessManager writeAccessManager,
+        ISandboxBackend sandboxBackend)
     {
         _output = output;
         _options = options;
@@ -70,6 +72,7 @@ internal class AutomatedScanning
         _scanBridgeFactory = scanBridgeFactory;
         _nameManager = nameManager;
         _writeAccessManager = writeAccessManager;
+        _sandboxBackend = sandboxBackend;
     }
 
     public IEnumerable<ProcessedImage> AllImages => _scanList.SelectMany(x => x);
@@ -122,19 +125,19 @@ internal class AutomatedScanning
                 return;
             }
 
-            if (!PreCheckOverwriteFile())
-            {
-                return;
-            }
-
             if (_options.OutputPath != null)
             {
                 if (!_writeAccessManager.EnsureWriteAccess(_options.OutputPath, out var accessPath,
-                        IsPdfFile(_options.OutputPath) ? WriteAccessContext.Default : WriteAccessContext.RequireDirectory))
+                        WriteAccessContext.RequireDirectory))
                 {
                     return;
                 }
                 _options.OutputPath = accessPath;
+            }
+
+            if (!PreCheckOverwriteFile())
+            {
+                return;
             }
 
             if (!ConfigureOcr())
@@ -365,7 +368,7 @@ internal class AutomatedScanning
             && File.Exists(subPath)
             && !_options.ForceOverwrite)
         {
-            _errorOutput.DisplayError(string.Format(ConsoleResources.FileAlreadyExists, Path.GetFullPath(subPath)));
+            _errorOutput.DisplayError(string.Format(ConsoleResources.FileAlreadyExists, GetDisplayPath(subPath)));
             return false;
         }
         return true;
@@ -625,6 +628,8 @@ internal class AutomatedScanning
         }
     }
 
+    private string GetDisplayPath(string path) => _sandboxBackend.GetHostPath(Path.GetFullPath(path));
+
     private bool IsPdfFile(string? path)
     {
         if (path == null) return false;
@@ -635,7 +640,7 @@ internal class AutomatedScanning
     {
         var path = _nameManager.Get(_options.OutputPath!, _nameContext);
         await DoExportToImageFiles(_options.OutputPath!);
-        OutputVerbose(ConsoleResources.FinishedSavingImages, Path.GetFullPath(path));
+        OutputVerbose(ConsoleResources.FinishedSavingImages, GetDisplayPath(path));
     }
 
     private async Task DoExportToImageFiles(string outputPath)
@@ -759,7 +764,7 @@ internal class AutomatedScanning
             _actualOutputPaths.Add(actualPath);
             if (!email)
             {
-                OutputVerbose(ConsoleResources.SuccessfullySavedPdf, actualPath);
+                OutputVerbose(ConsoleResources.SuccessfullySavedPdf, GetDisplayPath(actualPath));
             }
         }
         return true;
