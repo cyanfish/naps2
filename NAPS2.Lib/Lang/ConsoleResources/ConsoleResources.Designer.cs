@@ -304,6 +304,15 @@ namespace NAPS2.Lang.ConsoleResources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to If this file exists, NAPS2 may not have access to it..
+        /// </summary>
+        internal static string MayNotHaveFileAccess {
+            get {
+                return ResourceManager.GetString("MayNotHaveFileAccess", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Imported file {0} of {1}..
         /// </summary>
         internal static string ImportedFile {

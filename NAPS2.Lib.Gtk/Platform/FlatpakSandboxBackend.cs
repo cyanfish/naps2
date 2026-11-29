@@ -44,10 +44,9 @@ public class FlatpakSandboxBackend : ISandboxBackend
         var hostDirPath = GetHostPath(dirPath);
         if (_errorOutput is ConsoleErrorOutput)
         {
-            var appId = Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "com.naps2.Naps2";
-            var command = $"flatpak override --user --filesystem='{hostDirPath.Replace("'", @"'\''")}' {appId}";
             _errorOutput.DisplayError(string.Format(UiStrings.NoAccess, hostDirPath) + Environment.NewLine +
-                                      string.Format(ConsoleResources.GrantAccessCommand, command));
+                                      string.Format(ConsoleResources.GrantAccessCommand,
+                                          GetGrantAccessCommand(hostDirPath)));
             return false;
         }
         bool confirmed = MessageDialog.Show(new MessageDialogOptions
@@ -70,6 +69,12 @@ public class FlatpakSandboxBackend : ISandboxBackend
 
     public string GetHostPath(string path) =>
         TryGetHostPath(path, out var hostPath) ? hostPath : path;
+
+    public string GetGrantAccessCommand(string hostPath)
+    {
+        var appId = Environment.GetEnvironmentVariable("FLATPAK_ID") ?? "com.naps2.Naps2";
+        return $"flatpak override --user --filesystem='{hostPath.Replace("'", @"'\''")}' {appId}";
+    }
 
     public bool IsPrivatePathInSandbox(string path)
     {

@@ -384,17 +384,17 @@ internal class AutomatedScanning
         {
             i++;
             var scan = new List<ProcessedImage>();
+            var importParams = new ImportParams
+            {
+                Slice = Slice.Parse(filePath, out string actualPath),
+                BarcodeDetectionOptions =
+                {
+                    DetectBarcodes = _options.SplitPatchT,
+                    PatchTOnly = true
+                }
+            };
             try
             {
-                var importParams = new ImportParams
-                {
-                    Slice = Slice.Parse(filePath, out string actualPath),
-                    BarcodeDetectionOptions =
-                    {
-                        DetectBarcodes = _options.SplitPatchT,
-                        PatchTOnly = true
-                    }
-                };
                 await foreach (var image in _fileImporter.Import(actualPath, importParams, _cts.Token))
                 {
                     scan.Add(PostProcessImportedImage(image));
@@ -403,8 +403,10 @@ internal class AutomatedScanning
             }
             catch (Exception ex)
             {
-                Log.ErrorException(string.Format(ConsoleResources.ErrorImporting, filePath), ex);
-                _errorOutput.DisplayError(string.Format(ConsoleResources.ErrorImporting, filePath));
+                var errorMessage = string.Format(ConsoleResources.ErrorImporting, GetDisplayPath(actualPath));
+                Log.ErrorException(errorMessage, ex);
+                _errorOutput.DisplayError(errorMessage);
+                DisplayFileAccessHint(actualPath);
                 // TODO: Should we keep these images?
                 foreach (var image in scan)
                 {
@@ -598,6 +600,7 @@ internal class AutomatedScanning
             catch (Exception ex)
             {
                 _errorOutput.DisplayError(ConsoleResources.CouldntLoadEncryptionConfig, ex);
+                DisplayFileAccessHint(_options.EncryptConfig!);
                 return false;
             }
         }
@@ -629,6 +632,18 @@ internal class AutomatedScanning
     }
 
     private string GetDisplayPath(string path) => _sandboxBackend.GetHostPath(Path.GetFullPath(path));
+
+    private void DisplayFileAccessHint(string path)
+    {
+        var fullPath = Path.GetFullPath(path);
+        if (!_sandboxBackend.IsEnabled || File.Exists(fullPath))
+        {
+            return;
+        }
+        var command = _sandboxBackend.GetGrantAccessCommand(_sandboxBackend.GetHostPath(fullPath));
+        _errorOutput.DisplayError(ConsoleResources.MayNotHaveFileAccess + Environment.NewLine +
+                                  string.Format(ConsoleResources.GrantAccessCommand, command));
+    }
 
     private bool IsPdfFile(string? path)
     {

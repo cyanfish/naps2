@@ -39,4 +39,9 @@ public interface ISandboxBackend
     /// check catches that case.
     /// </summary>
     bool IsPrivatePathInSandbox(string path);
+
+    /// <summary>
+    /// Gets a command that the user can run to grant access to the given path.
+    /// </summary>
+    string GetGrantAccessCommand(string hostPath);
 }

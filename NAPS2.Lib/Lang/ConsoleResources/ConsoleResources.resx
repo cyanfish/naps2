@@ -212,6 +212,9 @@ Use the --profile option to specify a profile by name.</value>
     <value>To grant access, run this command and try again:
 {0}</value>
   </data>
+  <data name="MayNotHaveFileAccess" xml:space="preserve">
+    <value>If this file exists, NAPS2 may not have access to it.</value>
+  </data>
   <data name="ImportedFile" xml:space="preserve">
     <value>Imported file {0} of {1}.</value>
   </data>

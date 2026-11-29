@@ -16,4 +16,5 @@ public class StubSandboxBackend : ISandboxBackend
     public bool IsMappedToSandbox(string dirPath) => true;
     public string GetHostPath(string path) => path;
     public bool IsPrivatePathInSandbox(string path) => false;
+    public string GetGrantAccessCommand(string hostPath) => throw new NotSupportedException();
 }
