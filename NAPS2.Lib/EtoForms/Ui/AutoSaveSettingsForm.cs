@@ -17,10 +17,10 @@ public class AutoSaveSettingsForm : EtoDialogBase
     private readonly RadioButton _separateByPatchT;
     private readonly CheckBox _clearAfterSaving = new() { Text = UiStrings.ClearAfterSaving };
 
-    public AutoSaveSettingsForm(Naps2Config config, DialogHelper dialogHelper)
+    public AutoSaveSettingsForm(Naps2Config config, DialogHelper dialogHelper, ISandboxBackend sandboxBackend)
         : base(config)
     {
-        _filePath = new(this, dialogHelper);
+        _filePath = new(this, dialogHelper, sandboxBackend);
         _filePerPage = new() { Text = UiStrings.OneFilePerPage, Checked = true };
         _filePerScan = new(_filePerPage) { Text = UiStrings.OneFilePerScan };
         _separateByPatchT = new RadioButton(_filePerPage) { Text = UiStrings.SeparateByPatchT };

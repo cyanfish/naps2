@@ -45,7 +45,8 @@ public class BatchScanForm : EtoDialogBase
     private CancellationTokenSource _cts = new();
 
     public BatchScanForm(Naps2Config config, DialogHelper dialogHelper, IProfileManager profileManager,
-        IBatchScanPerformer batchScanPerformer, ErrorOutput errorOutput, IIconProvider iconProvider)
+        IBatchScanPerformer batchScanPerformer, ErrorOutput errorOutput, IIconProvider iconProvider,
+        ISandboxBackend sandboxBackend)
         : base(config)
     {
         Title = UiStrings.BatchScanFormTitle;
@@ -63,7 +64,7 @@ public class BatchScanForm : EtoDialogBase
         _filePerScan = new RadioButton { Text = UiStrings.OneFilePerScan };
         _filePerPage = new RadioButton(_filePerScan) { Text = UiStrings.OneFilePerPage };
         _separateByPatchT = new RadioButton(_filePerScan) { Text = UiStrings.SeparateByPatchT };
-        _filePath = new(this, dialogHelper) { RequireExtension = true };
+        _filePath = new(this, dialogHelper, sandboxBackend) { RequireExtension = true };
         _profile.Format = x => x.DisplayName;
 
         _start.Click += Start;

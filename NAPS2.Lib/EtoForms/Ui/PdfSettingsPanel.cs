@@ -35,9 +35,9 @@ internal class PdfSettingsPanel : SettingsPanelWithRememberCheckbox<PdfSettings>
 
     private readonly EnumDropDownWidget<PdfCompat> _compat = new();
 
-    public PdfSettingsPanel(IFormBase form, DialogHelper dialogHelper) : base(form)
+    public PdfSettingsPanel(IFormBase form, DialogHelper dialogHelper, ISandboxBackend sandboxBackend) : base(form)
     {
-        _defaultFilePath = new(form, dialogHelper) { PdfOnly = true };
+        _defaultFilePath = new(form, dialogHelper, sandboxBackend) { PdfOnly = true };
         _compat.Format = compat => compat switch
         {
             PdfCompat.Default => UiStrings.Default,

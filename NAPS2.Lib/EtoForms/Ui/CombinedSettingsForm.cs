@@ -27,7 +27,8 @@ internal class CombinedSettingsForm : EtoDialogBase
     private bool _saved;
 
     public CombinedSettingsForm(Naps2Config config, DialogHelper dialogHelper,
-        DesktopFormProvider desktopFormProvider, KeyboardShortcutManager ksm) : base(config)
+        DesktopFormProvider desktopFormProvider, KeyboardShortcutManager ksm, ISandboxBackend sandboxBackend)
+        : base(config)
     {
         Title = UiStrings.SettingsFormTitle;
         IconName = "cog";
@@ -35,8 +36,8 @@ internal class CombinedSettingsForm : EtoDialogBase
         _panels =
         [
             new GeneralSettingsPanel(this, desktopFormProvider),
-            new PdfSettingsPanel(this, dialogHelper),
-            new ImageSettingsPanel(this, dialogHelper),
+            new PdfSettingsPanel(this, dialogHelper, sandboxBackend),
+            new ImageSettingsPanel(this, dialogHelper, sandboxBackend),
             new EmailSettingsPanel(this)
         ];
         if (PlatformCompat.System.SupportsKeyboardShortcuts)
