@@ -16,21 +16,22 @@ namespace NAPS2.EtoForms.Wpf;
 /// </summary>
 internal class FluentIconProvider : IIconProvider
 {
-    // Unlike Mac (where we map all icons), here we're only mapping the icons for small buttons
-    private static readonly Dictionary<string, string> GlyphMap = new()
+    // Unlike Mac (where we map all icons), here we're only mapping specific icons in specific scenarios
+    private static readonly Dictionary<(string, IconScenario), string> GlyphMap = new()
     {
-        { "pencil", FluentIcons.Edit },
-        { "add", FluentIcons.Add },
-        { "control_play_blue", FluentIcons.Play },
-        { "cross", FluentIcons.Delete },
-        { "cancel", FluentIcons.Cancel },
-        { "arrow_left", FluentIcons.ChevronLeft },
-        { "arrow_right", FluentIcons.ChevronRight },
-        { "new_window", FluentIcons.OpenInNewWindow },
-        { "application_side_list_right", FluentIcons.DockRight },
-        { "arrow_out", FluentIcons.ArrowExpand },
-        { "zoom_in", FluentIcons.ZoomIn },
-        { "zoom_out", FluentIcons.ZoomOut }
+        { ("pencil", IconScenario.Button), FluentIcons.Edit },
+        { ("add", IconScenario.Button), FluentIcons.Add },
+        { ("control_play_blue", IconScenario.Button), FluentIcons.Play },
+        { ("cross", IconScenario.Button), FluentIcons.Delete },
+        { ("cancel", IconScenario.Button), FluentIcons.Cancel },
+        { ("arrow_left", IconScenario.Button), FluentIcons.ChevronLeft },
+        { ("arrow_right", IconScenario.Button), FluentIcons.ChevronRight },
+        { ("new_window", IconScenario.Button), FluentIcons.OpenInNewWindow },
+        { ("new_window", IconScenario.Menu), FluentIcons.OpenInNewWindow },
+        { ("application_side_list_right", IconScenario.Button), FluentIcons.DockRight },
+        { ("arrow_out", IconScenario.Button), FluentIcons.ArrowExpand },
+        { ("zoom_in", IconScenario.Button), FluentIcons.ZoomIn },
+        { ("zoom_out", IconScenario.Button), FluentIcons.ZoomOut }
     };
 
     private static readonly Typeface Typeface = new(
@@ -44,7 +45,7 @@ internal class FluentIconProvider : IIconProvider
     }
 
     public Bitmap? GetIcon(string name, IconScenario scenario, float scale = 1f) =>
-        (scenario == IconScenario.Button || name == "new_window") && GlyphMap.TryGetValue(name, out var glyph) &&
+        GlyphMap.TryGetValue((name, scenario), out var glyph) &&
         HasGlyph(glyph)
             ? RenderGlyph(glyph, scenario.ToSize(), scale)
             : _defaultIconProvider.GetIcon(name, scenario, scale);
