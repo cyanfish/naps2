@@ -208,6 +208,10 @@ Use the --profile option to specify a profile by name.</value>
   <data name="ErrorImporting" xml:space="preserve">
     <value>Error importing file. Path: {0}</value>
   </data>
+  <data name="GrantAccessCommand" xml:space="preserve">
+    <value>To grant access, run this command and try again:
+{0}</value>
+  </data>
   <data name="ImportedFile" xml:space="preserve">
     <value>Imported file {0} of {1}.</value>
   </data>

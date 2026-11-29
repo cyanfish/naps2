@@ -73,6 +73,7 @@ public class CommonModule : Module
         builder.RegisterType<StillImage>().AsSelf().SingleInstance();
         builder.RegisterType<AutoSaver>().AsSelf().SingleInstance();
         builder.RegisterType<NameManager>().AsSelf().SingleInstance();
+        builder.RegisterType<StubSandboxBackend>().As<ISandboxBackend>();
         // TODO: Use PdfiumWorkerCoordinator?
         builder.RegisterType<PdfiumPdfRenderer>().As<IPdfRenderer>();
         builder.RegisterType<OcrOperationManager>().AsSelf().SingleInstance();

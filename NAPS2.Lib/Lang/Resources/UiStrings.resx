@@ -1536,6 +1536,20 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   <data name="EditTools" xml:space="preserve">
     <value>Edit Tools</value>
   </data>
+  <data name="AccessRequired" xml:space="preserve">
+    <value>Access Required</value>
+  </data>
+  <data name="GrantAccess" xml:space="preserve">
+    <value>Grant Access</value>
+  </data>
+  <data name="PleaseGrantAccess" xml:space="preserve">
+    <value>Please grant NAPS2 access to this directory:
+{0}</value>
+  </data>
+  <data name="NoAccess" xml:space="preserve">
+    <value>NAPS2 doesn't have access to this directory:
+{0}</value>
+  </data>
   <data name="XOfY" xml:space="preserve">
     <value>{0} of {1}</value>
   </data>

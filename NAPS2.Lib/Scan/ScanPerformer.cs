@@ -39,11 +39,13 @@ internal class ScanPerformer : IScanPerformer
     private readonly ScanOptionsValidator _scanOptionsValidator;
     private readonly IScanBridgeFactory _scanBridgeFactory;
     private readonly OcrOperationManager _ocrOperationManager;
+    private readonly WriteAccessManager _writeAccessManager;
 
     public ScanPerformer(IDevicePrompt devicePrompt, Naps2Config config, OperationProgress operationProgress,
         AutoSaver autoSaver, IProfileManager profileManager, ErrorOutput errorOutput,
         ScanOptionsValidator scanOptionsValidator, IScanBridgeFactory scanBridgeFactory,
-        ScanningContext scanningContext, OcrOperationManager ocrOperationManager)
+        ScanningContext scanningContext, OcrOperationManager ocrOperationManager,
+        WriteAccessManager writeAccessManager)
     {
         _devicePrompt = devicePrompt;
         _config = config;
@@ -55,6 +57,7 @@ internal class ScanPerformer : IScanPerformer
         _scanBridgeFactory = scanBridgeFactory;
         _scanningContext = scanningContext;
         _ocrOperationManager = ocrOperationManager;
+        _writeAccessManager = writeAccessManager;
     }
 
     public async Task<DeviceChoice> PromptForDevice(ScanProfile scanProfile, bool allowAlwaysAsk,
@@ -100,6 +103,11 @@ internal class ScanPerformer : IScanPerformer
             yield break;
         }
 
+        if (!CheckWriteAccessForAutoSave(scanProfile, scanParams, out var autoSaveSettings))
+        {
+            yield break;
+        }
+
         var controller = CreateScanController(scanParams);
         var op = new ScanOperation(options);
 
@@ -133,9 +141,9 @@ internal class ScanPerformer : IScanPerformer
 
         var images = controller.Scan(options, op.CancelToken);
 
-        if (scanProfile.EnableAutoSave && scanProfile.AutoSaveSettings != null && !scanParams.NoAutoSave)
+        if (autoSaveSettings != null)
         {
-            images = _autoSaver.Save(scanProfile.AutoSaveSettings, images);
+            images = _autoSaver.Save(autoSaveSettings, images);
         }
 
         int pageCount = 0;
@@ -162,6 +170,24 @@ internal class ScanPerformer : IScanPerformer
                 });
             }
         }
+    }
+
+    private bool CheckWriteAccessForAutoSave(ScanProfile scanProfile, ScanParams scanParams,
+        out AutoSaveSettings? autoSaveSettings)
+    {
+        autoSaveSettings = scanProfile.EnableAutoSave && !scanParams.NoAutoSave
+            ? scanProfile.AutoSaveSettings
+            : null;
+        if (autoSaveSettings is { PromptForFilePath: false })
+        {
+            if (!_writeAccessManager.EnsureWriteAccess(autoSaveSettings.FilePath, out var accessPath,
+                    WriteAccessContext.RequireDirectory))
+            {
+                return false;
+            }
+            autoSaveSettings = autoSaveSettings with { FilePath = accessPath };
+        }
+        return true;
     }
 
     private ScanController CreateScanController(ScanParams scanParams)

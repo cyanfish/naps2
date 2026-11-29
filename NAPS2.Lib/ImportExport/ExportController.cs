@@ -16,9 +16,11 @@ public class ExportController : IExportController
     private readonly Naps2Config _config;
     private readonly UiImageList _imageList;
     private readonly NameManager _nameManager;
+    private readonly WriteAccessManager _writeAccessManager;
 
     public ExportController(DialogHelper dialogHelper, IOperationFactory operationFactory, IFormFactory formFactory,
-        OperationProgress operationProgress, Naps2Config config, UiImageList imageList, NameManager nameManager)
+        OperationProgress operationProgress, Naps2Config config, UiImageList imageList, NameManager nameManager,
+        WriteAccessManager writeAccessManager)
     {
         _dialogHelper = dialogHelper;
         _operationFactory = operationFactory;
@@ -27,6 +29,7 @@ public class ExportController : IExportController
         _config = config;
         _imageList = imageList;
         _nameManager = nameManager;
+        _writeAccessManager = writeAccessManager;
     }
 
     public async Task<bool> SavePdf(ICollection<UiImage> uiImages, ISaveNotify notify)
@@ -170,9 +173,13 @@ public class ExportController : IExportController
 
     private async Task<bool> DoSavePdf(IList<ProcessedImage> images, ISaveNotify notify, string savePath)
     {
+        if (!_writeAccessManager.EnsureWriteAccess(savePath, out var accessPath))
+        {
+            return false;
+        }
         var state = _imageList.CurrentState;
         // The save dialog already confirms overwriting
-        var (success, firstFileSaved) = await RunSavePdfOperation(savePath, images,
+        var (success, firstFileSaved) = await RunSavePdfOperation(accessPath, images,
             saveParams: new SaveParams { OverwriteMode = OverwriteMode.Confirmed });
         if (success)
         {
@@ -185,10 +192,15 @@ public class ExportController : IExportController
 
     private async Task<bool> DoSaveImages(IList<ProcessedImage> images, ISaveNotify notify, string savePath)
     {
+        if (!_writeAccessManager.EnsureWriteAccess(savePath, out var accessPath,
+                images.Count > 1 ? WriteAccessContext.RequireDirectory : WriteAccessContext.Default))
+        {
+            return false;
+        }
         var op = _operationFactory.Create<SaveImagesOperation>();
         var state = _imageList.CurrentState;
         // The save dialog already confirms overwriting
-        if (op.Start(savePath, images, _config.Get(c => c.ImageSettings),
+        if (op.Start(accessPath, images, _config.Get(c => c.ImageSettings),
                 new SaveParams { OverwriteMode = OverwriteMode.Confirmed }))
         {
             _operationProgress.ShowProgress(op);

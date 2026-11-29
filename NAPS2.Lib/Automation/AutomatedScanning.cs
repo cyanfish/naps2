@@ -31,6 +31,7 @@ internal class AutomatedScanning
     private readonly ScanningContext _scanningContext;
     private readonly IScanBridgeFactory _scanBridgeFactory;
     private readonly NameManager _nameManager;
+    private readonly WriteAccessManager _writeAccessManager;
 
     private readonly ConsoleOutput _output;
     private readonly AutomatedScanningOptions _options;
@@ -50,7 +51,7 @@ internal class AutomatedScanning
         FileImporter fileImporter, IOperationFactory operationFactory,
         TesseractLanguageManager tesseractLanguageManager, IFormFactory formFactory, Naps2Config config,
         IProfileManager profileManager, RecoveryStorageManager recoveryStorageManager, ScanningContext scanningContext,
-        IScanBridgeFactory scanBridgeFactory, NameManager nameManager)
+        IScanBridgeFactory scanBridgeFactory, NameManager nameManager, WriteAccessManager writeAccessManager)
     {
         _output = output;
         _options = options;
@@ -68,6 +69,7 @@ internal class AutomatedScanning
         _scanningContext = scanningContext;
         _scanBridgeFactory = scanBridgeFactory;
         _nameManager = nameManager;
+        _writeAccessManager = writeAccessManager;
     }
 
     public IEnumerable<ProcessedImage> AllImages => _scanList.SelectMany(x => x);
@@ -123,6 +125,16 @@ internal class AutomatedScanning
             if (!PreCheckOverwriteFile())
             {
                 return;
+            }
+
+            if (_options.OutputPath != null)
+            {
+                if (!_writeAccessManager.EnsureWriteAccess(_options.OutputPath, out var accessPath,
+                        IsPdfFile(_options.OutputPath) ? WriteAccessContext.Default : WriteAccessContext.RequireDirectory))
+                {
+                    return;
+                }
+                _options.OutputPath = accessPath;
             }
 
             if (!ConfigureOcr())

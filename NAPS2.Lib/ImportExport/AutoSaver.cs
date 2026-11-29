@@ -18,11 +18,12 @@ public class AutoSaver
     private readonly ImageContext _imageContext;
     private readonly UiImageList _imageList;
     private readonly NameManager _nameManager;
+    private readonly WriteAccessManager _writeAccessManager;
 
     public AutoSaver(ErrorOutput errorOutput, DialogHelper dialogHelper,
         OperationProgress operationProgress, ISaveNotify notify, PdfExporter pdfExporter,
         IOverwritePrompt overwritePrompt, Naps2Config config, ImageContext imageContext, UiImageList imageList,
-        NameManager nameManager)
+        NameManager nameManager, WriteAccessManager writeAccessManager)
     {
         _errorOutput = errorOutput;
         _dialogHelper = dialogHelper;
@@ -34,6 +35,7 @@ public class AutoSaver
         _imageContext = imageContext;
         _imageList = imageList;
         _nameManager = nameManager;
+        _writeAccessManager = writeAccessManager;
     }
 
     public IAsyncEnumerable<ProcessedImage> Save(AutoSaveSettings settings, IAsyncEnumerable<ProcessedImage> images)
@@ -150,7 +152,17 @@ public class AutoSaver
             }
         }
         var extension = Path.GetExtension(_nameManager.Get(path, NameContext.FromSaveParams(saveParams)));
-        if (extension.Equals(".pdf", StringComparison.InvariantCultureIgnoreCase))
+        bool isPdf = extension.Equals(".pdf", StringComparison.InvariantCultureIgnoreCase);
+        if (settings.PromptForFilePath)
+        {
+            if (!_writeAccessManager.EnsureWriteAccess(path, out var accessPath,
+                    isPdf || images.Count == 1 ? WriteAccessContext.Default : WriteAccessContext.RequireDirectory))
+            {
+                return (false, null);
+            }
+            path = accessPath;
+        }
+        if (isPdf)
         {
             var op = new SavePdfOperation(_pdfExporter, _overwritePrompt, _nameManager);
             if (op.Start(path, images, _config.Get(c => c.PdfSettings), _config.DefaultOcrParams(),
