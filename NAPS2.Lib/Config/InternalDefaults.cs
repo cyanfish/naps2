@@ -34,7 +34,7 @@ public static class InternalDefaults
             HideDonateButton = false,
             HideSidebar = false,
             HideManualDuplex = false,
-            HideInterleave = false,
+            HideInterleave = true,
             DisableAutoSave = false,
             LockSystemProfiles = false,
             LockUnspecifiedDevices = false,
