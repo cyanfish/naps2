@@ -9,6 +9,19 @@ namespace NAPS2.Lib.Tests.Config;
 
 public class FileConfigScopeTests : ContextualTests
 {
+    [Fact]
+    public void InvalidValueIsSkipped()
+    {
+        var configPath = P("config.xml");
+        File.WriteAllText(configPath,
+            "<UserConfig><Version>3</Version><Culture>fr</Culture><Theme>NotATheme</Theme></UserConfig>");
+        var scope = new FileConfigScope<CommonConfig>(configPath,
+            new ConfigSerializer(ConfigReadMode.All, ConfigRootName.UserConfig), ConfigScopeMode.ReadWrite);
+
+        Assert.Equal("fr", scope.GetOrDefault(c => c.Culture));
+        Assert.False(scope.Has(c => c.Theme));
+    }
+
     // TODO: Split up into different tests
     [Fact]
     public void FileScope()

@@ -204,9 +204,15 @@ public class ConfigStorage<TConfig>
     {
         if (dst.IsLeaf)
         {
-            var value = serializer.DeserializeFromXElement(dst.ValueType, src);
-            dst.Value = value;
-            dst.State = NodeState.Present;
+            try
+            {
+                dst.Value = serializer.DeserializeFromXElement(dst.ValueType, src);
+                dst.State = NodeState.Present;
+            }
+            catch (Exception ex)
+            {
+                Log.ErrorException($"Error parsing config value for {src.Name}", ex);
+            }
             return;
         }
         var propDataDict = ConfigLookup.GetPropertyData(dst.ValueType).ToDictionary(x => x.Name);
@@ -216,7 +222,7 @@ public class ConfigStorage<TConfig>
             if (!propDataDict.ContainsKey(key))
             {
                 // Unexpected element; best to ignore rather than blow up the config (e.g. after a version downgrade)
-                // TODO: Log?
+                Log.Error($"Unknown config key {key}");
                 continue;
             }
             var propData = propDataDict[key];
