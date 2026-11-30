@@ -33,6 +33,8 @@ public class PdfImportTests : ContextualTests
         // TODO: Why is the expected resolution weird?
         ImageAsserts.Similar(PdfResources.word_p1, images[0], ignoreResolution: true);
         ImageAsserts.Similar(PdfResources.word_p2, images[1], ignoreResolution: true);
+        Assert.Equal(8.5m, images[0].Metadata.PageSize!.WidthInInches, 1);
+        Assert.Equal(11m, images[0].Metadata.PageSize!.HeightInInches, 1);
     }
 
     [Theory]

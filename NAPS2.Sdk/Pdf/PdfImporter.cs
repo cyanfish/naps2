@@ -145,7 +145,8 @@ public class PdfImporter
             storage = new ImageMemoryStorage(stream, ".pdf");
         }
 
-        var image = _scanningContext.CreateProcessedImage(storage);
+        var pageSize = new PageSize((decimal) page.Width / 72, (decimal) page.Height / 72, PageSizeUnit.Inch);
+        var image = _scanningContext.CreateProcessedImage(storage, pageSize: pageSize);
         return ImportPostProcessor.AddPostProcessingData(
             image,
             null,
