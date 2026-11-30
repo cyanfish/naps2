@@ -158,7 +158,7 @@ public abstract class DesktopForm : EtoFormBase
 
     private bool HandleKeyDown(Keys keys) => _previewPane.HandleKeyDown(keys) || _keyboardShortcuts.Perform(keys);
 
-    protected bool SidebarHidden => Config.Get(c => c.HiddenButtons).HasFlag(ToolbarButtons.Sidebar);
+    protected bool SidebarHidden => Config.Get(c => c.HideSidebar);
 
     protected virtual LayoutElement BuildSidebarLayout(LayoutElement mainContent)
     {
@@ -325,7 +325,6 @@ public abstract class DesktopForm : EtoFormBase
             ToolBar.Items.Clear();
         }
 
-        var hiddenButtons = ToolbarConfig.Get(c => c.HiddenButtons);
         // Separators are only added between non-empty groups of buttons
         bool hasButtons = false;
         bool separatorPending = false;
@@ -393,14 +392,14 @@ public abstract class DesktopForm : EtoFormBase
         if (ShowButton(ToolbarButtons.Reorder))
         {
             var menuProvider = new MenuProvider();
-            if (!hiddenButtons.HasFlag(ToolbarButtons.ManualDuplex))
+            if (!Config.Get(c => c.HideManualDuplex))
             {
                 menuProvider
                     .Append(Commands.ManualDuplex)
                     .Dynamic(_manualDuplexPreviewCommands)
                     .Separator();
             }
-            if (!hiddenButtons.HasFlag(ToolbarButtons.Interleave))
+            if (!Config.Get(c => c.HideInterleave))
             {
                 menuProvider
                     .Append(Commands.Interleave)
@@ -513,7 +512,7 @@ public abstract class DesktopForm : EtoFormBase
 
     protected LayoutElement GetSidebarButton()
     {
-        if (Config.Get(c => c.HiddenButtons).HasFlag(ToolbarButtons.Sidebar))
+        if (SidebarHidden)
         {
             return C.None();
         }

@@ -112,6 +112,10 @@ public class ConfigSerializer : VersionedSerializer<ConfigStorage<CommonConfig>>
         storage.Set(x => x.KeepSession, c.KeepSession);
         storage.Set(x => x.SingleInstance, c.SingleInstance);
         storage.Set(x => x.HiddenButtons, GetHiddenButtonFlags(c));
+        storage.Set(x => x.HideDonateButton, c.HideDonateButton);
+        storage.Set(x => x.HideSidebar, c.HideSidebar);
+        storage.Set(x => x.HideManualDuplex, c.HideManualDuplex);
+        storage.Set(x => x.HideInterleave, c.HideInterleave);
         storage.Set(x => x.DisableAutoSave, c.DisableAutoSave);
         storage.Set(x => x.LockSystemProfiles, c.LockSystemProfiles);
         storage.Set(x => x.LockUnspecifiedDevices, c.LockUnspecifiedDevices);
@@ -194,10 +198,6 @@ public class ConfigSerializer : VersionedSerializer<ConfigStorage<CommonConfig>>
         if (c.HideEmailButton) flags |= ToolbarButtons.EmailPdf;
         if (c.HidePrintButton) flags |= ToolbarButtons.Print;
         if (c.HideSettingsButton) flags |= ToolbarButtons.Settings;
-        if (c.HideDonateButton) flags |= ToolbarButtons.Donate;
-        if (c.HideSidebar) flags |= ToolbarButtons.Sidebar;
-        if (c.HideManualDuplex) flags |= ToolbarButtons.ManualDuplex;
-        if (c.HideInterleave)  flags |= ToolbarButtons.Interleave;
         return flags;
     }
 

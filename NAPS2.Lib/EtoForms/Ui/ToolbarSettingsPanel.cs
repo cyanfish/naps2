@@ -138,7 +138,7 @@ internal class ToolbarSettingsPanel : SettingsPanel
 
     private TransactionConfigScope<CommonConfig> BeginTransaction(out bool changed)
     {
-        // Only update the flags for buttons listed here, so other flags (e.g. Sidebar) are preserved
+        // Only update the flags for buttons listed here, so other flags are preserved
         var hiddenButtons = Config.Get(c => c.HiddenButtons);
         var extraButtons = Config.Get(c => c.ExtraButtons);
         foreach (var (button, checkBox) in _buttonCheckBoxes)

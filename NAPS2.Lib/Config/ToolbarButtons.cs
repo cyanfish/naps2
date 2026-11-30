@@ -22,8 +22,12 @@ public enum ToolbarButtons
     Language = 1 << 15,
     Settings = 1 << 16,
     About = 1 << 17,
+    [Obsolete("Use CommonConfig.HideDonateButton")]
     Donate = 1 << 18,
+    [Obsolete("Use CommonConfig.HideSidebar")]
     Sidebar = 1 << 19,
-    ManualDuplex =  1 << 20,
-    Interleave =  1 << 21
+    [Obsolete("Use CommonConfig.HideManualDuplex")]
+    ManualDuplex = 1 << 20,
+    [Obsolete("Use CommonConfig.HideInterleave")]
+    Interleave = 1 << 21
 }

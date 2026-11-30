@@ -123,7 +123,7 @@ public class DesktopController
 #endif
         // Show a donation prompt after a month of use
 #if !MSI
-        if (!_config.Get(c => c.HiddenButtons).HasFlag(ToolbarButtons.Donate) &&
+        if (!_config.Get(c => c.HideDonateButton) &&
             !_config.Get(c => c.HasBeenPromptedForDonation) &&
             DateTime.Now - _config.Get(c => c.FirstRunDate) > TimeSpan.FromDays(30))
         {

@@ -57,7 +57,7 @@ public class AboutForm : EtoDialogBase
                         C.NoWrap(string.Format(UiStrings.Version, AssemblyHelper.Version)),
                         C.UrlLink(NAPS2_HOMEPAGE)
                     ),
-                    Config.Get(c => c.HiddenButtons).HasFlag(ToolbarButtons.Donate)
+                    Config.Get(c => c.HideDonateButton)
                         ? C.None()
                         : L.Column(
                             C.Filler(),

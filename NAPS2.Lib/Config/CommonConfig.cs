@@ -72,6 +72,18 @@ public class CommonConfig
     public ToolbarButtons ExtraButtons { get; set; }
 
     [App]
+    public bool HideDonateButton { get; set; }
+
+    [App]
+    public bool HideSidebar { get; set; }
+
+    [App]
+    public bool HideManualDuplex { get; set; }
+
+    [App]
+    public bool HideInterleave { get; set; }
+
+    [App]
     public bool DisableAutoSave { get; set; }
 
     [App]
