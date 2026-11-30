@@ -732,7 +732,20 @@ public abstract class XmlSerializer
 
         public override object DeserializeObject(XElement element, Type type)
         {
-            return Enum.Parse(type, element.Value);
+            if (!type.IsDefined(typeof(FlagsAttribute), false))
+            {
+                return Enum.Parse(type, element.Value);
+            }
+            long flags = 0;
+            foreach (var part in element.Value.Split(','))
+            {
+                var name = part.Trim();
+                if (Enum.IsDefined(type, name))
+                {
+                    flags |= Convert.ToInt64(Enum.Parse(type, name));
+                }
+            }
+            return Enum.ToObject(type, flags);
         }
     }
 }
