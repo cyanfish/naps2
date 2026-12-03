@@ -1464,6 +1464,10 @@ msgstr ""
 msgid "Save Images Progress"
 msgstr ""
 
+#: UiStrings.resx$SaveOcrTextAlongsideImages$Message
+msgid "Also save OCR text files alongside the JPEG images?"
+msgstr ""
+
 #: MiscResources.resx$SavePdf$Message
 #: UiStrings.resx$SavePdf$Message
 msgid "Save PDF"

@@ -83,6 +83,18 @@ public class EtoDialogHelper : DialogHelper
         return false;
     }
 
+    public override bool PromptToSaveOcrText()
+    {
+        return MessageDialog.Show(new MessageDialogOptions
+        {
+            Title = UiStrings.SaveImages,
+            Text = UiStrings.SaveOcrTextAlongsideImages,
+            Type = MessageBoxType.Question,
+            PrimaryText = UiStrings.Save,
+            DefaultButton = MessageDialogResult.Close
+        }) == MessageDialogResult.Primary;
+    }
+
     private string? GetDefaultFileName(string? defaultPath, string ext)
     {
         if (string.IsNullOrEmpty(defaultPath))

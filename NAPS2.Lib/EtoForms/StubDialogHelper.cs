@@ -20,6 +20,11 @@ public class StubDialogHelper : DialogHelper
         return false;
     }
 
+    public override bool PromptToSaveOcrText()
+    {
+        return false;
+    }
+
     public override bool PromptToImport(out string[]? filePaths)
     {
         filePaths = null;

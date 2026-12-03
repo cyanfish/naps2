@@ -16,6 +16,7 @@ public class AutoSaver
     private readonly IOverwritePrompt _overwritePrompt;
     private readonly Naps2Config _config;
     private readonly ImageContext _imageContext;
+    private readonly ScanningContext _scanningContext;
     private readonly UiImageList _imageList;
     private readonly NameManager _nameManager;
     private readonly WriteAccessManager _writeAccessManager;
@@ -23,7 +24,7 @@ public class AutoSaver
     public AutoSaver(ErrorOutput errorOutput, DialogHelper dialogHelper,
         OperationProgress operationProgress, ISaveNotify notify, PdfExporter pdfExporter,
         IOverwritePrompt overwritePrompt, Naps2Config config, ImageContext imageContext, UiImageList imageList,
-        NameManager nameManager, WriteAccessManager writeAccessManager)
+        NameManager nameManager, ScanningContext scanningContext, WriteAccessManager writeAccessManager)
     {
         _errorOutput = errorOutput;
         _dialogHelper = dialogHelper;
@@ -33,6 +34,7 @@ public class AutoSaver
         _overwritePrompt = overwritePrompt;
         _config = config;
         _imageContext = imageContext;
+        _scanningContext = scanningContext;
         _imageList = imageList;
         _nameManager = nameManager;
         _writeAccessManager = writeAccessManager;
@@ -181,7 +183,7 @@ public class AutoSaver
         }
         else
         {
-            var op = new SaveImagesOperation(_overwritePrompt, _imageContext, _nameManager);
+            var op = new SaveImagesOperation(_overwritePrompt, _imageContext, _nameManager, _scanningContext);
             if (op.Start(path, images, _config.Get(c => c.ImageSettings), saveParams))
             {
                 _operationProgress.ShowProgress(op);
