@@ -63,17 +63,18 @@ def main():
 
             sources.append(make_source(name, version, sha512, args.destdir))
 
-        # ReadyToRun compilation uses a crossgen2 package for the build machine's architecture, so restoring here only
-        # pulls the one for this machine. The flatpak is built on both architectures, so add the other one too.
-        crossgen_prefix = 'microsoft.netcore.app.crossgen2.'
-        crossgen_versions = {version for name, version in packages if name.startswith(crossgen_prefix)}
-        for version in sorted(crossgen_versions):
-            for arch in ('linux-x64', 'linux-arm64'):
-                name = crossgen_prefix + arch
-                if (name, version) not in packages:
-                    with urllib.request.urlopen(get_url(name, version)) as response:
-                        sha512 = hashlib.sha512(response.read()).hexdigest()
-                    sources.append(make_source(name, version, sha512, args.destdir))
+        # Some packages are only restored for one architecture on this machine: ReadyToRun compilation uses the crossgen2
+        # package for the build machine's architecture, and the apphost package for the build machine's architecture is
+        # bundled with the SDK. The flatpak is built on both architectures, so add the other one too.
+        for prefix in ('microsoft.netcore.app.crossgen2.', 'microsoft.netcore.app.host.'):
+            versions = {version for name, version in packages if name.startswith(prefix)}
+            for version in sorted(versions):
+                for arch in ('linux-x64', 'linux-arm64'):
+                    name = prefix + arch
+                    if (name, version) not in packages:
+                        with urllib.request.urlopen(get_url(name, version)) as response:
+                            sha512 = hashlib.sha512(response.read()).hexdigest()
+                        sources.append(make_source(name, version, sha512, args.destdir))
 
     with open(args.output, 'w') as fp:
         json.dump(

@@ -2,20 +2,28 @@ app-id: com.naps2.Naps2
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
+command: naps2
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.dotnet10
-command: naps2
-copy-icon: true
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --device=usb
+  - --device-if=all:!has-usb-device
+  - --share=network
+  - --filesystem=host # Excluded from Flathub build
+  - --filesystem=xdg-config/naps2 # Excluded from Flathub build
+  - --system-talk-name=org.freedesktop.Avahi
 cleanup:
   - /include
-  - /lib/*.a
-  - /lib64/*.a
-  - /lib/*.la
   - /lib/cmake
-  - /lib/debug
   - /lib/pkgconfig
   - /share/doc
   - /share/man
+  - '*.a'
+  - '*.la'
 modules:
   # Custom pixbuf build for https://github.com/cyanfish/naps2/issues/843. This won't be necessary after upgrading
   # to runtime 27.08 as newer pixbuf fixes the issue. But our patched build avoids using glycin specifically for
@@ -44,36 +52,33 @@ modules:
         commit: 3377ae234c5e2baebfaa08bca0a71541d7e9fa79
       - type: patch
         path: gdk-pixbuf-native-loaders.patch
-  # TODO: Used shared module for libusb
-  - name: libusb
-    buildsystem: autotools
-    sources:
-      - type: git
-        url: https://github.com/libusb/libusb
-        tag: v1.0.30
-        commit: 87a55632db62c9bdc58cd31d3ccfa673f1bb017f
+
   - name: leptonica
     buildsystem: cmake-ninja
     builddir: true
+    license-files:
+      - leptonica-license.txt
     sources:
       - type: git
         url: https://github.com/DanBloomberg/leptonica
         tag: 1.87.0
         commit: 13275a278eb55b5746e33f95fbf5a2c8f604b3ab
+
   - name: tesseract
     buildsystem: cmake-ninja
     builddir: true
-    cleanup:
-      - /app/share/tessdata
     config-opts:
       - -DDISABLED_LEGACY_ENGINE=ON
       - -DBUILD_TRAINING_TOOLS=OFF
       - -DENABLE_LTO=ON
+    cleanup:
+      - /app/share/tessdata
     sources:
       - type: git
         url: https://github.com/tesseract-ocr/tesseract
-        tag: 5.5.0
-        commit: 64eab6c457b2337dd690746a5fde5c222b40d5f8
+        tag: 5.5.5
+        commit: 4292f6890aa86ef64eba32090358f40f69dd6d28
+
   - name: avahi
     buildsystem: autotools
     config-opts:
@@ -90,6 +95,7 @@ modules:
         url: https://github.com/lathiat/avahi
         tag: v0.8
         commit: f060abee2807c943821d88839c013ce15db17b58
+
   - name: sane
     buildsystem: autotools
     sources:
@@ -104,9 +110,10 @@ modules:
     sources:
       - type: git
         url: https://github.com/alexpevzner/sane-airscan
-        tag: 0.99.37
-        commit: 03eddd0d8058c482462bccabadad0e56e8400cb4
-  - name: main
+        tag: 0.99.38
+        commit: 9da18d88c88f542671b24fc0433dd7d69dcb0132
+
+  - name: naps2
     buildsystem: simple
     build-options:
       append-path: /usr/lib/sdk/dotnet10/bin
@@ -125,39 +132,13 @@ modules:
     build-commands:
       - mkdir -p /app/bin
       - dotnet publish NAPS2.App.Gtk -c Release -r $RUNTIME --self-contained /p:DebugType=None /p:DebugSymbols=false --source ./nuget-sources
-      - cp -r --remove-destination /run/build/main/NAPS2.App.Gtk/bin/Release/net10.0/$RUNTIME/publish/. /app/bin/
-      - install -Dm644 com.naps2.Naps2.png /app/share/icons/hicolor/128x128/apps/com.naps2.Naps2.png
-      - install -Dm644 com.naps2.Naps2.metainfo.xml /app/share/metainfo/com.naps2.Naps2.metainfo.xml
-      - install -Dm644 com.naps2.Naps2.desktop /app/share/applications/com.naps2.Naps2.desktop
+      - cp -r --remove-destination /run/build/naps2/NAPS2.App.Gtk/bin/Release/net10.0/$RUNTIME/publish/. /app/bin/
+      - install -Dm644 NAPS2.Setup/config/linux/${FLATPAK_ID}.png -t /app/share/icons/hicolor/256x256/apps/
+      - install -Dm644 NAPS2.Setup/config/linux/${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo/
+      - install -Dm644 NAPS2.Setup/config/linux/${FLATPAK_ID}.desktop -t /app/share/applications/
     cleanup:
-      - /bin/_linuxarm/tesseract
-      - /bin/_linux/tesseract
+      - /bin/*/tesseract
     sources:
       - type: git
         path: ../../../../../..
       - nuget-sources.json
-      - type: file
-        path: com.naps2.Naps2.png
-      - type: file
-        path: com.naps2.Naps2.metainfo.xml
-      - type: file
-        path: com.naps2.Naps2.desktop
-finish-args:
-  # GUI
-  - --socket=wayland
-  - --socket=fallback-x11
-  - --share=ipc
-  # USB scanning
-  - --device=all
-  # Network scanning
-  - --share=network
-  # We need /usr access to read host-installed SANE backends
-  # CLI/batch scanning might also need read/write access to arbitrary folders without being able to use a portal
-  - --filesystem=host
-  # App data
-  - --filesystem=xdg-config/naps2
-  # GVfs
-  - --filesystem=xdg-run/gvfsd
-  - --talk-name=org.gtk.vfs.*
-  # mDNS discovery for ESCL scanners
-  - --system-talk-name=org.freedesktop.Avahi

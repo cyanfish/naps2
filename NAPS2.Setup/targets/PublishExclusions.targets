@@ -1,12 +1,34 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 
     <PropertyGroup>
-        <!-- Runtime files that are unneeded but not removed by the SDK -->
+        <!-- To strip: Runtime files that are unneeded but not removed by the SDK -->
         <_Naps2UnneededRuntimeFiles>Microsoft\.VisualBasic|System\.Data|System\.Private\.DataContract|System\.Windows\.Forms\.Design|System\.Design|System\.Drawing\.Design</_Naps2UnneededRuntimeFiles>
         <_Naps2UnneededRuntimeFiles Condition="'$(UseWPF)' != 'true'">$(_Naps2UnneededRuntimeFiles)|WindowsBase</_Naps2UnneededRuntimeFiles>
-        <!-- Runtime files only used for debugging -->
+        <!-- To strip: Runtime files only used for debugging -->
         <_Naps2DebuggingRuntimeFiles>createdump|Microsoft\.DiaSymReader|mscordaccore|mscordbi</_Naps2DebuggingRuntimeFiles>
+        <!-- To keep: Framework translations that are user-visible (WPF context menus, screen reader control types) -->
+        <_Naps2UsedRuntimeResources>PresentationCore|PresentationFramework|UIAutomationTypes</_Naps2UsedRuntimeResources>
     </PropertyGroup>
+
+    <!-- With TrimMode=partial, only assemblies marked as trimmable are trimmed. These dependencies don't rely on
+         reflection that could break. Any of their types used by our XmlSerializer need a DynamicDependency. -->
+    <ItemGroup>
+        <TrimmableAssembly Include="SixLabors.Fonts" />
+        <TrimmableAssembly Include="zxing" />
+        <TrimmableAssembly Include="Makaretu.Dns" />
+        <TrimmableAssembly Include="Makaretu.Dns.Multicast.New" />
+        <TrimmableAssembly Include="StandardSocketsHttpHandler" />
+        <TrimmableAssembly Include="Grpc.Core.Api" />
+        <TrimmableAssembly Include="GrpcDotNetNamedPipes" />
+    </ItemGroup>
+
+    <!-- ReadyToRun uses the embedded trimmer descriptors to precompile methods only called by the runtime (e.g. in
+         CoreLib). Without them, those methods are JIT compiled at startup. -->
+    <Target Name="Naps2KeepTrimmerDescriptors" AfterTargets="PrepareForILLink">
+        <PropertyGroup>
+            <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --strip-descriptors false</_ExtraTrimmerArgs>
+        </PropertyGroup>
+    </Target>
 
     <!-- Removes the files (matched by name prefix) from the published output and from the generated deps.json. -->
     <Target Name="Naps2ExcludeRuntimeFiles" AfterTargets="ResolveRuntimePackAssets"
@@ -14,6 +36,8 @@
         <ItemGroup>
             <_Naps2ExcludedRuntimeFile Include="@(RuntimePackAsset)"
                                        Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^($(_Naps2UnneededRuntimeFiles)|$(_Naps2DebuggingRuntimeFiles))'))" />
+            <_Naps2ExcludedRuntimeFile Include="@(RuntimePackAsset)"
+                                       Condition="'$(UseWPF)' == 'true' and '%(AssetType)' == 'resources' and !$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^($(_Naps2UsedRuntimeResources))\.resources\.dll$'))" />
             <RuntimePackAsset Remove="@(_Naps2ExcludedRuntimeFile)" />
             <ReferenceCopyLocalPaths Remove="@(_Naps2ExcludedRuntimeFile)" />
         </ItemGroup>

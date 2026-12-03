@@ -276,7 +276,7 @@ public abstract class EtoPlatform
 
     public virtual void SetSplitterPosition(Splitter splitter, int pos) => splitter.Position = pos;
 
-    public virtual void ConfigureFileDialog(FileDialog fileDialog)
+    public virtual void ConfigureFileDialog(CommonDialog fileDialog)
     {
     }
 }

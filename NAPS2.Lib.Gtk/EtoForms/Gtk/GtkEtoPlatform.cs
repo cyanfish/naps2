@@ -59,7 +59,7 @@ public class GtkEtoPlatform : EtoPlatform
         GTK.Settings.GetForScreen(Gdk.Screen.Default).ApplicationPreferDarkTheme = ColorScheme.DarkMode;
     }
 
-    public override void ConfigureFileDialog(FileDialog fileDialog)
+    public override void ConfigureFileDialog(CommonDialog fileDialog)
     {
         // Set the parent form, which is necessary for portals to behave properly
         var parent = GTK.Window.ListToplevels().FirstOrDefault(w => w.IsActive)

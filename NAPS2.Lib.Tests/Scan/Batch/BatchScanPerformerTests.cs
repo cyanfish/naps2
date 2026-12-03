@@ -45,7 +45,8 @@ public class BatchScanPerformerTests : ContextualTests
             profileManager,
             new ThumbnailController(new ThumbnailRenderQueue(ScanningContext, new ThumbnailRenderer(ImageContext)),
                 _config),
-            nameManager);
+            nameManager,
+            new WriteAccessManager(new StubSandboxBackend(), Substitute.For<ErrorOutput>()));
     }
 
     private async Task Run(BatchOutputType outputType, SaveSeparator separator, string savePath,

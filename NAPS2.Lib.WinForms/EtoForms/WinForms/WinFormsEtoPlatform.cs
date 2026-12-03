@@ -52,7 +52,7 @@ public class WinFormsEtoPlatform : EtoPlatform
         if (string.IsNullOrEmpty(button.Text))
         {
             AttachDpiDependency(button, _ => button.MinimumSize = MinImageOnlyButtonSize);
-            var native = (WF.Button) button.ToNative();
+            var native = (WF.ButtonBase) button.ToNative();
             native.TextImageRelation = WF.TextImageRelation.Overlay;
             native.ImageAlign = SD.ContentAlignment.MiddleCenter;
             return;
@@ -63,7 +63,7 @@ public class WinFormsEtoPlatform : EtoPlatform
         AttachDpiDependency(button, _ => button.MinimumSize = MinImageButtonSize);
         if (button.ImagePosition == ButtonImagePosition.Left)
         {
-            var native = (WF.Button) button.ToNative()!;
+            var native = (WF.ButtonBase) button.ToNative()!;
             native.TextImageRelation = largeText ? WF.TextImageRelation.ImageBeforeText : WF.TextImageRelation.Overlay;
             native.ImageAlign = SD.ContentAlignment.MiddleLeft;
             native.TextAlign = largeText ? SD.ContentAlignment.MiddleLeft : SD.ContentAlignment.MiddleRight;

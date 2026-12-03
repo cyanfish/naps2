@@ -13,6 +13,7 @@ public class GtkModule : Module
         builder.RegisterType<GtkScannedImagePrinter>().As<IScannedImagePrinter>();
         builder.RegisterType<LinuxServiceManager>().As<IOsServiceManager>();
         builder.RegisterType<LinuxOpenWith>().As<IOpenWith>();
+        builder.RegisterType<FlatpakSandboxBackend>().As<ISandboxBackend>().SingleInstance();
         builder.RegisterType<ThunderbirdEmailProvider>().As<IEmailProvider>().WithParameter("systemDefault", true);
         builder.RegisterType<StubSystemEmailClients>().As<ISystemEmailClients>();
 

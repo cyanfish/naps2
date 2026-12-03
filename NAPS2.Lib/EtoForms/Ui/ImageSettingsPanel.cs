@@ -14,9 +14,10 @@ internal class ImageSettingsPanel : SettingsPanelWithRememberCheckbox<ImageSetti
     private readonly CheckBox _singlePageTiff = new() { Text = UiStrings.SinglePageFiles };
     private readonly EnumDropDownWidget<TiffCompression> _compression = new();
 
-    public ImageSettingsPanel(IFormBase form, DialogHelper dialogHelper) : base(form)
+    public ImageSettingsPanel(IFormBase form, DialogHelper dialogHelper, ISandboxBackend sandboxBackend)
+        : base(form)
     {
-        _defaultFilePath = new(form, dialogHelper) { ImagesOnly = true };
+        _defaultFilePath = new(form, dialogHelper, sandboxBackend) { ImagesOnly = true };
 
         LoadValues(Config);
 

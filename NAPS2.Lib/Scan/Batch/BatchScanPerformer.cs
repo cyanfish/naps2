@@ -19,11 +19,12 @@ public class BatchScanPerformer : IBatchScanPerformer
     private readonly IProfileManager _profileManager;
     private readonly ThumbnailController _thumbnailController;
     private readonly NameManager _nameManager;
+    private readonly WriteAccessManager _writeAccessManager;
 
     public BatchScanPerformer(IScanPerformer scanPerformer, PdfExporter pdfExporter,
         IOperationFactory operationFactory,
         IFormFactory formFactory, Naps2Config config, IProfileManager profileManager,
-        ThumbnailController thumbnailController, NameManager nameManager)
+        ThumbnailController thumbnailController, NameManager nameManager, WriteAccessManager writeAccessManager)
     {
         _scanPerformer = scanPerformer;
         _pdfExporter = pdfExporter;
@@ -33,15 +34,25 @@ public class BatchScanPerformer : IBatchScanPerformer
         _profileManager = profileManager;
         _thumbnailController = thumbnailController;
         _nameManager = nameManager;
+        _writeAccessManager = writeAccessManager;
     }
 
-    public async Task PerformBatchScan(BatchSettings settings, IFormBase batchForm,
+    public async Task<bool> PerformBatchScan(BatchSettings settings, IFormBase batchForm,
         Action<ProcessedImage> imageCallback, Action<string> progressCallback, CancellationToken cancelToken)
     {
+        var savePath = settings.SavePath;
+        if (settings.OutputType != BatchOutputType.Load && !string.IsNullOrEmpty(savePath))
+        {
+            if (!_writeAccessManager.EnsureWriteAccess(savePath, out savePath, WriteAccessContext.RequireDirectory))
+            {
+                return false;
+            }
+        }
         var state = new BatchState(_scanPerformer, _pdfExporter, _operationFactory, _formFactory, _config,
-            _profileManager, _thumbnailController, _nameManager, settings, progressCallback, cancelToken, batchForm,
-            imageCallback);
+            _profileManager, _thumbnailController, _nameManager, settings, savePath, progressCallback, cancelToken,
+            batchForm, imageCallback);
         await state.Do();
+        return true;
     }
 
     private class BatchState
@@ -55,6 +66,7 @@ public class BatchScanPerformer : IBatchScanPerformer
         private readonly NameManager _nameManager;
 
         private readonly BatchSettings _settings;
+        private readonly string? _savePath;
         private readonly Action<string> _progressCallback;
         private readonly CancellationToken _cancelToken;
         private readonly IFormBase _batchForm;
@@ -67,7 +79,7 @@ public class BatchScanPerformer : IBatchScanPerformer
         public BatchState(IScanPerformer scanPerformer, PdfExporter pdfExporter, IOperationFactory operationFactory,
             IFormFactory formFactory, Naps2Config config, IProfileManager profileManager,
             ThumbnailController thumbnailController, NameManager nameManager, BatchSettings settings,
-            Action<string> progressCallback, CancellationToken cancelToken, IFormBase batchForm,
+            string? savePath, Action<string> progressCallback, CancellationToken cancelToken, IFormBase batchForm,
             Action<ProcessedImage> loadImageCallback)
         {
             _scanPerformer = scanPerformer;
@@ -78,6 +90,7 @@ public class BatchScanPerformer : IBatchScanPerformer
             _profileManager = profileManager;
             _nameManager = nameManager;
             _settings = settings;
+            _savePath = savePath;
             _progressCallback = progressCallback;
             _cancelToken = cancelToken;
             _batchForm = batchForm;
@@ -281,7 +294,7 @@ public class BatchScanPerformer : IBatchScanPerformer
             if (GetSavePathExtension().ToLower() == ".pdf")
             {
                 using var reservation =
-                    _nameManager.Reserve(_settings.SavePath!, NameContext.FromSaveParams(saveParams));
+                    _nameManager.Reserve(_savePath!, NameContext.FromSaveParams(saveParams));
                 try
                 {
                     var exportParams = new PdfExportParams(
@@ -304,18 +317,18 @@ public class BatchScanPerformer : IBatchScanPerformer
             else
             {
                 var op = _operationFactory.Create<SaveImagesOperation>();
-                op.Start(_settings.SavePath!, images, _config.Get(c => c.ImageSettings), saveParams);
+                op.Start(_savePath!, images, _config.Get(c => c.ImageSettings), saveParams);
                 await op.Success;
             }
         }
 
         private string GetSavePathExtension()
         {
-            if (string.IsNullOrEmpty(_settings.SavePath))
+            if (string.IsNullOrEmpty(_savePath))
             {
                 throw new ArgumentException();
             }
-            return Path.GetExtension(_settings.SavePath)!;
+            return Path.GetExtension(_savePath)!;
         }
     }
 }

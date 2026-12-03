@@ -12,20 +12,21 @@ namespace NAPS2.EtoForms.Gtk;
 /// </summary>
 internal class LucideIconProvider : IIconProvider
 {
-    private static readonly Dictionary<string, string> IconMap = new()
+    private static readonly Dictionary<(string, IconScenario), string> IconMap = new()
     {
-        { "pencil", "pencil" },
-        { "add", "plus" },
-        { "control_play_blue", "play" },
-        { "cross", "trash-2" },
-        { "cancel", "x" },
-        { "arrow_left", "chevron-left" },
-        { "arrow_right", "chevron-right" },
-        { "new_window", "external-link" },
-        { "application_side_list_right", "panel-right" },
-        { "arrow_out", "expand" },
-        { "zoom_in", "zoom-in" },
-        { "zoom_out", "zoom-out" }
+        { ("pencil", IconScenario.Button), "pencil" },
+        { ("add", IconScenario.Button), "plus" },
+        { ("control_play_blue", IconScenario.Button), "play" },
+        { ("cross", IconScenario.Button), "trash-2" },
+        { ("cancel", IconScenario.Button), "x" },
+        { ("arrow_left", IconScenario.Button), "chevron-left" },
+        { ("arrow_right", IconScenario.Button), "chevron-right" },
+        { ("new_window", IconScenario.Button), "external-link" },
+        { ("new_window", IconScenario.Menu), "external-link" },
+        { ("application_side_list_right", IconScenario.Button), "panel-right" },
+        { ("arrow_out", IconScenario.Button), "expand" },
+        { ("zoom_in", IconScenario.Button), "zoom-in" },
+        { ("zoom_out", IconScenario.Button), "zoom-out" }
     };
 
     private static readonly Lazy<GTK.Button> StyleSource = new(() => new GTK.Button());
@@ -38,7 +39,7 @@ internal class LucideIconProvider : IIconProvider
     }
 
     public Bitmap? GetIcon(string name, IconScenario scenario, float scale = 1f) =>
-        (scenario == IconScenario.Button || name == "new_window") && IconMap.TryGetValue(name, out var svgName)
+        IconMap.TryGetValue((name, scenario), out var svgName)
             ? RenderSvg(svgName, (int) (scenario.ToSize() * scale)) ??
               _defaultIconProvider.GetIcon(name, scenario, scale)
             : _defaultIconProvider.GetIcon(name, scenario, scale);

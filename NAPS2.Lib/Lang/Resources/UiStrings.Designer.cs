@@ -2847,6 +2847,36 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string AccessRequired {
+            get {
+                return ResourceManager.GetString("AccessRequired", resourceCulture);
+            }
+        }
+        
+        internal static string GrantAccess {
+            get {
+                return ResourceManager.GetString("GrantAccess", resourceCulture);
+            }
+        }
+        
+        internal static string PleaseGrantAccess {
+            get {
+                return ResourceManager.GetString("PleaseGrantAccess", resourceCulture);
+            }
+        }
+        
+        internal static string PleaseGrantAccessUnknownPath {
+            get {
+                return ResourceManager.GetString("PleaseGrantAccessUnknownPath", resourceCulture);
+            }
+        }
+        
+        internal static string NoAccess {
+            get {
+                return ResourceManager.GetString("NoAccess", resourceCulture);
+            }
+        }
+        
         internal static string XOfY {
             get {
                 return ResourceManager.GetString("XOfY", resourceCulture);

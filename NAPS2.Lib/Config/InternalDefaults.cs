@@ -73,6 +73,7 @@ public static class InternalDefaults
             EditWithAppPath = "",
             EditWithAppName = "",
             ApplyToAllSelected = false,
+            SandboxGrants = ImmutableList<SandboxGrant>.Empty,
             ManualDuplexSettings = new ManualDuplexSettings
             {
                 AlwaysShowPreview = true,

@@ -19,18 +19,10 @@ public static class FlatpakPackager
         // TODO: Update this after we use a real repo path
         manifest = manifest.Replace("../../../../../..", Paths.SolutionRoot);
 
-        // Copy metainfo, manifest, icon, and desktop files to a temp folder
+        // Copy manifest and patch files to a temp folder
         var packageDir = Path.Combine(Paths.SetupObj, "flatpak");
         Directory.CreateDirectory(packageDir);
-        File.WriteAllText(Path.Combine(packageDir, "com.naps2.Naps2.metainfo.xml"),
-            ProjectHelper.GetLinuxMetaInfo(packageInfo));
         File.WriteAllText(Path.Combine(packageDir, "com.naps2.Naps2.yml"), manifest);
-        File.Copy(
-            Path.Combine(Paths.SetupLinux, "com.naps2.Naps2.desktop"),
-            Path.Combine(packageDir, "com.naps2.Naps2.desktop"), true);
-        File.Copy(
-            Path.Combine(Paths.SolutionRoot, "NAPS2.Lib", "Icons", "scanner_128.png"),
-            Path.Combine(packageDir, "com.naps2.Naps2.png"), true);
         File.Copy(
             Path.Combine(Paths.SetupLinux, "sane-streamdevices.patch"),
             Path.Combine(packageDir, "sane-streamdevices.patch"), true);

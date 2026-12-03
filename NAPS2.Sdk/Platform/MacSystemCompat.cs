@@ -114,4 +114,7 @@ internal class MacSystemCompat : ISystemCompat
     public IDisposable FileReadLock(string path) => new FileStream(path, FileMode.Open, FileAccess.Read);
 
     public IDisposable FileWriteLock(string path) => new FileStream(path, FileMode.Open, FileAccess.Write);
+
+    public bool IsFileWriteable(string path) =>
+        MacInterop.access(File.Exists(path) ? path : Path.GetDirectoryName(path)!, MacInterop.W_OK) == 0;
 }

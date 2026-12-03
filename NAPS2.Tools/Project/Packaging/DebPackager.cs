@@ -52,8 +52,9 @@ public static class DebPackager
         File.Copy(
             Path.Combine(Paths.SetupLinux, "com.naps2.Naps2.desktop"),
             Path.Combine(appsDir, "naps2.desktop"));
-        File.WriteAllText(Path.Combine(metainfoDir, "com.naps2.Naps2.metainfo.xml"),
-            ProjectHelper.GetLinuxMetaInfo(pkgInfo));
+        File.Copy(
+            Path.Combine(Paths.SetupLinux, "com.naps2.Naps2.metainfo.xml"),
+            Path.Combine(metainfoDir, "com.naps2.Naps2.metainfo.xml"));
         File.Copy(
             Path.Combine(Paths.SolutionRoot, "LICENSE"),
             Path.Combine(targetDir, "LICENSE.txt"));

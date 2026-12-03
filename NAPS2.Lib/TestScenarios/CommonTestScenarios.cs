@@ -135,6 +135,14 @@ internal class CommonTestScenarios : TestScenarioProvider
                 Type = MessageBoxType.Error,
                 CloseText = UiStrings.OK
             }));
+        Add("msg-grant-access", () => ShowMessage(
+            [K(UiStrings.PleaseGrantAccess), K(UiStrings.AccessRequired), K(UiStrings.GrantAccess)],
+            new()
+            {
+                Title = UiStrings.AccessRequired,
+                Text = string.Format(UiStrings.PleaseGrantAccess, "/home/user/Documents"),
+                PrimaryText = UiStrings.GrantAccess
+            }));
     }
 
     private void DefineErrors()
@@ -193,6 +201,8 @@ internal class CommonTestScenarios : TestScenarioProvider
             variant: true);
         Add("error-import-file", () => ShowError([K(UiStrings.ImportErrorCouldNot)],
             string.Format(UiStrings.ImportErrorCouldNot, "document.pdf"), details), variant: true);
+        Add("error-no-access", () => ShowError([K(UiStrings.NoAccess)],
+            string.Format(UiStrings.NoAccess, "/home/user/Documents")));
     }
 
     private void DefineProgress()

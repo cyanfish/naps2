@@ -14,7 +14,7 @@ public class EditWithController(
 {
     public event EventHandler? AppChanged;
 
-    public bool HasApp => !string.IsNullOrEmpty(config.Get(c => c.EditWithAppName));
+    public bool HasApp => !openWith.UsesSystemPicker && !string.IsNullOrEmpty(config.Get(c => c.EditWithAppName));
 
     public Image? AppIcon { get; private set; }
 
@@ -22,7 +22,7 @@ public class EditWithController(
     {
         // Load the icon of the configured app in the background
         string? appId = config.Get(c => c.EditWithAppPath);
-        if (string.IsNullOrEmpty(appId))
+        if (!HasApp || string.IsNullOrEmpty(appId))
         {
             return;
         }
@@ -51,7 +51,7 @@ public class EditWithController(
     public void EditWithApp(IEnumerable<UiImage> selection)
     {
         string? appId = config.Get(c => c.EditWithAppPath);
-        if (string.IsNullOrEmpty(appId))
+        if (!HasApp || string.IsNullOrEmpty(appId))
         {
             EditWithPick(selection);
             return;
@@ -61,6 +61,11 @@ public class EditWithController(
 
     public void EditWithPick(IEnumerable<UiImage> selection)
     {
+        if (openWith.UsesSystemPicker)
+        {
+            EditWithSystemPicker(selection.ToList()).AssertNoAwait();
+            return;
+        }
         var pickForm = formFactory.Create<EditWithForm>();
         pickForm.ShowModal();
         var entry = pickForm.Result;
@@ -76,18 +81,35 @@ public class EditWithController(
         }
     }
 
-    private void EditWithPath(string appPath, IEnumerable<UiImage> selection)
+    private async Task EditWithSystemPicker(List<UiImage> selection)
     {
-        var tempFilePaths = new List<string>();
-        foreach (var uiImage in selection)
+        foreach (var uiImage in selection.Where(x => !x.IsDisposed))
         {
-            if (!uiImage.IsDisposed)
+            try
             {
-                var editorSession = new ExternalEditorSession(scanningContext, imageList, uiImage);
-                uiImage.EditorSessions.Add(editorSession);
-                tempFilePaths.Add(editorSession.TempFilePath);
+                if (!await openWith.OpenWithSystemPicker(StartEditorSession(uiImage)))
+                {
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                errorOutput.DisplayError(ex.Message, ex);
+                return;
             }
         }
+    }
+
+    private string StartEditorSession(UiImage uiImage)
+    {
+        var editorSession = new ExternalEditorSession(scanningContext, imageList, uiImage);
+        uiImage.EditorSessions.Add(editorSession);
+        return editorSession.TempFilePath;
+    }
+
+    private void EditWithPath(string appPath, IEnumerable<UiImage> selection)
+    {
+        var tempFilePaths = selection.Where(x => !x.IsDisposed).Select(StartEditorSession).ToList();
         try
         {
             openWith.OpenWith(appPath, tempFilePaths);
