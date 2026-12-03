@@ -111,7 +111,7 @@ public class CommandLineIntegrationTests : ContextualTests
             { LoadImage(ImageResources.autocrop_receipt), "Second page text" }
         }, delay: 0, splitWords: true);
         InstallFakeOcrLanguage("eng");
-        var path = $"{FolderPath}/test$(n).jpg";
+        var path = P("test$(n).jpg");
 
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
@@ -123,10 +123,10 @@ public class CommandLineIntegrationTests : ContextualTests
             },
             new[] { ImageResources.autocrop_doc, ImageResources.autocrop_receipt });
 
-        ImageAsserts.Similar(ImageResources.autocrop_doc, $"{FolderPath}/test1.jpg");
-        ImageAsserts.Similar(ImageResources.autocrop_receipt, $"{FolderPath}/test2.jpg");
-        Assert.Equal("First page text", File.ReadAllText($"{FolderPath}/test1.txt"));
-        Assert.Equal("Second page text", File.ReadAllText($"{FolderPath}/test2.txt"));
+        ImageAsserts.Similar(ImageResources.autocrop_doc, P("test1.jpg"));
+        ImageAsserts.Similar(ImageResources.autocrop_receipt, P("test2.jpg"));
+        Assert.Equal("First page text", File.ReadAllText(P("test1.txt")));
+        Assert.Equal("Second page text", File.ReadAllText(P("test2.txt")));
         AssertRecoveryCleanedUp();
     }
 
@@ -134,7 +134,7 @@ public class CommandLineIntegrationTests : ContextualTests
     public async Task ScanToJpegFilesDoesNotSaveTextSidecarsFromSavedOcrSettingAlone()
     {
         SetUpFakeOcr(ifNoMatch: "Unexpected text", delay: 0);
-        var path = $"{FolderPath}/test$(n).jpg";
+        var path = P("test$(n).jpg");
 
         await _automationHelper.WithContainer(container =>
         {
@@ -150,10 +150,10 @@ public class CommandLineIntegrationTests : ContextualTests
             },
             new[] { ImageResources.autocrop_doc, ImageResources.autocrop_receipt });
 
-        Assert.True(File.Exists($"{FolderPath}/test1.jpg"));
-        Assert.True(File.Exists($"{FolderPath}/test2.jpg"));
-        Assert.False(File.Exists($"{FolderPath}/test1.txt"));
-        Assert.False(File.Exists($"{FolderPath}/test2.txt"));
+        Assert.True(File.Exists(P("test1.jpg")));
+        Assert.True(File.Exists(P("test2.jpg")));
+        Assert.False(File.Exists(P("test1.txt")));
+        Assert.False(File.Exists(P("test2.txt")));
         AssertRecoveryCleanedUp();
     }
 

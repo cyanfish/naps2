@@ -1,5 +1,4 @@
-﻿using Eto.Forms;
-using NAPS2.EtoForms;
+﻿using NAPS2.EtoForms;
 using NAPS2.EtoForms.Notifications;
 using NAPS2.EtoForms.Ui;
 using NAPS2.ImportExport.Email;
@@ -211,8 +210,7 @@ public class ExportController : IExportController
         {
             return null;
         }
-        return MessageBox.Show(UiStrings.SaveOcrTextAlongsideImages, UiStrings.SaveImages,
-                   MessageBoxButtons.YesNo, MessageBoxType.Question, MessageBoxDefaultButton.No) == DialogResult.Yes
+        return _dialogHelper.PromptToSaveOcrText()
             ? ocrParams
             : null;
     }

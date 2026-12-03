@@ -136,6 +136,23 @@ public class ExportControllerTests : ContextualTests
     }
 
     [Fact]
+    public async Task SaveImages_WithOcrSavesTextSidecarWhenConfirmed()
+    {
+        SetUpFakeOcr(new()
+        {
+            { LoadImage(ImageResources.dog), "Dog text" }
+        });
+        _config.User.Set(c => c.EnableOcr, true);
+        _config.User.Set(c => c.OcrLanguageCode, "eng");
+        _dialogHelper.PromptToSaveOcrText().Returns(true);
+        SetDialogPath(P("test.jpg"));
+
+        Assert.True(await _controller.SaveImages(CreateUiImages(ImageResources.dog), _notify));
+
+        Assert.Equal("Dog text", File.ReadAllText(P("test.txt")));
+    }
+
+    [Fact]
     public async Task SaveImages_FromDialog_Existing()
     {
         // The save dialog already confirmed overwriting
