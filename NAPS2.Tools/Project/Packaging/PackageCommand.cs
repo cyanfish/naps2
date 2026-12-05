@@ -86,6 +86,7 @@ public class PackageCommand : ICommand<PackageOptions>
 
         pkgInfo.AddFile(new PackageFile(Paths.SolutionRoot, "", "LICENSE", "license.txt"));
         pkgInfo.AddFile(new PackageFile(Paths.SolutionRoot, "", "CONTRIBUTORS", "contributors.txt"));
+        pkgInfo.AddFile(new PackageFile(Paths.SolutionRoot, "", "THIRD_PARTY", "third_party.txt"));
 
         return pkgInfo;
     }

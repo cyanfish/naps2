@@ -58,6 +58,9 @@ public static class DebPackager
         File.Copy(
             Path.Combine(Paths.SolutionRoot, "LICENSE"),
             Path.Combine(targetDir, "LICENSE.txt"));
+        File.Copy(
+            Path.Combine(Paths.SolutionRoot, "THIRD_PARTY"),
+            Path.Combine(targetDir, "THIRD_PARTY.txt"));
 
         // Create symlinks
         var binDir = Path.Combine(workingDir, "usr/bin");
