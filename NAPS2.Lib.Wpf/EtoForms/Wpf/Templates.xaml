@@ -196,6 +196,49 @@
         </Border>
     </ControlTemplate>
 
+    <!-- A progress bar as a rounded well with an inset accent fill. The Fluent template is meant for a 4px bar and has
+         no indeterminate animation. The animation scales the bar to a quarter width and sweeps it across by moving the
+         scale origin, so RadiusX is 4x the visible radius. -->
+    <ControlTemplate x:Key="ProgressBarTemplate" TargetType="ProgressBar">
+        <Border x:Name="Root" CornerRadius="4" BorderThickness="1"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                Background="{DynamicResource ControlAltFillColorSecondaryBrush}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Determinate" />
+                    <VisualState x:Name="Indeterminate">
+                        <Storyboard RepeatBehavior="Forever">
+                            <PointAnimation Storyboard.TargetName="Animation"
+                                            Storyboard.TargetProperty="RenderTransformOrigin"
+                                            From="-0.34,0.5" To="1.34,0.5" Duration="0:0:1.5" />
+                        </Storyboard>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid Margin="2" ClipToBounds="True">
+                <Rectangle x:Name="PART_Track" />
+                <Grid x:Name="PART_Indicator" HorizontalAlignment="Left">
+                    <Rectangle x:Name="Indicator" RadiusX="2" RadiusY="2" Fill="{TemplateBinding Foreground}" />
+                    <Rectangle x:Name="Animation" RadiusX="8" RadiusY="2" Fill="{TemplateBinding Foreground}"
+                               Visibility="Collapsed" RenderTransformOrigin="-0.34,0.5">
+                        <Rectangle.RenderTransform>
+                            <ScaleTransform ScaleX="0.25" />
+                        </Rectangle.RenderTransform>
+                    </Rectangle>
+                </Grid>
+            </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsIndeterminate" Value="True">
+                <Setter TargetName="Indicator" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Animation" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
     <!-- Three columns, filled top to bottom. -->
     <ItemsPanelTemplate x:Key="ThreeColumnItemsPanel">
         <wpf:ColumnPanel Columns="3" KeyboardNavigation.DirectionalNavigation="Cycle" />

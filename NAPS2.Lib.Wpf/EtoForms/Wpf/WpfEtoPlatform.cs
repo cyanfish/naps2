@@ -201,6 +201,10 @@ public class WpfEtoPlatform : EtoPlatform
         {
             AddDefaultButtonForeground(style);
         }
+        if (typeof(SWC.ProgressBar).IsAssignableFrom(type))
+        {
+            style.Setters.Add(new SW.Setter(SWC.Control.TemplateProperty, XamlTemplates.ProgressBarTemplate));
+        }
         return style;
     }
 

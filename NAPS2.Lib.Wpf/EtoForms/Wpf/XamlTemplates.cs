@@ -71,6 +71,11 @@ internal static class XamlTemplates
         (ControlTemplate) Templates["PanelContextMenuTemplate"]!;
 
     /// <summary>
+    /// A progress bar template that suits Eto's default progress bar height.
+    /// </summary>
+    public static ControlTemplate ProgressBarTemplate { get; } = (ControlTemplate) Templates["ProgressBarTemplate"]!;
+
+    /// <summary>
     /// An items panel with three columns, filled top to bottom.
     /// </summary>
     public static ItemsPanelTemplate ThreeColumnItemsPanel { get; } =
