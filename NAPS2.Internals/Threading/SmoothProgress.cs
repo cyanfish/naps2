@@ -6,6 +6,7 @@ public class SmoothProgress : IDisposable
 {
     private const int INTERVAL = 16;
     private const int VELOCITY_SAMPLE_SIZE = 5;
+    private const int COMPLETION_TIME = 150;
 
     private double _inputPos;
     private double _outputPos;
@@ -90,7 +91,7 @@ public class SmoothProgress : IDisposable
                 {
                     _inputVelocity = 0;
                     _timeToCompletion = 0;
-                    _outputVelocity = 1;
+                    _outputVelocity = Math.Max(_outputVelocity, (1 - _outputPos) / COMPLETION_TIME);
                 }
 
                 if (_timer == null)

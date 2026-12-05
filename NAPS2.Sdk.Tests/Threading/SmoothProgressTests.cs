@@ -71,6 +71,21 @@ public class SmoothProgressTests
 
         Input(1500, 1.0);
         AdvanceTo(1500 + TIMER_INTERVAL);
+        Assert.InRange(Output, 0.01, 0.99);
+
+        AdvanceTo(1500 + 150 + TIMER_INTERVAL);
+        Assert.Equal(1.0, Output);
+    }
+
+    [Fact]
+    public void FastProgressDoesNotSlowDownOnCompletion()
+    {
+        for (int i = 1; i <= 9; i++)
+        {
+            Input(i * 100, i / 10.0);
+        }
+        Input(1000, 1.0);
+        AdvanceTo(1100);
 
         Assert.Equal(1.0, Output);
     }
