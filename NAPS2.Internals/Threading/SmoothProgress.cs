@@ -43,6 +43,9 @@ public class SmoothProgress : IDisposable
         {
             _inputPos = 0;
             _outputPos = 0;
+            _inputVelocity = 0;
+            _timeToCompletion = 0;
+            _outputVelocity = 0;
             InvokeOutputProgressChanged();
 
             _timer?.Dispose();
