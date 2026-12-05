@@ -22,5 +22,11 @@
         <PackageReference Include="System.ValueTuple" Version="4.6.2" />
     </ItemGroup>
 
+    <ItemGroup>
+        <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+            <_Parameter1>NAPS2.Sdk.Tests</_Parameter1>
+        </AssemblyAttribute>
+    </ItemGroup>
+
     <Import Project="..\NAPS2.Setup\targets\CommonTargets.targets" />
 </Project>

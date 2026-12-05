@@ -15,16 +15,27 @@ public class SmoothProgress : IDisposable
     private double _outputVelocity;
     private long _outputLastUpdated;
 
-    private Stopwatch _stopwatch = null!;
-    private Timer? _timer;
+    private readonly Func<long> _clock;
+    private readonly Func<Action, IDisposable> _startTimer;
+    private long _startTime;
+    private IDisposable? _timer;
 
     private LinkedList<double> _previousInputPos = null!;
     private LinkedList<long> _previousInputTimes = null!;
 
-    public SmoothProgress()
+    public SmoothProgress() : this(null, null)
     {
+    }
+
+    internal SmoothProgress(Func<long>? clock, Func<Action, IDisposable>? startTimer)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        _clock = clock ?? (() => stopwatch.ElapsedMilliseconds);
+        _startTimer = startTimer ?? (tick => new Timer(_ => tick(), null, 0, INTERVAL));
         Reset();
     }
+
+    private long ElapsedMilliseconds => _clock() - _startTime;
 
     public void Reset()
     {
@@ -37,7 +48,7 @@ public class SmoothProgress : IDisposable
             _timer?.Dispose();
             _timer = null;
 
-            _stopwatch = Stopwatch.StartNew();
+            _startTime = _clock();
 
             _previousInputPos = [];
             _previousInputPos.AddLast(0);
@@ -54,7 +65,7 @@ public class SmoothProgress : IDisposable
             {
                 _inputPos = value;
                 _previousInputPos.AddLast(_inputPos);
-                _previousInputTimes.AddLast(_stopwatch.ElapsedMilliseconds);
+                _previousInputTimes.AddLast(ElapsedMilliseconds);
 
                 var deltaPos = _previousInputPos.Last!.Value - SampleStart(_previousInputPos);
                 var deltaTime = _previousInputTimes.Last!.Value - SampleStart(_previousInputTimes);
@@ -75,8 +86,8 @@ public class SmoothProgress : IDisposable
 
                 if (_timer == null)
                 {
-                    _outputLastUpdated = _stopwatch.ElapsedMilliseconds;
-                    _timer = new Timer(TimerTick, null, 0, INTERVAL);
+                    _outputLastUpdated = ElapsedMilliseconds;
+                    _timer = _startTimer(TimerTick);
                 }
             }
         }
@@ -106,12 +117,12 @@ public class SmoothProgress : IDisposable
         _timer?.Dispose();
     }
 
-    private void TimerTick(object? state)
+    private void TimerTick()
     {
         lock (this)
         {
             var previousUpdateTime = _outputLastUpdated;
-            _outputLastUpdated = _stopwatch.ElapsedMilliseconds;
+            _outputLastUpdated = ElapsedMilliseconds;
             var interval = _outputLastUpdated - previousUpdateTime;
             if (interval <= 0)
             {
