@@ -146,6 +146,18 @@ public class SmoothProgressTests
         Assert.True(Output < 0.5, $"Output {Output} ran ahead of stalled input 0.2");
     }
 
+    [Fact]
+    public void InputStallsNearEnd()
+    {
+        for (int i = 1; i <= 9; i++)
+        {
+            Input(i * 100, i / 10.0);
+        }
+        AdvanceTo(10000);
+
+        Assert.InRange(Output, 0.9, 0.95);
+    }
+
     private class FakeTimer(Action tick, long startTime) : IDisposable
     {
         public long NextDue { get; set; } = startTime;

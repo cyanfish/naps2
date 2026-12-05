@@ -10,6 +10,7 @@ public class SmoothProgress : IDisposable
     private double _inputPos;
     private double _outputPos;
 
+    private double _outputCeiling;
     private double _inputVelocity;
     private double _timeToCompletion;
     private double _outputVelocity;
@@ -43,6 +44,7 @@ public class SmoothProgress : IDisposable
         {
             _inputPos = 0;
             _outputPos = 0;
+            _outputCeiling = 0;
             _inputVelocity = 0;
             _timeToCompletion = 0;
             _outputVelocity = 0;
@@ -72,6 +74,10 @@ public class SmoothProgress : IDisposable
 
                 var deltaPos = _previousInputPos.Last!.Value - SampleStart(_previousInputPos);
                 var deltaTime = _previousInputTimes.Last!.Value - SampleStart(_previousInputTimes);
+
+                // The output can lead the input by up to the average input step, but at most half the remaining progress
+                var averageStep = deltaPos / (_previousInputPos.Count - 1);
+                _outputCeiling = Math.Min(_inputPos + averageStep, (1 + _inputPos) / 2);
 
                 if (deltaTime > 0 && _inputPos < 1)
                 {
@@ -131,7 +137,10 @@ public class SmoothProgress : IDisposable
             {
                 interval = INTERVAL;
             }
-            _outputPos = Math.Min(1.0, _outputPos + _outputVelocity * interval);
+            // Slow down in the second half of the lead (approaching the ceiling) so that it doesn't run ahead if the input stalls
+            var lead = _outputCeiling - _inputPos;
+            var slowdown = _inputPos >= 1 ? 1 : lead > 0 ? Math.Max(0, Math.Min(1, 2 * (_outputCeiling - _outputPos) / lead)) : 0;
+            _outputPos = Math.Min(1.0, _outputPos + _outputVelocity * interval * slowdown);
         }
         InvokeOutputProgressChanged();
     }
