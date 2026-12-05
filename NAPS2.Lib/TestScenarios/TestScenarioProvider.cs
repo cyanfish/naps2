@@ -152,6 +152,14 @@ internal abstract class TestScenarioProvider
         await Ready(strings, window.Title, waitForOperations: false);
     }
 
+    protected async Task ShowBackgroundProgress(string[] strings, string title, string status, int current = 0,
+        int max = 0)
+    {
+        var op = new FakeOperation(title, status, current, max, OperationProgressType.Default, true);
+        Ctx.Ui(() => Get<OperationProgress>().ShowBackgroundProgress(op));
+        await Ready(strings, DesktopTitle, waitForOperations: false);
+    }
+
     protected async Task ShowFileDialog(string[] strings, FileFilterGroup groups, bool save = true)
     {
         var dir = Path.Combine(Paths.AppData, "empty-dir");

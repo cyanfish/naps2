@@ -317,6 +317,11 @@ internal class CommonTestScenarios : TestScenarioProvider
         Notify("update", [K(UiStrings.UpdateAvailable), K(UiStrings.Install)],
             n => n.UpdateAvailable(Get<IUpdateChecker>(), new UpdateInfo("NAPS2 8.3.0", "", [], [])));
         Notify("pages-reordered", [K(UiStrings.PagesReordered)], n => n.PagesReordered());
+        Add("notify-progress", async () =>
+        {
+            LoadImages();
+            await ShowBackgroundProgress([K(UiStrings.RunningOcr)], UiStrings.OcrProgress, UiStrings.RunningOcr, 2, 5);
+        });
         Add("notify-open-folder", async () =>
         {
             LoadImages();
