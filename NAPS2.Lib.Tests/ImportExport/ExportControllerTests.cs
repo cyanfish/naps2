@@ -34,7 +34,7 @@ public class ExportControllerTests : ContextualTests
             new SavePdfOperation(new PdfExporter(ScanningContext), _overwritePrompt, nameManager,
                 _emailProviderFactory));
         operationFactory.Create<SaveImagesOperation>().Returns(_ =>
-            new SaveImagesOperation(_overwritePrompt, ImageContext, nameManager));
+            new SaveImagesOperation(_overwritePrompt, ImageContext, nameManager, ScanningContext));
 
         _controller = new ExportController(_dialogHelper, operationFactory, Substitute.For<IFormFactory>(),
             Substitute.For<OperationProgress>(), _config, new UiImageList(), nameManager,
@@ -133,6 +133,23 @@ public class ExportControllerTests : ContextualTests
 
         ImageAsserts.Similar(ImageResources.dog, ImageContext.Load(P("test.jpg")));
         _notify.Received().ImagesSaved(1, P("test.jpg"));
+    }
+
+    [Fact]
+    public async Task SaveImages_WithOcrSavesTextSidecarWhenConfirmed()
+    {
+        SetUpFakeOcr(new()
+        {
+            { LoadImage(ImageResources.dog), "Dog text" }
+        });
+        _config.User.Set(c => c.EnableOcr, true);
+        _config.User.Set(c => c.OcrLanguageCode, "eng");
+        _dialogHelper.PromptToSaveOcrText().Returns(true);
+        SetDialogPath(P("test.jpg"));
+
+        Assert.True(await _controller.SaveImages(CreateUiImages(ImageResources.dog), _notify));
+
+        Assert.Equal("Dog text", File.ReadAllText(P("test.txt")));
     }
 
     [Fact]
