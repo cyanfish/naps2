@@ -165,7 +165,6 @@ internal class DeviceOperator : ICScannerDeviceDelegate
                             "{PixelDataType} {NumComponents} {BitsPerComponent}",
                             data.PixelDataType, data.NumComponents, data.BitsPerComponent);
                     }
-                    _scanEvents.PageStart();
                 }
                 finally
                 {
@@ -187,6 +186,10 @@ internal class DeviceOperator : ICScannerDeviceDelegate
             {
                 _callback(image);
             }
+            if (_unit is ICScannerFunctionalUnitDocumentFeeder)
+            {
+                _scanEvents.PageStart();
+            }
         });
     }
 
@@ -203,7 +206,6 @@ internal class DeviceOperator : ICScannerDeviceDelegate
                 var nsImage = new NSImage(url);
                 var image = FromNsImage(nsImage);
                 tcs.SetResult(image);
-                _scanEvents.PageStart();
             }
             catch (Exception ex)
             {
