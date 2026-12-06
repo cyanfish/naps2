@@ -97,7 +97,8 @@ internal class ProgressEstimator : IDisposable
         {
             if (_timeToFirstTransfer == -1 && _timer != null && _previousTimingInfo != null)
             {
-                _scanEvents.PageProgress(ElapsedMilliseconds / (double) _previousTimingInfo.TotalMillis);
+                _scanEvents.PageProgress(Math.Min(1,
+                    ElapsedMilliseconds / (double) _previousTimingInfo.TotalMillis));
             }
         }
     }

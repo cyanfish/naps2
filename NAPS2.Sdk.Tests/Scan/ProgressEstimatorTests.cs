@@ -78,14 +78,14 @@ public class ProgressEstimatorTests
     }
 
     [Fact]
-    public void EstimatesAreNotCapped()
+    public void EstimatesAreCapped()
     {
         ScanPage(0, 500);
 
         _estimator.MarkStart(0);
         AdvanceTo(1500);
 
-        Assert.Equal([0.5, 1.0, 1.5, 2.0], _progress);
+        Assert.Equal([0.5, 1.0, 1.0, 1.0], _progress);
     }
 
     [Fact]
