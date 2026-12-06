@@ -20,7 +20,9 @@ internal class TwainProgressEstimator
     private long _pixelsAtFirstBuffer;
     private long _totalPixels;
     private TimingInfo? _previousTimingInfo;
-    private Stopwatch? _stopwatch;
+    private readonly Func<long> _clock;
+    private readonly Action<int, Action> _delay;
+    private long? _startTime;
 
     public static bool HasTimingInfo(ScanOptions options)
     {
@@ -38,17 +40,28 @@ internal class TwainProgressEstimator
     }
 
     public TwainProgressEstimator(ScanOptions options, IScanEvents scanEvents, TimingCache timingCache)
+        : this(options, scanEvents, timingCache, null, null)
     {
+    }
+
+    internal TwainProgressEstimator(ScanOptions options, IScanEvents scanEvents, TimingCache timingCache,
+        Func<long>? clock, Action<int, Action>? delay)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        _clock = clock ?? (() => stopwatch.ElapsedMilliseconds);
+        _delay = delay ?? ((millis, action) => Task.Delay(millis).ContinueWith(_ => action()));
         _scanEvents = scanEvents;
         _timingCache = timingCache;
         _key = GetTimingKey(options);
     }
 
+    private long ElapsedMilliseconds => _clock() - _startTime!.Value;
+
     public void MarkStart(long totalPixels)
     {
         lock (this)
         {
-            _stopwatch = Stopwatch.StartNew();
+            _startTime = _clock();
             _timeToFirstBuffer = -1;
             _pixelsAtFirstBuffer = -1;
             _totalPixels = totalPixels;
@@ -57,8 +70,8 @@ internal class TwainProgressEstimator
             _previousTimingInfo = _timingCache.Read(_key);
             if (_previousTimingInfo != null)
             {
-                Task.Delay(200).ContinueWith(_ => SendEstimatedProgress());
-                Task.Delay(1000).ContinueWith(_ => SendEstimatedProgress());
+                _delay(200, SendEstimatedProgress);
+                _delay(1000, SendEstimatedProgress);
             }
         }
     }
@@ -67,9 +80,9 @@ internal class TwainProgressEstimator
     {
         lock (this)
         {
-            if (_timeToFirstBuffer == -1 && _stopwatch != null && _previousTimingInfo != null)
+            if (_timeToFirstBuffer == -1 && _startTime != null && _previousTimingInfo != null)
             {
-                _scanEvents.PageProgress(_stopwatch.ElapsedMilliseconds / (double) _previousTimingInfo.TotalMillis);
+                _scanEvents.PageProgress(ElapsedMilliseconds / (double) _previousTimingInfo.TotalMillis);
             }
         }
     }
@@ -78,16 +91,16 @@ internal class TwainProgressEstimator
     {
         lock (this)
         {
-            if (_stopwatch == null)
+            if (_startTime == null)
             {
                 throw new InvalidOperationException();
             }
             if (_totalPixels <= 0 || _pixelsAtFirstBuffer == _totalPixels)
             {
-                _timingCache.Add(_key, new TimingInfo(0, _stopwatch.ElapsedMilliseconds));
+                _timingCache.Add(_key, new TimingInfo(0, ElapsedMilliseconds));
                 return;
             }
-            var totalTime = _stopwatch.ElapsedMilliseconds;
+            var totalTime = ElapsedMilliseconds;
             var timeSinceFirstBuffer = totalTime - _timeToFirstBuffer;
             var pixelsSinceFirstBuffer = _totalPixels - _pixelsAtFirstBuffer;
             var pixelRate = pixelsSinceFirstBuffer / (double) timeSinceFirstBuffer;
@@ -101,13 +114,13 @@ internal class TwainProgressEstimator
     {
         lock (this)
         {
-            if (_stopwatch == null)
+            if (_startTime == null)
             {
                 throw new InvalidOperationException();
             }
             if (_timeToFirstBuffer == -1)
             {
-                _timeToFirstBuffer = _stopwatch.ElapsedMilliseconds;
+                _timeToFirstBuffer = ElapsedMilliseconds;
                 _pixelsAtFirstBuffer = transferredPixels;
             }
             var progress = transferredPixels / (double) totalPixels;
