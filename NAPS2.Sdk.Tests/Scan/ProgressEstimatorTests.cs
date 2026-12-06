@@ -126,7 +126,7 @@ public class ProgressEstimatorTests
         Assert.Equal(new ProgressEstimator.TimingInfo(0, 2000), CachedTiming);
     }
 
-    [Fact(Skip = "nonOverheadRatio uses integer division, so transfer progress is ignored when there is overhead")]
+    [Fact]
     public void TransferProgressWithOverhead()
     {
         _estimator.MarkStart(1000);

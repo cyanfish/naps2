@@ -146,7 +146,7 @@ internal class ProgressEstimator : IDisposable
             {
                 var overheadDone = _previousTimingInfo.OverheadMillis / (double) _previousTimingInfo.TotalMillis;
                 var nonOverheadRatio = (_previousTimingInfo.TotalMillis - _previousTimingInfo.OverheadMillis) /
-                                       _previousTimingInfo.TotalMillis;
+                                       (double) _previousTimingInfo.TotalMillis;
                 progress = overheadDone + progress * nonOverheadRatio;
             }
             _scanEvents.PageProgress(progress);
