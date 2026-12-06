@@ -31,7 +31,7 @@ internal class ProgressEstimator : IDisposable
 
     public static bool SupportsDriver(Driver driver)
     {
-        return driver == Driver.Twain;
+        return driver is Driver.Twain or Driver.Escl;
     }
 
     public static bool HasTimingInfo(ScanOptions options)
