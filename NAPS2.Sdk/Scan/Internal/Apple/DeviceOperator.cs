@@ -116,6 +116,11 @@ internal class DeviceOperator : ICScannerDeviceDelegate
 
     public override void DidScanToBandData(ICScannerDevice scanner, ICScannerBandData data)
     {
+        if (data.DataStartRow >= data.FullImageHeight)
+        {
+            _logger.LogDebug("DidScanToBandData ignoring band past the end of the image");
+            return;
+        }
         var expectedBufferLength = (int) (data.FullImageHeight * data.BytesPerRow);
         _buffer ??= new MemoryStream(expectedBufferLength);
         data.DataBuffer!.AsStream().CopyTo(_buffer);
