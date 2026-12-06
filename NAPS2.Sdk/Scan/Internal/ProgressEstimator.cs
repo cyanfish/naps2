@@ -1,3 +1,5 @@
+using System.Threading;
+
 namespace NAPS2.Scan.Internal;
 
 /// <summary>
@@ -10,8 +12,10 @@ namespace NAPS2.Scan.Internal;
 /// The mathematical model used is that there is some fixed overhead time at the start of the scan, then a fixed rate
 /// to transfer all the data.
 /// </summary>
-internal class ProgressEstimator
+internal class ProgressEstimator : IDisposable
 {
+    private const int ESTIMATE_INTERVAL = 250;
+
     private readonly IScanEvents _scanEvents;
     private readonly TimingCache _timingCache;
     private readonly TimingKey _key;
@@ -21,8 +25,9 @@ internal class ProgressEstimator
     private long _total;
     private TimingInfo? _previousTimingInfo;
     private readonly Func<long> _clock;
-    private readonly Action<int, Action> _delay;
+    private readonly Func<Action, IDisposable> _startTimer;
     private long? _startTime;
+    private IDisposable? _timer;
 
     public static bool SupportsDriver(Driver driver)
     {
@@ -50,11 +55,12 @@ internal class ProgressEstimator
     }
 
     internal ProgressEstimator(ScanOptions options, IScanEvents scanEvents, TimingCache timingCache,
-        Func<long>? clock, Action<int, Action>? delay)
+        Func<long>? clock, Func<Action, IDisposable>? startTimer)
     {
         var stopwatch = Stopwatch.StartNew();
         _clock = clock ?? (() => stopwatch.ElapsedMilliseconds);
-        _delay = delay ?? ((millis, action) => Task.Delay(millis).ContinueWith(_ => action()));
+        _startTimer = startTimer ??
+                      (tick => new Timer(_ => tick(), null, ESTIMATE_INTERVAL, ESTIMATE_INTERVAL));
         _scanEvents = scanEvents;
         _timingCache = timingCache;
         _key = GetTimingKey(options);
@@ -76,11 +82,11 @@ internal class ProgressEstimator
             _total = total;
             _scanEvents.PageStart();
 
+            StopTimer();
             _previousTimingInfo = _timingCache.Read(_key);
             if (_previousTimingInfo != null)
             {
-                _delay(200, SendEstimatedProgress);
-                _delay(1000, SendEstimatedProgress);
+                _timer = _startTimer(SendEstimatedProgress);
             }
         }
     }
@@ -89,7 +95,7 @@ internal class ProgressEstimator
     {
         lock (this)
         {
-            if (_timeToFirstTransfer == -1 && _startTime != null && _previousTimingInfo != null)
+            if (_timeToFirstTransfer == -1 && _timer != null && _previousTimingInfo != null)
             {
                 _scanEvents.PageProgress(ElapsedMilliseconds / (double) _previousTimingInfo.TotalMillis);
             }
@@ -104,6 +110,7 @@ internal class ProgressEstimator
             {
                 throw new InvalidOperationException();
             }
+            StopTimer();
             if (_total <= 0 || _transferredAtFirstTransfer == _total)
             {
                 _timingCache.Add(_key, new TimingInfo(0, ElapsedMilliseconds));
@@ -131,6 +138,7 @@ internal class ProgressEstimator
             {
                 _timeToFirstTransfer = ElapsedMilliseconds;
                 _transferredAtFirstTransfer = transferred;
+                StopTimer();
             }
             var progress = transferred / (double) total;
             if (_previousTimingInfo != null && _previousTimingInfo.TotalMillis > 0)
@@ -141,6 +149,20 @@ internal class ProgressEstimator
                 progress = overheadDone + progress * nonOverheadRatio;
             }
             _scanEvents.PageProgress(progress);
+        }
+    }
+
+    private void StopTimer()
+    {
+        _timer?.Dispose();
+        _timer = null;
+    }
+
+    public void Dispose()
+    {
+        lock (this)
+        {
+            StopTimer();
         }
     }
 

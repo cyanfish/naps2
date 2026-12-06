@@ -6,19 +6,21 @@ namespace NAPS2.Sdk.Tests.Scan;
 
 public class ProgressEstimatorTests
 {
+    private const int ESTIMATE_INTERVAL = 250;
+
     private readonly ProgressEstimator.TimingCache _timingCache = new();
     private readonly ProgressEstimator _estimator;
     private readonly List<double> _progress = [];
-    private readonly List<(long due, Action action)> _scheduled = [];
     private int _pageStarts;
     private long _now;
+    private FakeTimer? _timer;
 
     public ProgressEstimatorTests()
     {
         var options = new ScanOptions { Device = new ScanDevice(Driver.Twain, "id", "name") };
         var scanEvents = new ScanEvents(() => _pageStarts++, _progress.Add, (_, _) => { });
         _estimator = new ProgressEstimator(options, scanEvents, _timingCache, () => _now,
-            (millis, action) => _scheduled.Add((_now + millis, action)));
+            tick => _timer = new FakeTimer(tick, _now + ESTIMATE_INTERVAL));
     }
 
     private ProgressEstimator.TimingInfo? CachedTiming =>
@@ -26,11 +28,11 @@ public class ProgressEstimatorTests
 
     private void AdvanceTo(long time)
     {
-        while (_scheduled.Where(x => x.due <= time).OrderBy(x => x.due).FirstOrDefault() is { action: not null } next)
+        while (_timer is { IsDisposed: false } timer && timer.NextDue <= time)
         {
-            _scheduled.Remove(next);
-            _now = next.due;
-            next.action();
+            _now = timer.NextDue;
+            timer.NextDue += ESTIMATE_INTERVAL;
+            timer.Tick();
         }
         _now = time;
     }
@@ -51,7 +53,7 @@ public class ProgressEstimatorTests
 
         Assert.Equal(1, _pageStarts);
         Assert.Empty(_progress);
-        Assert.Empty(_scheduled);
+        Assert.Null(_timer);
     }
 
     [Fact]
@@ -69,10 +71,10 @@ public class ProgressEstimatorTests
 
         AdvanceTo(10000);
         _estimator.MarkStart(0);
-        AdvanceTo(15000);
+        AdvanceTo(12000);
 
         Assert.Equal(2, _pageStarts);
-        Assert.Equal([0.05, 0.25], _progress);
+        Assert.Equal([0.0625, 0.125, 0.1875, 0.25, 0.3125, 0.375, 0.4375, 0.5], _progress);
     }
 
     [Fact]
@@ -81,9 +83,9 @@ public class ProgressEstimatorTests
         ScanPage(0, 500);
 
         _estimator.MarkStart(0);
-        AdvanceTo(5000);
+        AdvanceTo(1500);
 
-        Assert.Equal([0.4, 2.0], _progress);
+        Assert.Equal([0.5, 1.0, 1.5, 2.0], _progress);
     }
 
     [Fact]
@@ -92,11 +94,12 @@ public class ProgressEstimatorTests
         ScanPage(0, 4000);
 
         _estimator.MarkStart(1000);
-        AdvanceTo(4500);
+        AdvanceTo(4400);
         _estimator.MarkProgress(100, 1000);
         AdvanceTo(10000);
 
-        Assert.Equal([0.05, 0.1], _progress);
+        Assert.Equal([0.0625, 0.1], _progress);
+        Assert.True(_timer!.IsDisposed);
     }
 
     [Fact]
@@ -142,9 +145,44 @@ public class ProgressEstimatorTests
     }
 
     [Fact]
+    public void CompletionStopsEstimates()
+    {
+        ScanPage(0, 1000);
+        ScanPage(1000, 1500);
+        _progress.Clear();
+
+        AdvanceTo(5000);
+
+        Assert.True(_timer!.IsDisposed);
+        Assert.Empty(_progress);
+    }
+
+    [Fact]
+    public void DisposeStopsEstimates()
+    {
+        ScanPage(0, 1000);
+        _estimator.MarkStart(0);
+
+        _estimator.Dispose();
+
+        Assert.True(_timer!.IsDisposed);
+    }
+
+    [Fact]
     public void ThrowsIfNotStarted()
     {
         Assert.Throws<InvalidOperationException>(() => _estimator.MarkProgress(1, 2));
         Assert.Throws<InvalidOperationException>(() => _estimator.MarkCompletion());
+    }
+
+    private class FakeTimer(Action tick, long firstDue) : IDisposable
+    {
+        public long NextDue { get; set; } = firstDue;
+
+        public bool IsDisposed { get; private set; }
+
+        public void Tick() => tick();
+
+        public void Dispose() => IsDisposed = true;
     }
 }

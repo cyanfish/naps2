@@ -145,6 +145,7 @@ internal class TwainImageProcessor : ITwainEvents, IDisposable
             Flush();
         }
         _currentImage?.Dispose();
+        _progressEstimator.Dispose();
     }
 }
 #endif
