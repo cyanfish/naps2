@@ -17,14 +17,23 @@ public class ProgressEstimatorTests
 
     public ProgressEstimatorTests()
     {
-        var options = new ScanOptions { Device = new ScanDevice(Driver.Twain, "id", "name") };
+        _estimator = CreateEstimator(PaperSource.Flatbed);
+    }
+
+    private ProgressEstimator CreateEstimator(PaperSource paperSource)
+    {
+        var options = new ScanOptions
+        {
+            Device = new ScanDevice(Driver.Twain, "id", "name"),
+            PaperSource = paperSource
+        };
         var scanEvents = new ScanEvents(() => _pageStarts++, _progress.Add, (_, _) => { });
-        _estimator = new ProgressEstimator(options, scanEvents, _timingCache, () => _now,
+        return new ProgressEstimator(options, scanEvents, _timingCache, () => _now,
             tick => _timer = new FakeTimer(tick, _now + ESTIMATE_INTERVAL));
     }
 
     private ProgressEstimator.TimingInfo? CachedTiming =>
-        _timingCache.Read(new ProgressEstimator.TimingKey("id", BitDepth.Color, 0, null));
+        _timingCache.Read(new ProgressEstimator.TimingKey("id", PaperSource.Flatbed, BitDepth.Color, 0, null));
 
     private void AdvanceTo(long time)
     {
@@ -86,6 +95,18 @@ public class ProgressEstimatorTests
         AdvanceTo(1500);
 
         Assert.Equal([0.5, 1.0, 1.0, 1.0], _progress);
+    }
+
+    [Fact]
+    public void TimingIsSeparatePerPaperSource()
+    {
+        ScanPage(0, 1000);
+
+        var feederEstimator = CreateEstimator(PaperSource.Feeder);
+        feederEstimator.MarkStart(0);
+        AdvanceTo(5000);
+
+        Assert.Empty(_progress);
     }
 
     [Fact]

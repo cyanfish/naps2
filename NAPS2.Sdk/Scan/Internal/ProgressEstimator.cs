@@ -41,7 +41,8 @@ internal class ProgressEstimator : IDisposable
 
     private static TimingKey GetTimingKey(ScanOptions options)
     {
-        return new TimingKey(options.Device?.ID, options.BitDepth, options.Dpi, options.PageSize);
+        return new TimingKey(options.Device?.ID, options.PaperSource, options.BitDepth, options.Dpi,
+            options.PageSize);
     }
 
     public ProgressEstimator(ScanOptions options, IScanEvents scanEvents)
@@ -190,7 +191,8 @@ internal class ProgressEstimator : IDisposable
         private readonly Dictionary<TimingKey, TimingInfo> _cache = new();
     }
 
-    public record TimingKey(string? DeviceId, BitDepth BitDepth, int Dpi, PageSize? PageSize);
+    public record TimingKey(
+        string? DeviceId, PaperSource PaperSource, BitDepth BitDepth, int Dpi, PageSize? PageSize);
 
     public record TimingInfo(long OverheadMillis, long TotalMillis);
 }
