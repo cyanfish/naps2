@@ -182,19 +182,6 @@ internal class EsclScanDriver : IScanDriver
             bool hasAnyDpiExtension = caps.Naps2Extensions?.Contains("AnyDpi") ?? false;
             var scanSettings = GetScanSettings(options, caps, hasAnyDpiExtension);
             Action<double>? progressCallback = hasProgressExtension ? scanEvents.PageProgress : null;
-            using var progressEstimator = hasProgressExtension ? null : new ProgressEstimator(options, scanEvents);
-
-            void PageStart()
-            {
-                if (progressEstimator != null)
-                {
-                    progressEstimator.MarkStart(0);
-                }
-                else
-                {
-                    scanEvents.PageStart();
-                }
-            }
 
             if (cancelToken.IsCancellationRequested) return;
 
@@ -209,17 +196,16 @@ internal class EsclScanDriver : IScanDriver
             {
                 if (scanSettings.InputSource == EsclInputSource.Platen)
                 {
-                    PageStart();
+                    scanEvents.PageStart();
                 }
                 while (true)
                 {
                     if (scanSettings.InputSource != EsclInputSource.Platen)
                     {
-                        PageStart();
+                        scanEvents.PageStart();
                     }
                     var doc = await GetNextDocumentWithRetries(client, job, progressCallback, hasShortTimeoutExtension);
                     if (doc == null) break;
-                    progressEstimator?.MarkCompletion();
                     foreach (var image in GetImagesFromRawDocument(options, scanSettings, doc))
                     {
                         callback(image);

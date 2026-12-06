@@ -119,7 +119,6 @@ internal class DeviceOperator : ICScannerDeviceDelegate
         var expectedBufferLength = (int) (data.FullImageHeight * data.BytesPerRow);
         _buffer ??= new MemoryStream(expectedBufferLength);
         data.DataBuffer!.AsStream().CopyTo(_buffer);
-        // TODO: The buffer gets written pretty much all at once, at least for escl - maybe we can/should reuse ProgressEstimator
         _scanEvents.PageProgress(_buffer.Length / (double) expectedBufferLength);
 
         if (_buffer.Length >= expectedBufferLength)

@@ -6,7 +6,7 @@ namespace NAPS2.Scan.Internal;
 /// For drivers that don't provide real progress data, this class maintains a static cache of past scan timing to
 /// estimate how long future page scans will take in order to give a useful progress bar.
 ///
-/// If the driver reports how much of the page has been transferred (e.g. pixels for Twain memory buffer scans), that is
+/// If the driver reports partial progress (e.g. pixels transferred for Twain memory buffer scans), that is
 /// incorporated into the calculations.
 ///
 /// The mathematical model used is that there is some fixed overhead time at the start of the scan, then a fixed rate
@@ -20,9 +20,8 @@ internal class ProgressEstimator : IDisposable
     private readonly TimingCache _timingCache;
     private readonly TimingKey _key;
 
-    private long _timeToFirstTransfer;
-    private long _transferredAtFirstTransfer;
-    private long _total;
+    private long _timeToFirstProgress;
+    private double _firstProgress;
     private TimingInfo? _previousTimingInfo;
     private readonly Func<long> _clock;
     private readonly Func<Action, IDisposable> _startTimer;
@@ -31,7 +30,7 @@ internal class ProgressEstimator : IDisposable
 
     public static bool SupportsDriver(Driver driver)
     {
-        return driver is Driver.Twain or Driver.Escl;
+        return driver is Driver.Twain or Driver.Escl or Driver.Apple;
     }
 
     public static bool HasTimingInfo(ScanOptions options)
@@ -69,18 +68,13 @@ internal class ProgressEstimator : IDisposable
 
     private long ElapsedMilliseconds => _clock() - _startTime!.Value;
 
-    /// <summary>
-    /// Marks the start of a page. If the driver reports transfer progress, the total amount (e.g. pixels) should be
-    /// specified, otherwise 0.
-    /// </summary>
-    public void MarkStart(long total)
+    public void MarkStart()
     {
         lock (this)
         {
             _startTime = _clock();
-            _timeToFirstTransfer = -1;
-            _transferredAtFirstTransfer = -1;
-            _total = total;
+            _timeToFirstProgress = -1;
+            _firstProgress = -1;
             _scanEvents.PageStart();
 
             StopTimer();
@@ -96,7 +90,7 @@ internal class ProgressEstimator : IDisposable
     {
         lock (this)
         {
-            if (_timeToFirstTransfer == -1 && _timer != null && _previousTimingInfo != null)
+            if (_timeToFirstProgress == -1 && _timer != null && _previousTimingInfo != null)
             {
                 _scanEvents.PageProgress(Math.Min(1,
                     ElapsedMilliseconds / (double) _previousTimingInfo.TotalMillis));
@@ -110,39 +104,38 @@ internal class ProgressEstimator : IDisposable
         {
             if (_startTime == null)
             {
-                throw new InvalidOperationException();
-            }
-            StopTimer();
-            if (_total <= 0 || _transferredAtFirstTransfer == _total)
-            {
-                _timingCache.Add(_key, new TimingInfo(0, ElapsedMilliseconds));
                 return;
             }
+            StopTimer();
             var totalTime = ElapsedMilliseconds;
-            var timeSinceFirstTransfer = totalTime - _timeToFirstTransfer;
-            var transferredSinceFirstTransfer = _total - _transferredAtFirstTransfer;
-            var transferRate = transferredSinceFirstTransfer / (double) timeSinceFirstTransfer;
-            var overheadOffset = (int) (_transferredAtFirstTransfer / transferRate);
-            var overhead = Math.Max(0, _timeToFirstTransfer - overheadOffset);
+            if (_timeToFirstProgress == -1 || _firstProgress >= 1)
+            {
+                _timingCache.Add(_key, new TimingInfo(0, totalTime));
+                return;
+            }
+            var timeSinceFirstProgress = totalTime - _timeToFirstProgress;
+            var progressRate = (1 - _firstProgress) / timeSinceFirstProgress;
+            var overheadOffset = (long) Math.Round(_firstProgress / progressRate);
+            var overhead = Math.Max(0, _timeToFirstProgress - overheadOffset);
             _timingCache.Add(_key, new TimingInfo(overhead, totalTime));
         }
     }
 
-    public void MarkProgress(long transferred, long total)
+    public void MarkProgress(double progress)
     {
         lock (this)
         {
             if (_startTime == null)
             {
-                throw new InvalidOperationException();
+                _scanEvents.PageProgress(progress);
+                return;
             }
-            if (_timeToFirstTransfer == -1)
+            if (_timeToFirstProgress == -1)
             {
-                _timeToFirstTransfer = ElapsedMilliseconds;
-                _transferredAtFirstTransfer = transferred;
+                _timeToFirstProgress = ElapsedMilliseconds;
+                _firstProgress = progress;
                 StopTimer();
             }
-            var progress = transferred / (double) total;
             if (_previousTimingInfo != null && _previousTimingInfo.TotalMillis > 0)
             {
                 var overheadDone = _previousTimingInfo.OverheadMillis / (double) _previousTimingInfo.TotalMillis;

@@ -35,7 +35,7 @@ public class TwainImageProcessorTests : ContextualTests
         _callback.When(x => x(Arg.Any<IMemoryImage>()))
             .Do(x => _images.Add((IMemoryImage) x[0]));
 
-        _processor = new TwainImageProcessor(ScanningContext, new ScanOptions(), _scanEvents, _callback);
+        _processor = new TwainImageProcessor(ScanningContext, _scanEvents, _callback);
     }
 
     [Fact]

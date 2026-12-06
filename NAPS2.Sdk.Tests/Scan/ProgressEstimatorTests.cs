@@ -49,7 +49,7 @@ public class ProgressEstimatorTests
     private void ScanPage(long start, long end)
     {
         AdvanceTo(start);
-        _estimator.MarkStart(0);
+        _estimator.MarkStart();
         AdvanceTo(end);
         _estimator.MarkCompletion();
     }
@@ -57,7 +57,7 @@ public class ProgressEstimatorTests
     [Fact]
     public void NoTimingInfo()
     {
-        _estimator.MarkStart(0);
+        _estimator.MarkStart();
         AdvanceTo(5000);
 
         Assert.Equal(1, _pageStarts);
@@ -79,7 +79,7 @@ public class ProgressEstimatorTests
         ScanPage(0, 4000);
 
         AdvanceTo(10000);
-        _estimator.MarkStart(0);
+        _estimator.MarkStart();
         AdvanceTo(12000);
 
         Assert.Equal(2, _pageStarts);
@@ -91,7 +91,7 @@ public class ProgressEstimatorTests
     {
         ScanPage(0, 500);
 
-        _estimator.MarkStart(0);
+        _estimator.MarkStart();
         AdvanceTo(1500);
 
         Assert.Equal([0.5, 1.0, 1.0, 1.0], _progress);
@@ -103,7 +103,7 @@ public class ProgressEstimatorTests
         ScanPage(0, 1000);
 
         var feederEstimator = CreateEstimator(PaperSource.Feeder);
-        feederEstimator.MarkStart(0);
+        feederEstimator.MarkStart();
         AdvanceTo(5000);
 
         Assert.Empty(_progress);
@@ -114,9 +114,9 @@ public class ProgressEstimatorTests
     {
         ScanPage(0, 4000);
 
-        _estimator.MarkStart(1000);
+        _estimator.MarkStart();
         AdvanceTo(4400);
-        _estimator.MarkProgress(100, 1000);
+        _estimator.MarkProgress(0.1);
         AdvanceTo(10000);
 
         Assert.Equal([0.0625, 0.1], _progress);
@@ -126,11 +126,11 @@ public class ProgressEstimatorTests
     [Fact]
     public void RecordsOverheadFromTransferProgress()
     {
-        _estimator.MarkStart(1000);
+        _estimator.MarkStart();
         AdvanceTo(1000);
-        _estimator.MarkProgress(100, 1000);
+        _estimator.MarkProgress(0.1);
         AdvanceTo(1900);
-        _estimator.MarkProgress(1000, 1000);
+        _estimator.MarkProgress(1.0);
         _estimator.MarkCompletion();
 
         Assert.Equal([0.1, 1.0], _progress);
@@ -140,7 +140,7 @@ public class ProgressEstimatorTests
     [Fact]
     public void NativeTransferRecordsTotalTime()
     {
-        _estimator.MarkStart(1000);
+        _estimator.MarkStart();
         AdvanceTo(2000);
         _estimator.MarkCompletion();
 
@@ -150,17 +150,17 @@ public class ProgressEstimatorTests
     [Fact]
     public void TransferProgressWithOverhead()
     {
-        _estimator.MarkStart(1000);
+        _estimator.MarkStart();
         AdvanceTo(1000);
-        _estimator.MarkProgress(500, 1000);
+        _estimator.MarkProgress(0.5);
         AdvanceTo(1500);
-        _estimator.MarkProgress(1000, 1000);
+        _estimator.MarkProgress(1.0);
         _estimator.MarkCompletion();
         Assert.Equal(new ProgressEstimator.TimingInfo(500, 1500), CachedTiming);
         _progress.Clear();
 
-        _estimator.MarkStart(1000);
-        _estimator.MarkProgress(500, 1000);
+        _estimator.MarkStart();
+        _estimator.MarkProgress(0.5);
 
         Assert.Equal(2 / 3.0, _progress.Single(), 1e-9);
     }
@@ -182,7 +182,7 @@ public class ProgressEstimatorTests
     public void DisposeStopsEstimates()
     {
         ScanPage(0, 1000);
-        _estimator.MarkStart(0);
+        _estimator.MarkStart();
 
         _estimator.Dispose();
 
@@ -190,10 +190,13 @@ public class ProgressEstimatorTests
     }
 
     [Fact]
-    public void ThrowsIfNotStarted()
+    public void EventsBeforeStart()
     {
-        Assert.Throws<InvalidOperationException>(() => _estimator.MarkProgress(1, 2));
-        Assert.Throws<InvalidOperationException>(() => _estimator.MarkCompletion());
+        _estimator.MarkProgress(0.5);
+        _estimator.MarkCompletion();
+
+        Assert.Equal([0.5], _progress);
+        Assert.Null(CachedTiming);
     }
 
     private class FakeTimer(Action tick, long firstDue) : IDisposable

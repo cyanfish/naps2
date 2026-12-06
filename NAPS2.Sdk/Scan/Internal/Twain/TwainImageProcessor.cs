@@ -20,15 +20,15 @@ internal class TwainImageProcessor : ITwainEvents, IDisposable
     private int _transferredHeight;
     private long _transferredPixels;
     private long _totalPixels;
-    private readonly ProgressEstimator _progressEstimator;
+    private readonly IScanEvents _scanEvents;
 
-    public TwainImageProcessor(ScanningContext scanningContext, ScanOptions options, IScanEvents scanEvents,
+    public TwainImageProcessor(ScanningContext scanningContext, IScanEvents scanEvents,
         Action<IMemoryImage> callback)
     {
         _scanningContext = scanningContext;
         _logger = scanningContext.Logger;
         _callback = callback;
-        _progressEstimator = new ProgressEstimator(options, scanEvents);
+        _scanEvents = scanEvents;
     }
 
     public void PageStart(TwainPageStart pageStart)
@@ -41,14 +41,13 @@ internal class TwainImageProcessor : ITwainEvents, IDisposable
         _transferredHeight = 0;
         _transferredPixels = 0;
         _totalPixels = _currentImageData == null ? 0 : _currentImageData.Width * (long) _currentImageData.Height;
-        _progressEstimator.MarkStart(_totalPixels);
+        _scanEvents.PageStart();
     }
 
     public void NativeImageTransferred(TwainNativeImage nativeImage)
     {
         using var image = _scanningContext.ImageContext.Load(new MemoryStream(nativeImage.Buffer.ToByteArray()));
         _callback(image);
-        _progressEstimator.MarkCompletion();
     }
 
     public void MemoryBufferTransferred(TwainMemoryBuffer memoryBuffer)
@@ -97,7 +96,7 @@ internal class TwainImageProcessor : ITwainEvents, IDisposable
         }
 
         TwainMemoryBufferReader.CopyBufferToImage(memoryBuffer, _currentImageData, _currentImage);
-        _progressEstimator.MarkProgress(Math.Min(_transferredPixels, _totalPixels), _totalPixels);
+        _scanEvents.PageProgress(Math.Min(_transferredPixels, _totalPixels) / (double) _totalPixels);
     }
 
     private void ReallocImage(int width, int height)
@@ -128,7 +127,6 @@ internal class TwainImageProcessor : ITwainEvents, IDisposable
                 // The real image dimensions don't match the specified image dimensions, so we have to realloc.
                 ReallocImage(_transferredWidth, _transferredHeight);
             }
-            _progressEstimator.MarkCompletion();
             _callback(_currentImage);
             _currentImage = null;
         }
@@ -145,7 +143,6 @@ internal class TwainImageProcessor : ITwainEvents, IDisposable
             Flush();
         }
         _currentImage?.Dispose();
-        _progressEstimator.Dispose();
     }
 }
 #endif
