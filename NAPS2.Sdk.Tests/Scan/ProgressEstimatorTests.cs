@@ -1,28 +1,28 @@
 using NAPS2.Scan;
-using NAPS2.Scan.Internal.Twain;
+using NAPS2.Scan.Internal;
 using Xunit;
 
 namespace NAPS2.Sdk.Tests.Scan;
 
-public class TwainProgressEstimatorTests
+public class ProgressEstimatorTests
 {
-    private readonly TwainProgressEstimator.TimingCache _timingCache = new();
-    private readonly TwainProgressEstimator _estimator;
+    private readonly ProgressEstimator.TimingCache _timingCache = new();
+    private readonly ProgressEstimator _estimator;
     private readonly List<double> _progress = [];
     private readonly List<(long due, Action action)> _scheduled = [];
     private int _pageStarts;
     private long _now;
 
-    public TwainProgressEstimatorTests()
+    public ProgressEstimatorTests()
     {
         var options = new ScanOptions { Device = new ScanDevice(Driver.Twain, "id", "name") };
         var scanEvents = new ScanEvents(() => _pageStarts++, _progress.Add, (_, _) => { });
-        _estimator = new TwainProgressEstimator(options, scanEvents, _timingCache, () => _now,
+        _estimator = new ProgressEstimator(options, scanEvents, _timingCache, () => _now,
             (millis, action) => _scheduled.Add((_now + millis, action)));
     }
 
-    private TwainProgressEstimator.TimingInfo? CachedTiming =>
-        _timingCache.Read(new TwainProgressEstimator.TimingKey("id", BitDepth.Color, 0, null));
+    private ProgressEstimator.TimingInfo? CachedTiming =>
+        _timingCache.Read(new ProgressEstimator.TimingKey("id", BitDepth.Color, 0, null));
 
     private void AdvanceTo(long time)
     {
@@ -59,7 +59,7 @@ public class TwainProgressEstimatorTests
     {
         ScanPage(1000, 5000);
 
-        Assert.Equal(new TwainProgressEstimator.TimingInfo(0, 4000), CachedTiming);
+        Assert.Equal(new ProgressEstimator.TimingInfo(0, 4000), CachedTiming);
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class TwainProgressEstimatorTests
         _estimator.MarkCompletion();
 
         Assert.Equal([0.1, 1.0], _progress);
-        Assert.Equal(new TwainProgressEstimator.TimingInfo(900, 1900), CachedTiming);
+        Assert.Equal(new ProgressEstimator.TimingInfo(900, 1900), CachedTiming);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class TwainProgressEstimatorTests
         AdvanceTo(2000);
         _estimator.MarkCompletion();
 
-        Assert.Equal(new TwainProgressEstimator.TimingInfo(0, 2000), CachedTiming);
+        Assert.Equal(new ProgressEstimator.TimingInfo(0, 2000), CachedTiming);
     }
 
     [Fact(Skip = "nonOverheadRatio uses integer division, so transfer progress is ignored when there is overhead")]
@@ -132,7 +132,7 @@ public class TwainProgressEstimatorTests
         AdvanceTo(1500);
         _estimator.MarkProgress(1000, 1000);
         _estimator.MarkCompletion();
-        Assert.Equal(new TwainProgressEstimator.TimingInfo(500, 1500), CachedTiming);
+        Assert.Equal(new ProgressEstimator.TimingInfo(500, 1500), CachedTiming);
         _progress.Clear();
 
         _estimator.MarkStart(1000);

@@ -1,28 +1,33 @@
-namespace NAPS2.Scan.Internal.Twain;
+namespace NAPS2.Scan.Internal;
 
 /// <summary>
-/// As Twain doesn't provide real progress data, this class maintains a static cache of past scan timing to estimate
-/// how long future page scans will take in order to give a useful progress bar.
+/// For drivers that don't provide real progress data, this class maintains a static cache of past scan timing to
+/// estimate how long future page scans will take in order to give a useful progress bar.
 ///
-/// For Twain memory buffer scans we do get some progress in the form of the number of pixels transferred, and that is
+/// If the driver reports how much of the page has been transferred (e.g. pixels for Twain memory buffer scans), that is
 /// incorporated into the calculations.
 ///
-/// The mathematical model used is that there is some fixed overhead time at the start of the scan, then a fixed bitrate
-/// to transfer all the pixels.  
+/// The mathematical model used is that there is some fixed overhead time at the start of the scan, then a fixed rate
+/// to transfer all the data.
 /// </summary>
-internal class TwainProgressEstimator
+internal class ProgressEstimator
 {
     private readonly IScanEvents _scanEvents;
     private readonly TimingCache _timingCache;
     private readonly TimingKey _key;
-    
-    private long _timeToFirstBuffer;
-    private long _pixelsAtFirstBuffer;
-    private long _totalPixels;
+
+    private long _timeToFirstTransfer;
+    private long _transferredAtFirstTransfer;
+    private long _total;
     private TimingInfo? _previousTimingInfo;
     private readonly Func<long> _clock;
     private readonly Action<int, Action> _delay;
     private long? _startTime;
+
+    public static bool SupportsDriver(Driver driver)
+    {
+        return driver == Driver.Twain;
+    }
 
     public static bool HasTimingInfo(ScanOptions options)
     {
@@ -34,17 +39,17 @@ internal class TwainProgressEstimator
         return new TimingKey(options.Device?.ID, options.BitDepth, options.Dpi, options.PageSize);
     }
 
-    public TwainProgressEstimator(ScanOptions options, IScanEvents scanEvents)
+    public ProgressEstimator(ScanOptions options, IScanEvents scanEvents)
         : this(options, scanEvents, TimingCache.Instance)
     {
     }
 
-    public TwainProgressEstimator(ScanOptions options, IScanEvents scanEvents, TimingCache timingCache)
+    public ProgressEstimator(ScanOptions options, IScanEvents scanEvents, TimingCache timingCache)
         : this(options, scanEvents, timingCache, null, null)
     {
     }
 
-    internal TwainProgressEstimator(ScanOptions options, IScanEvents scanEvents, TimingCache timingCache,
+    internal ProgressEstimator(ScanOptions options, IScanEvents scanEvents, TimingCache timingCache,
         Func<long>? clock, Action<int, Action>? delay)
     {
         var stopwatch = Stopwatch.StartNew();
@@ -57,14 +62,18 @@ internal class TwainProgressEstimator
 
     private long ElapsedMilliseconds => _clock() - _startTime!.Value;
 
-    public void MarkStart(long totalPixels)
+    /// <summary>
+    /// Marks the start of a page. If the driver reports transfer progress, the total amount (e.g. pixels) should be
+    /// specified, otherwise 0.
+    /// </summary>
+    public void MarkStart(long total)
     {
         lock (this)
         {
             _startTime = _clock();
-            _timeToFirstBuffer = -1;
-            _pixelsAtFirstBuffer = -1;
-            _totalPixels = totalPixels;
+            _timeToFirstTransfer = -1;
+            _transferredAtFirstTransfer = -1;
+            _total = total;
             _scanEvents.PageStart();
 
             _previousTimingInfo = _timingCache.Read(_key);
@@ -80,7 +89,7 @@ internal class TwainProgressEstimator
     {
         lock (this)
         {
-            if (_timeToFirstBuffer == -1 && _startTime != null && _previousTimingInfo != null)
+            if (_timeToFirstTransfer == -1 && _startTime != null && _previousTimingInfo != null)
             {
                 _scanEvents.PageProgress(ElapsedMilliseconds / (double) _previousTimingInfo.TotalMillis);
             }
@@ -95,22 +104,22 @@ internal class TwainProgressEstimator
             {
                 throw new InvalidOperationException();
             }
-            if (_totalPixels <= 0 || _pixelsAtFirstBuffer == _totalPixels)
+            if (_total <= 0 || _transferredAtFirstTransfer == _total)
             {
                 _timingCache.Add(_key, new TimingInfo(0, ElapsedMilliseconds));
                 return;
             }
             var totalTime = ElapsedMilliseconds;
-            var timeSinceFirstBuffer = totalTime - _timeToFirstBuffer;
-            var pixelsSinceFirstBuffer = _totalPixels - _pixelsAtFirstBuffer;
-            var pixelRate = pixelsSinceFirstBuffer / (double) timeSinceFirstBuffer;
-            var overheadOffset = (int) (_pixelsAtFirstBuffer / pixelRate);
-            var overhead = Math.Max(0, _timeToFirstBuffer - overheadOffset);
+            var timeSinceFirstTransfer = totalTime - _timeToFirstTransfer;
+            var transferredSinceFirstTransfer = _total - _transferredAtFirstTransfer;
+            var transferRate = transferredSinceFirstTransfer / (double) timeSinceFirstTransfer;
+            var overheadOffset = (int) (_transferredAtFirstTransfer / transferRate);
+            var overhead = Math.Max(0, _timeToFirstTransfer - overheadOffset);
             _timingCache.Add(_key, new TimingInfo(overhead, totalTime));
         }
     }
 
-    public void MarkProgress(long transferredPixels, long totalPixels)
+    public void MarkProgress(long transferred, long total)
     {
         lock (this)
         {
@@ -118,12 +127,12 @@ internal class TwainProgressEstimator
             {
                 throw new InvalidOperationException();
             }
-            if (_timeToFirstBuffer == -1)
+            if (_timeToFirstTransfer == -1)
             {
-                _timeToFirstBuffer = ElapsedMilliseconds;
-                _pixelsAtFirstBuffer = transferredPixels;
+                _timeToFirstTransfer = ElapsedMilliseconds;
+                _transferredAtFirstTransfer = transferred;
             }
-            var progress = transferredPixels / (double) totalPixels;
+            var progress = transferred / (double) total;
             if (_previousTimingInfo != null && _previousTimingInfo.TotalMillis > 0)
             {
                 var overheadDone = _previousTimingInfo.OverheadMillis / (double) _previousTimingInfo.TotalMillis;
@@ -138,7 +147,7 @@ internal class TwainProgressEstimator
     public class TimingCache
     {
         public static TimingCache Instance = new();
-        
+
         public void Add(TimingKey key, TimingInfo value)
         {
             lock (_cache)

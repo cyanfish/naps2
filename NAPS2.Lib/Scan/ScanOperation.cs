@@ -1,5 +1,5 @@
 ﻿using System.Threading;
-using NAPS2.Scan.Internal.Twain;
+using NAPS2.Scan.Internal;
 
 namespace NAPS2.Scan;
 
@@ -17,7 +17,7 @@ public class ScanOperation : OperationBase
                 : string.Format(UiStrings.ScanProgressPage, _pageNumber),
             MaxProgress = 1000,
             ProgressType = OperationProgressType.BarOnly,
-            IndeterminateProgress = options.Driver == Driver.Twain && !TwainProgressEstimator.HasTimingInfo(options)
+            IndeterminateProgress = ProgressEstimator.SupportsDriver(options.Driver) && !ProgressEstimator.HasTimingInfo(options)
         };
         AllowBackground = true;
         AllowCancel = true;

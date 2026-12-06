@@ -20,7 +20,7 @@ internal class TwainImageProcessor : ITwainEvents, IDisposable
     private int _transferredHeight;
     private long _transferredPixels;
     private long _totalPixels;
-    private readonly TwainProgressEstimator _progressEstimator;
+    private readonly ProgressEstimator _progressEstimator;
 
     public TwainImageProcessor(ScanningContext scanningContext, ScanOptions options, IScanEvents scanEvents,
         Action<IMemoryImage> callback)
@@ -28,7 +28,7 @@ internal class TwainImageProcessor : ITwainEvents, IDisposable
         _scanningContext = scanningContext;
         _logger = scanningContext.Logger;
         _callback = callback;
-        _progressEstimator = new TwainProgressEstimator(options, scanEvents);
+        _progressEstimator = new ProgressEstimator(options, scanEvents);
     }
 
     public void PageStart(TwainPageStart pageStart)
