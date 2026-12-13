@@ -870,6 +870,9 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   <data name="Metadata" xml:space="preserve">
     <value>Metadata</value>
   </data>
+  <data name="MetadataPlaceholdersHint" xml:space="preserve">
+    <value>Supports placeholders such as "$(path-1)-$(filename)" (save folder and file name) or "$(YYYY)"</value>
+  </data>
   <data name="Minute2Digit" xml:space="preserve">
     <value>Minute (00-59)</value>
   </data>

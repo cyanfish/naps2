@@ -31,7 +31,8 @@ public class LayoutControl : LayoutElement
         bool? scale = null, Padding? padding = null, int? spacingAfter = null,
         int? width = null, int? minWidth = null, int? maxWidth = null, int? naturalWidth = null,
         int? height = null, int? minHeight = null, int? maxHeight = null, int? naturalHeight = null,
-        int? wrapDefaultWidth = null, LayoutAlignment? alignment = null, LayoutVisibility? visibility = null)
+        int? wrapDefaultWidth = null, bool? wrapExactHeight = null, LayoutAlignment? alignment = null,
+        LayoutVisibility? visibility = null)
     {
         Control = control.Control;
         Scale = scale ?? control.Scale;
@@ -47,6 +48,7 @@ public class LayoutControl : LayoutElement
         MaxHeight = maxHeight ?? control.MaxHeight;
         NaturalHeight = naturalHeight ?? control.NaturalHeight;
         WrapDefaultWidth = wrapDefaultWidth ?? control.WrapDefaultWidth;
+        WrapExactHeight = wrapExactHeight ?? control.WrapExactHeight;
         Alignment = alignment ?? control.Alignment;
         Visibility = visibility ?? control.Visibility;
     }
@@ -63,6 +65,13 @@ public class LayoutControl : LayoutElement
     private int? MaxHeight { get; }
     private int? NaturalHeight { get; }
     private int? WrapDefaultWidth { get; }
+
+    /// <summary>
+    /// Whether the height of a wrapping label (as measured for a layout cell) should use the real available width
+    /// instead of the (smaller) default wrapping width. Without this, wide panels reserve extra vertical space below
+    /// a single-line label. Only appropriate in e.g. scrollable panels that reflow as the form is resized.
+    /// </summary>
+    private bool? WrapExactHeight { get; }
 
     public override void DoLayout(LayoutContext context, RectangleF bounds)
     {
@@ -144,10 +153,13 @@ public class LayoutControl : LayoutElement
             // This ensures the cell height doesn't change as we changed the form width, which would otherwise
             // cause other controls to shift around vertically as we resize the form horizontally, which is not
             // usually what we want.
+            // Unless WrapExactHeight is set, in which case the height uses the real width (see its doc comment).
+            var wrapHeightWidth = WrapExactHeight == true
+                ? (int) parentBounds.Width
+                : Math.Min((int) parentBounds.Width, wrapDefaultWidth);
             return new SizeF(
                 EtoPlatform.Current.GetWrappedSize(Control, (int) parentBounds.Width).Width,
-                EtoPlatform.Current.GetWrappedSize(Control, Math.Min((int) parentBounds.Width, wrapDefaultWidth))
-                    .Height);
+                EtoPlatform.Current.GetWrappedSize(Control, wrapHeightWidth).Height);
         }
         // Now that we've handled the special cases, this measures the real dimensions of the label given
         // the parent bounds. In a layout cell, this ensures we align correctly (e.g. centered vertically).

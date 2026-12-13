@@ -79,7 +79,9 @@ internal class PdfSettingsPanel : SettingsPanelWithRememberCheckbox<PdfSettings>
                     C.Label(UiStrings.SubjectLabel),
                     _subject,
                     C.Label(UiStrings.KeywordsLabel),
-                    _keywords
+                    _keywords,
+                    // Exact height so a maximized panel doesn't reserve extra space below the (1-line) hint
+                    C.Label(UiStrings.MetadataPlaceholdersHint).DynamicWrapExactHeight(470)
                 )
             ),
             L.GroupBox(

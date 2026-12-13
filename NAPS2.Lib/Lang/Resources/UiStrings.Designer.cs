@@ -1509,6 +1509,12 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string MetadataPlaceholdersHint {
+            get {
+                return ResourceManager.GetString("MetadataPlaceholdersHint", resourceCulture);
+            }
+        }
+        
         internal static string Minute2Digit {
             get {
                 return ResourceManager.GetString("Minute2Digit", resourceCulture);
