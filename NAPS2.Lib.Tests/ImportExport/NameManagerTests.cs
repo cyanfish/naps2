@@ -308,4 +308,28 @@ public class NameManagerTests : ContextualTests
         File.WriteAllText(P("scan_2024.pdf"), "");
         Assert.Equal(P("scan_2024.1.pdf"), Get(P("scan_$(YYYY).pdf"), context));
     }
+
+    [Fact]
+    public void FilePathPlaceholders()
+    {
+        var context = _context with { IsFilePath = false, FilePath = P("one", "two", "filename.pdf") };
+
+        Assert.Equal(P("one", "two", "filename_2024-filename_two_one.pdf"),
+            Get(P("one", "two", "$(filename)_$(YYYY)-$(filename)_$(path-1)_$(path-2).pdf"), context));
+    }
+
+    [Fact]
+    public void FilePathPlaceholders_MissingComponentIsEmpty()
+    {
+        var context = _context with { IsFilePath = false, FilePath = P("filename.pdf") };
+
+        Assert.Equal(P("one", "two", "x-y.pdf"),
+            Get(P("one", "two", "x$(path-99)-$(path-98)y.pdf"), context));
+    }
+
+    [Fact]
+    public void FilePathPlaceholders_NoFilePathUnchanged()
+    {
+        Assert.Equal("$(path)-$(filename)", Get("$(path)-$(filename)"));
+    }
 }

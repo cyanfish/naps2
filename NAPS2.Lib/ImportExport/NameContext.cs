@@ -40,6 +40,13 @@ public record NameContext
     /// </summary>
     public bool Overwrite { get; init; }
 
+    /// <summary>
+    /// The file path whose components are substituted for file path placeholders like "$(path)" and "$(filename)".
+    /// Only used for non-file-path names (e.g. PDF metadata), as the file path itself can't reference its own
+    /// components.
+    /// </summary>
+    public string? FilePath { get; init; }
+
     public static NameContext FromSaveParams(SaveParams saveParams) => new()
     {
         DateTime = saveParams.DateTime,

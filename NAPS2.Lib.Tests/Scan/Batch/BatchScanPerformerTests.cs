@@ -114,6 +114,18 @@ public class BatchScanPerformerTests : ContextualTests
     }
 
     [Fact]
+    public async Task SingleFile_Pdf_MetadataFilePathPlaceholders()
+    {
+        Directory.CreateDirectory(P("sub"));
+        _config.Run.Set(c => c.PdfSettings.Metadata,
+            new PdfMetadata { Title = "$(path-1)-$(filename)", Creator = "NAPS2" });
+
+        await Run(BatchOutputType.SingleFile, SaveSeparator.FilePerScan, P("sub", "test.pdf"), [ImageResources.dog]);
+
+        PdfAsserts.AssertMetadata(new PdfMetadata { Title = "sub-test", Creator = "NAPS2" }, P("sub", "test.pdf"));
+    }
+
+    [Fact]
     public async Task MultipleFiles_PerScan_Pdf()
     {
         await Run(BatchOutputType.MultipleFiles, SaveSeparator.FilePerScan, P("test$(n).pdf"),

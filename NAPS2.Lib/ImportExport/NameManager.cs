@@ -26,6 +26,8 @@ public class NameManager
     public const string NUMBER_1_DIGIT = "$(n)";
     public const string FULL_DATE = "$(YYYY)-$(MM)-$(DD)";
     public const string FULL_TIME = "$(hh)_$(mm)_$(ss)";
+    public const string FILE_PATH = "$(path)";
+    public const string FILE_NAME = "$(filename)";
 
     private static readonly Dictionary<string, Func<DateTime, string>> DateReplacements = new()
     {
@@ -39,6 +41,7 @@ public class NameManager
     };
 
     private static readonly Regex NumberPlaceholderPattern = new(@"\$\(n+\)");
+    private static readonly Regex PathIndexPlaceholderPattern = new(@"\$\(path-(\d+)\)");
 
     private readonly Lock _lock = new();
     private readonly Dictionary<string, int> _reserved;
@@ -87,6 +90,10 @@ public class NameManager
         {
             result = result.Replace(placeholder, format(context.DateTime));
         }
+        if (context.FilePath != null)
+        {
+            result = SubstituteFilePathPlaceholders(result, context.FilePath);
+        }
         if (numbering == Numbering.None)
         {
             return result;
@@ -133,6 +140,25 @@ public class NameManager
             }
             return candidate;
         }
+    }
+
+    /// <summary>
+    /// Substitutes file path placeholders in the given input: "$(path)" for the full path, "$(filename)" for the file
+    /// name without extension, and "$(path-1)" for the file's parent directory (counting up towards the root, with
+    /// missing components expanding to the empty string).
+    /// </summary>
+    private static string SubstituteFilePathPlaceholders(string input, string filePath)
+    {
+        var fileName = Path.GetFileNameWithoutExtension(filePath);
+        var dirComponents = (Path.GetDirectoryName(filePath) ?? "")
+            .Split('/', '\\').Where(x => x.Length > 0).ToArray();
+        return PathIndexPlaceholderPattern.Replace(
+            input.Replace(FILE_PATH, filePath).Replace(FILE_NAME, fileName),
+            match =>
+            {
+                int index = int.Parse(match.Groups[1].Value);
+                return index > 0 && index <= dirComponents.Length ? dirComponents[^index] : "";
+            });
     }
 
     private static Func<int, string> NumberFromPlaceholder(string name, Match numberMatch)
