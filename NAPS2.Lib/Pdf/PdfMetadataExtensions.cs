@@ -5,9 +5,14 @@ namespace NAPS2.Pdf;
 internal static class PdfMetadataExtensions
 {
     public static PdfMetadata Substitute(this PdfMetadata metadata, NameManager nameManager,
-        DateTime? dateTime = null)
+        DateTime? dateTime = null, string? filePath = null)
     {
-        var context = new NameContext { DateTime = dateTime ?? DateTime.Now, IsFilePath = false };
+        var context = new NameContext
+        {
+            DateTime = dateTime ?? DateTime.Now,
+            IsFilePath = false,
+            FilePath = filePath
+        };
         return metadata with
         {
             Author = nameManager.Get(metadata.Author, context),

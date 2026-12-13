@@ -93,7 +93,8 @@ internal class SavePdfOperation : OperationBase
                     result = await RunWithRetry(async () =>
                             await WaitForFileNotInUse(currentFileName) &&
                             await _pdfExporter.Export(currentFileName, imagesForFile,
-                                new PdfExportParams(pdfSettings.Metadata.Substitute(_nameManager, context.DateTime),
+                                new PdfExportParams(
+                                pdfSettings.Metadata.Substitute(_nameManager, context.DateTime, currentFileName),
                                     pdfSettings.Encryption, pdfSettings.Compat, pdfSettings.Compression),
                                 ocrParams, progress),
                         GetSaveErrorMessage);

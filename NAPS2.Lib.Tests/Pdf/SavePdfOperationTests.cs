@@ -294,6 +294,41 @@ public class SavePdfOperationTests : ContextualTests
     }
 
     [Fact]
+    public async Task MetadataFilePathPlaceholders()
+    {
+        Directory.CreateDirectory(P("sub"));
+
+        Assert.True(await Save(P("sub", "test.pdf"), CreateScannedImages(ImageResources.dog), new PdfSettings
+        {
+            Metadata = new PdfMetadata { Title = "$(path-1)-$(filename)" }
+        }));
+
+        PdfAsserts.AssertMetadata(new PdfMetadata { Title = "sub-test", Creator = "NAPS2" }, P("sub", "test.pdf"));
+    }
+
+    [Fact]
+    public async Task SinglePagePdfs_MetadataFilePathPlaceholder()
+    {
+        Assert.True(await Save(P("test.pdf"), CreateScannedImages(ImageResources.dog, ImageResources.dog_gray),
+            new PdfSettings
+            {
+                SinglePagePdfs = true,
+                Metadata = new PdfMetadata { Title = "$(path)!$(filename)" }
+            }));
+
+        PdfAsserts.AssertMetadata(new PdfMetadata
+        {
+            Title = $"{P("test.1.pdf")}!test.1",
+            Creator = "NAPS2"
+        }, P("test.1.pdf"));
+        PdfAsserts.AssertMetadata(new PdfMetadata
+        {
+            Title = $"{P("test.2.pdf")}!test.2",
+            Creator = "NAPS2"
+        }, P("test.2.pdf"));
+    }
+
+    [Fact]
     public async Task SinglePagePdfs_MetadataNotNumbered()
     {
         Assert.True(await Save(P("test.pdf"), CreateScannedImages(ImageResources.dog, ImageResources.dog_gray),

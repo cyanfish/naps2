@@ -1,6 +1,7 @@
 Changes in 9.0b1:
 - Windows: New WPF-based UI
   - Please give feedback in [this thread](https://github.com/cyanfish/naps2/discussions/981)
+- PDF metadata (title, author, etc.) can use placeholders for the output file path (e.g. "$(path-1)-$(filename)")
 - Mac: The minimum supported version is now macOS 14 (Sonoma)
 - Significantly improved startup time
 - Windows: Fewer files in the installation folder (single-file build)

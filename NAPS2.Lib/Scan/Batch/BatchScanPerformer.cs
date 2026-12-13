@@ -293,7 +293,8 @@ public class BatchScanPerformer : IBatchScanPerformer
                 try
                 {
                     var exportParams = new PdfExportParams(
-                        _config.Get(c => c.PdfSettings.Metadata).Substitute(_nameManager, saveParams.DateTime),
+                        _config.Get(c => c.PdfSettings.Metadata)
+                            .Substitute(_nameManager, saveParams.DateTime, reservation.Name),
                         _config.Get(c => c.PdfSettings.Encryption),
                         _config.Get(c => c.PdfSettings.Compat),
                         _config.Get(c => c.PdfSettings.Compression));

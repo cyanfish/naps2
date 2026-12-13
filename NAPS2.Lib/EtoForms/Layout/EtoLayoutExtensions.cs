@@ -142,6 +142,21 @@ public static class EtoLayoutExtensions
         return new LayoutControl(label, wrapDefaultWidth: defaultWidth);
     }
 
+    /// <summary>
+    /// Like DynamicWrap, but the label's height is measured at the real available width rather than the default
+    /// wrapping width, so it doesn't reserve extra vertical space in panels that get wider than that width (e.g. a
+    /// maximized settings panel).
+    /// </summary>
+    public static LayoutControl DynamicWrapExactHeight(this Label label, int defaultWidth)
+    {
+        if (defaultWidth == 0)
+        {
+            return label;
+        }
+        label.Wrap = WrapMode.Word;
+        return new LayoutControl(label, wrapDefaultWidth: defaultWidth, wrapExactHeight: true);
+    }
+
     public static LayoutControl Width(this LayoutControl control, int width) =>
         new LayoutControl(control, width: width);
 
