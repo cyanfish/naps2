@@ -130,6 +130,7 @@ public class ConfigSerializer : VersionedSerializer<ConfigStorage<CommonConfig>>
         storage.Set(x => x.OcrAfterScanning, c.OcrDefaultAfterScanning);
         storage.Set(x => x.EsclSecurityPolicy, c.EsclSecurityPolicy);
         storage.Set(x => x.EsclServerCertificatePath, c.EsclServerCertificatePath);
+        storage.Set(x => x.EsclAllowedOrigins, c.EsclAllowedOrigins);
         storage.Set(x => x.EventLogging, c.EventLogging);
         storage.Set(x => x.KeyboardShortcuts, MapKeyboardShortcuts(c.KeyboardShortcuts ?? new KeyboardShortcuts()));
         return storage;

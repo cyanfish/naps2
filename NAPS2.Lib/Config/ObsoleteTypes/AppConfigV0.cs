@@ -103,6 +103,8 @@ public class AppConfigV0
 
     public string? EsclServerCertificatePath { get; set; }
 
+    public string? EsclAllowedOrigins { get; set; }
+
     public EventType EventLogging { get; set; }
 
     public KeyboardShortcuts? KeyboardShortcuts { get; set; }

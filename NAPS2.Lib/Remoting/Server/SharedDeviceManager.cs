@@ -57,6 +57,8 @@ public class SharedDeviceManager : ISharedDeviceManager
         var server = new ScanServer(_scanningContext, _esclServerFactory());
         server.SetDefaultIcon(Icons.scanner_128);
         server.SecurityPolicy = _config.Get(c => c.EsclSecurityPolicy);
+        server.AllowedOrigins = (_config.Get(c => c.EsclAllowedOrigins) ?? "")
+            .Split([','], StringSplitOptions.RemoveEmptyEntries);
         if (_config.Get(c => c.EsclServerCertificatePath) is { } certPath && !string.IsNullOrWhiteSpace(certPath))
         {
             try
