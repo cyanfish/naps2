@@ -21,7 +21,11 @@ public class EsclServer : IEsclServer
 
     public X509Certificate2? Certificate { get; set; }
 
+    public string[] AllowedOrigins { get; set; } = [];
+
     public ILogger Logger { get; set; } = NullLogger.Instance;
+
+    internal static string NormalizeOrigin(string origin) => origin.Trim().TrimEnd('/').ToLowerInvariant();
 
     public void AddDevice(EsclDeviceConfig deviceConfig)
     {
@@ -121,7 +125,17 @@ public class EsclServer : IEsclServer
                 .WithUrlPrefix(url)
                 .WithCertificate((tls ? Certificate : null)!))
             .HandleUnhandledException(UnhandledServerException);
-        if (SecurityPolicy.HasFlag(EsclSecurityPolicy.ServerAllowAnyOrigin))
+        var allowedOrigins = AllowedOrigins
+            .Where(origin => !string.IsNullOrWhiteSpace(origin))
+            .Select(NormalizeOrigin)
+            .Distinct()
+            .ToList();
+        if (allowedOrigins.Count > 0)
+        {
+            server.WithModule(new OriginFilterModule(allowedOrigins, Logger));
+            server.WithCors(string.Join(",", allowedOrigins));
+        }
+        else if (SecurityPolicy.HasFlag(EsclSecurityPolicy.ServerAllowAnyOrigin))
         {
             server.WithCors();
         }

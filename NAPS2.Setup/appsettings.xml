@@ -45,6 +45,7 @@
   <ForcePdfCompat>Default</ForcePdfCompat>
   <EsclSecurityPolicy>None</EsclSecurityPolicy>
   <EsclServerCertificatePath></EsclServerCertificatePath>
+  <EsclAllowedOrigins></EsclAllowedOrigins>
   <EventLogging>None</EventLogging>
   <DefaultProfileSettings>
     <DriverName></DriverName>

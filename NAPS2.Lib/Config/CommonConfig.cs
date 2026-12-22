@@ -191,6 +191,9 @@ public class CommonConfig
     [Common]
     public string? EsclServerCertificatePath { get; set; }
 
+    [Common]
+    public string? EsclAllowedOrigins { get; set; }
+
     [App]
     public EventType EventLogging { get; set; }
 
