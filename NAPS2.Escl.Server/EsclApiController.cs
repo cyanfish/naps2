@@ -45,16 +45,17 @@ internal class EsclApiController : WebApiController
                     new XElement(ScanNs + "UUID", caps.Uuid),
                     new XElement(ScanNs + "AdminURI", adminUri),
                     new XElement(ScanNs + "IconURI", iconUri),
-                    new XElement(ScanNs + "Naps2Extensions", "Progress;ErrorDetails;ShortTimeout;AnyDpi"),
+                    new XElement(ScanNs + "Naps2Extensions", "Progress;ErrorDetails;ShortTimeout;AnyDpi;CompressionFactor"),
                     new XElement(ScanNs + "Platen",
                         new XElement(ScanNs + "PlatenInputCaps", GetCommonInputCaps())),
                     new XElement(ScanNs + "Adf",
                         new XElement(ScanNs + "AdfSimplexInputCaps", GetCommonInputCaps()),
                         new XElement(ScanNs + "AdfDuplexInputCaps", GetCommonInputCaps())),
+                    // Older NAPS2 clients send the quality as the compression factor, but only if the range is 0-100
                     new XElement(ScanNs + "CompressionFactorSupport",
                         new XElement(ScanNs + "Min", 0),
-                        new XElement(ScanNs + "Max", 100),
-                        new XElement(ScanNs + "Normal", 75),
+                        new XElement(ScanNs + "Max", 99),
+                        new XElement(ScanNs + "Normal", 25),
                         new XElement(ScanNs + "Step", 1))));
         Response.ContentType = "text/xml";
         using var writer = new StreamWriter(HttpContext.OpenResponseStream());

@@ -1,4 +1,5 @@
 ﻿using NAPS2.Escl;
+using NAPS2.Scan;
 using NAPS2.Scan.Internal.Escl;
 using Xunit;
 
@@ -71,5 +72,69 @@ public class EsclScanDriverTests : ContextualTests
         Assert.NotNull(result.FlatbedCaps);
         Assert.NotNull(result.FeederCaps);
         Assert.Null(result.DuplexCaps);
+    }
+
+    [Theory]
+    [InlineData(0, 100)]
+    [InlineData(75, 25)]
+    [InlineData(95, 5)]
+    [InlineData(100, 0)]
+    public void GetScanSettings_HigherQualityMeansLowerCompression(int quality, int expectedFactor)
+    {
+        var caps = new EsclCapabilities
+        {
+            CompressionFactorSupport = new EsclRange(0, 100, 25, 1)
+        };
+
+        Assert.Equal(expectedFactor, GetCompressionFactor(caps, quality));
+    }
+
+    [Fact]
+    public void GetScanSettings_MaxQualityMeansLowestCompression()
+    {
+        var caps = new EsclCapabilities
+        {
+            CompressionFactorSupport = new EsclRange(0, 100, 25, 1)
+        };
+
+        Assert.Equal(0, GetCompressionFactor(caps, 10, maxQuality: true));
+    }
+
+    [Fact]
+    public void GetScanSettings_CompressionFactorForCurrentNaps2Server()
+    {
+        var caps = new EsclCapabilities
+        {
+            Naps2Extensions = "Progress;ErrorDetails;ShortTimeout;AnyDpi;CompressionFactor",
+            CompressionFactorSupport = new EsclRange(0, 99, 25, 1)
+        };
+
+        Assert.Equal(5, GetCompressionFactor(caps, 95));
+    }
+
+    [Fact]
+    public void GetScanSettings_CompressionFactorForOlderNaps2Server()
+    {
+        var caps = new EsclCapabilities
+        {
+            Naps2Extensions = "Progress;ErrorDetails;ShortTimeout;AnyDpi",
+            CompressionFactorSupport = new EsclRange(0, 100, 75, 1)
+        };
+
+        Assert.Equal(95, GetCompressionFactor(caps, 95));
+    }
+
+    [Fact]
+    public void GetScanSettings_NoCompressionFactorWithoutFullRange()
+    {
+        Assert.Null(GetCompressionFactor(new EsclCapabilities(), 95));
+        Assert.Null(GetCompressionFactor(
+            new EsclCapabilities { CompressionFactorSupport = new EsclRange(1, 3, 2, 1) }, 95));
+    }
+
+    private int? GetCompressionFactor(EsclCapabilities caps, int quality, bool maxQuality = false)
+    {
+        var options = new ScanOptions { PageSize = PageSize.Letter, Quality = quality, MaxQuality = maxQuality };
+        return _driver.GetScanSettings(options, caps, false).CompressionFactor;
     }
 }

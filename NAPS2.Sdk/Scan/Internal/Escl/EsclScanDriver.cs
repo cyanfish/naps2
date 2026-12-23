@@ -482,7 +482,7 @@ internal class EsclScanDriver : IScanDriver
         }
     }
 
-    private EsclScanSettings GetScanSettings(ScanOptions options, EsclCapabilities caps, bool hasAnyDpiExtension)
+    internal EsclScanSettings GetScanSettings(ScanOptions options, EsclCapabilities caps, bool hasAnyDpiExtension)
     {
         if (options.PaperSource == PaperSource.Feeder && caps.AdfSimplexCaps == null)
         {
@@ -579,9 +579,30 @@ internal class EsclScanDriver : IScanDriver
                 HorizontalAlign.Center => inputCaps.MaxWidth is > 0 ? (inputCaps.MaxWidth.Value - width) / 2 : 0,
                 _ => 0
             },
-            CompressionFactor = caps.CompressionFactorSupport is { Min: 0, Max: 100, Step: 1 } ? options.Quality : null
+            CompressionFactor = GetCompressionFactor(options, caps)
             // TODO: Brightness/contrast, etc.
         };
+    }
+
+    private static int? GetCompressionFactor(ScanOptions options, EsclCapabilities caps)
+    {
+        bool hasCompressionFactorExtension = caps.Naps2Extensions?.Contains("CompressionFactor") ?? false;
+        if (!hasCompressionFactorExtension && caps.CompressionFactorSupport is not { Min: 0, Max: 100, Step: 1 })
+        {
+            return null;
+        }
+        if (caps.Naps2Extensions != null && !hasCompressionFactorExtension)
+        {
+            // Older NAPS2 servers use the compression factor as the quality
+            return options.Quality;
+        }
+        if (options.MaxQuality && caps.Naps2Extensions == null)
+        {
+            // Scanners without PNG support may still use JPEG inside the PDF
+            return 0;
+        }
+        // A higher compression factor means more compression, i.e. lower quality
+        return 100 - options.Quality;
     }
 
     private static EsclColorMode MaybeCorrectColorMode(EsclSettingProfile settingProfile, EsclColorMode colorMode)
