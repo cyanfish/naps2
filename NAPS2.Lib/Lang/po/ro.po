@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: naps2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2016-04-19 21:51+0000\n"
-"PO-Revision-Date: 2026-10-11 22:01\n"
+"PO-Revision-Date: 2026-11-19 03:29\n"
 "Last-Translator: \n"
 "Language-Team: Romanian\n"
 "Language: ro\n"
@@ -72,6 +72,30 @@ msgstr "Avansat"
 msgid "Advanced Profile Settings"
 msgstr "Setări avansate profil"
 
+#: UiStrings.resx$AlignBottom$Message
+msgid "Align Bottom"
+msgstr ""
+
+#: UiStrings.resx$AlignCenter$Message
+msgid "Align Center"
+msgstr ""
+
+#: UiStrings.resx$AlignLeft$Message
+msgid "Align Left"
+msgstr ""
+
+#: UiStrings.resx$AlignMiddle$Message
+msgid "Align Middle"
+msgstr ""
+
+#: UiStrings.resx$AlignRight$Message
+msgid "Align Right"
+msgstr ""
+
+#: UiStrings.resx$AlignTop$Message
+msgid "Align Top"
+msgstr ""
+
 #: MiscResources.resx$AllCount$Message
 msgid "All ({0})"
 msgstr "Toate ({0})"
@@ -108,6 +132,10 @@ msgstr "Permite completarea formularului"
 msgid "Allow Full Quality Printing"
 msgstr "Permite printarea la calitate maxima"
 
+#: UiStrings.resx$AllowJbig2Compression$Message
+msgid "Allow JBIG2 compression"
+msgstr ""
+
 #: UiStrings.resx$AllowPrinting$Message
 msgid "Allow Printing"
 msgstr "Permite imprimarea"
@@ -136,10 +164,6 @@ msgstr "Solicită întotdeauna"
 #: UiStrings.resx$AlwaysShowPreview$Message
 msgid "Always show preview"
 msgstr ""
-
-#: MiscResources.resx$PdfImportComponentNeeded$Message
-msgid "An additional component is needed to import this PDF file. Would you like to download it now?"
-msgstr "Este necesară o nouă componentă pentru a putea importa acest fișier PDF. O adăugăm acum?"
 
 #: SdkResources.resx$OcrError$Message
 msgid "An error occurred running OCR."
@@ -186,13 +210,13 @@ msgstr "A apărut o eroare necunoscută în timpul scanării lotului."
 msgid "An update is available."
 msgstr "Este disponibilă o actualizare."
 
-#: MiscResources.resx$OcrUpdateAvailable$Message
-msgid "An update to OCR is available."
-msgstr "Este disponibilă o actualizare a componentei OCR."
-
 #: UiStrings.resx$AppleDriver$Message
 msgid "Apple Driver"
 msgstr "Driver Apple"
+
+#: UiStrings.resx$AppleImplLabel$Message
+msgid "Apple Driver Implementation:"
+msgstr ""
 
 #: SettingsResources.resx$EmailProviderType_AppleMail$Message
 msgid "Apple Mail"
@@ -229,10 +253,6 @@ msgstr "Sigur doriți să ștergeți profilul {0}?"
 #: MiscResources.resx$ConfirmDeleteItems$Message
 msgid "Are you sure you want to delete {0} item(s)?"
 msgstr "Sigur doriți să ștergeți {0} element(e)?"
-
-#: MiscResources.resx$ConfirmDeleteMultipleProfiles$Message
-msgid "Are you sure you want to delete {0} profiles?"
-msgstr "Sigur doriți să ștergeți {0} profile?"
 
 #: UiStrings.resx$ConfirmDeleteSharedDevice$Message
 msgid "Are you sure you want to stop sharing {0}?"
@@ -303,6 +323,10 @@ msgstr "B4 (250 x 353 mm)"
 msgid "B5 (176x250 mm)"
 msgstr "B5 (176x250 mm)"
 
+#: UiStrings.resx$BackspaceKey$Message
+msgid "Backspace"
+msgstr ""
+
 #: UiStrings.resx$BatchScan$Message
 #: UiStrings.resx$BatchScanFormTitle$Message
 msgid "Batch Scan"
@@ -341,6 +365,10 @@ msgstr "Alb-negru"
 msgid "Blank Pages"
 msgstr "Pagini goale"
 
+#: SettingsResources.resx$DockStyle_Bottom$Message
+msgid "Bottom"
+msgstr ""
+
 #: UiStrings.resx$BrightnessContrast$Message
 msgid "Brightness / Contrast"
 msgstr "Luminozitate - Contrast"
@@ -348,6 +376,10 @@ msgstr "Luminozitate - Contrast"
 #: UiStrings.resx$BrightnessLabel$Message
 msgid "Brightness:"
 msgstr "Luminozitate:"
+
+#: UiStrings.resx$ButtonsLabel$Message
+msgid "Buttons:"
+msgstr ""
 
 #: SettingsResources.resx$TiffComp_Ccitt4$Message
 msgid "CCITT4"
@@ -443,9 +475,17 @@ msgstr "Comprimare:"
 msgid "Connect"
 msgstr "Conectare"
 
+#: UiStrings.resx$Connecting$Message
+msgid "Connecting..."
+msgstr ""
+
 #: UiStrings.resx$ConnectionError$Message
 msgid "Connection error."
 msgstr "Eroare de conexiune."
+
+#: UiStrings.resx$ConnectionTimedOut$Message
+msgid "Connection timed out."
+msgstr ""
 
 #: UiStrings.resx$ContrastLabel$Message
 msgid "Contrast:"
@@ -508,6 +548,10 @@ msgstr "Adresă server SMTP personalizată"
 msgid "Custom..."
 msgstr "Personalizat..."
 
+#: UiStrings.resx$CustomizeToolbar$Message
+msgid "Customize Toolbar"
+msgstr ""
+
 #: SettingsResources.resx$Theme_Dark$Message
 msgid "Dark"
 msgstr "Închisă la culoare"
@@ -516,6 +560,7 @@ msgstr "Închisă la culoare"
 msgid "Day (01-31)"
 msgstr "Ziua (01-31)"
 
+#: SettingsResources.resx$AppleImpl_Default$Message
 #: SettingsResources.resx$PdfCompat_Default$Message
 #: SettingsResources.resx$Theme_Default$Message
 #: SettingsResources.resx$TwainImpl_Default$Message
@@ -534,6 +579,7 @@ msgstr "Deîntrețesere"
 
 #: MiscResources.resx$Delete$Message
 #: UiStrings.resx$Delete$Message
+#: UiStrings.resx$DeleteKey$Message
 msgid "Delete"
 msgstr "Șterge"
 
@@ -582,6 +628,10 @@ msgstr "Donează"
 msgid "Done"
 msgstr "Finalizat"
 
+#: UiStrings.resx$DownArrowKey$Message
+msgid "Down"
+msgstr ""
+
 #: UiStrings.resx$Download$Message
 msgid "Download"
 msgstr "Descarcă"
@@ -589,10 +639,6 @@ msgstr "Descarcă"
 #: MiscResources.resx$DownloadError$Message
 msgid "Download Error"
 msgstr "Eroare la descărcare"
-
-#: MiscResources.resx$DownloadNeeded$Message
-msgid "Download Needed"
-msgstr "Descărcarea este necesară"
 
 #: UiStrings.resx$DownloadProgressFormTitle$Message
 msgid "Download Progress"
@@ -609,14 +655,6 @@ msgstr "Fată-verso"
 #: UiStrings.resx$EsclDriver$Message
 msgid "ESCL Driver"
 msgstr "Driver-ul ESCL"
-
-#: UiStrings.resx$EsclNetworkDriver$Message
-msgid "ESCL Network Driver"
-msgstr "Driver de rețea ESCL"
-
-#: UiStrings.resx$EsclUsbDriver$Message
-msgid "ESCL USB Driver"
-msgstr "Driver USB ESCL"
 
 #: UiStrings.resx$Edit$Message
 msgid "Edit"
@@ -657,7 +695,6 @@ msgid "Email Selected as PDF"
 msgstr "Trimiteți prin e-mail partea selectată ca PDF"
 
 #: UiStrings.resx$EmailSettings$Message
-#: UiStrings.resx$EmailSettingsFormTitle$Message
 msgid "Email Settings"
 msgstr "Configurări email"
 
@@ -677,9 +714,13 @@ msgstr "Criptează PDF"
 msgid "Encryption"
 msgstr "Criptare"
 
-#: MiscResources.resx$FileTypeEmf$Message
-msgid "Enhanced Windows MetaFile (*.emf)"
-msgstr "Enhanced Windows Metafile (*.emf)"
+#: UiStrings.resx$EndKey$Message
+msgid "End"
+msgstr ""
+
+#: UiStrings.resx$EnterKey$Message
+msgid "Enter"
+msgstr ""
 
 #: MiscResources.resx$Error$Message
 #: UiStrings.resx$ErrorFormTitle$Message
@@ -690,14 +731,14 @@ msgstr "Eroare"
 msgid "Error starting application {0}"
 msgstr "Eroare la pornirea aplicației {0}"
 
+#: UiStrings.resx$EscapeKey$Message
+msgid "Esc"
+msgstr ""
+
 #: MiscResources.resx$EstimatedDownloadSize$Message
 #: UiStrings.resx$EstimatedDownloadSize$Message
 msgid "Estimated download size: {0} MB"
 msgstr "Mărime estimată de download: {0} MB"
-
-#: MiscResources.resx$FileTypeExif$Message
-msgid "Exchangeable Image File (*.exif)"
-msgstr "Fișier imagine interschimbabil (*.exif)"
 
 #: UiStrings.resx$ExcludeBlankPages$Message
 msgid "Exclude blank pages"
@@ -719,6 +760,10 @@ msgstr "Nume fişier"
 msgid "File Path:"
 msgstr "Cale fișier:"
 
+#: SettingsResources.resx$AppleImpl_FileTransfer$Message
+msgid "File Transfer"
+msgstr ""
+
 #: UiStrings.resx$FixWhiteBalanceAndRemoveNoise$Message
 msgid "Fix white balance and remove noise"
 msgstr "Repară balanța de alb și elimină zgomotul"
@@ -739,9 +784,9 @@ msgstr "Întoarce paginile de pe verso"
 msgid "For high JPEG qualities (80+), also increase Image Quality in your profile for best results."
 msgstr "Pentru calități JPEG înalte (80+), creșteți calitatea imaginii în profilul dvs. pentru cele mai bune rezultate."
 
-#: MiscResources.resx$FileTypeGif$Message
-msgid "GIF File (*.gif)"
-msgstr "Fișier GIF (*.gif)"
+#: UiStrings.resx$GeneralSettings$Message
+msgid "General Settings"
+msgstr ""
 
 #: UiStrings.resx$GetMoreLanguages$Message
 msgid "Get more languages"
@@ -758,6 +803,14 @@ msgstr "Gmail"
 #: SettingsResources.resx$BitDepth_8Grayscale$Message
 msgid "Grayscale"
 msgstr "Tonuri de gri"
+
+#: UiStrings.resx$Help$Message
+msgid "Help"
+msgstr ""
+
+#: UiStrings.resx$HomeKey$Message
+msgid "Home"
+msgstr ""
 
 #: UiStrings.resx$HorizontalAlignLabel$Message
 msgid "Horizontal align:"
@@ -792,7 +845,6 @@ msgid "Image Quality"
 msgstr "Calitatea Imaginii"
 
 #: UiStrings.resx$ImageSettings$Message
-#: UiStrings.resx$ImageSettingsFormTitle$Message
 msgid "Image Settings"
 msgstr "Preferințe imagine"
 
@@ -816,25 +868,13 @@ msgstr "Importare {0}..."
 msgid "Importing..."
 msgstr "Se importă..."
 
+#: UiStrings.resx$InsertKey$Message
+msgid "Insert"
+msgstr ""
+
 #: MiscResources.resx$Install$Message
 msgid "Install {0}"
 msgstr "Instalează {0}"
-
-#: MiscResources.resx$InstallComplete$Message
-msgid "Installation Complete"
-msgstr "Instalare încheiată"
-
-#: MiscResources.resx$InstallFailedTitle$Message
-msgid "Installation Failed"
-msgstr "Instalarea a eșuat"
-
-#: MiscResources.resx$InstallCompletePromptRestart$Message
-msgid "Installation complete. Do you want to restart NAPS2 now?"
-msgstr "Instalare completă. Doriți să reporniți NAPS2 acum?"
-
-#: MiscResources.resx$InstallFailed$Message
-msgid "Installation failed."
-msgstr "Instalarea a eșuat."
 
 #: UiStrings.resx$Interface$Message
 msgid "Interface"
@@ -865,7 +905,6 @@ msgid "Keep images across sessions"
 msgstr "Păstrează imaginile pe durata sesiunilor"
 
 #: UiStrings.resx$KeyboardShortcuts$Message
-#: UiStrings.resx$KeyboardShortcutsFormTitle$Message
 msgid "Keyboard Shortcuts"
 msgstr "Comenzi rapide tastatură"
 
@@ -885,7 +924,9 @@ msgstr "Limbă"
 msgid "Leave a Review"
 msgstr "Scrieți o Recenzie"
 
+#: SettingsResources.resx$DockStyle_Left$Message
 #: SettingsResources.resx$HorizontalAlign_Left$Message
+#: UiStrings.resx$LeftArrowKey$Message
 msgid "Left"
 msgstr "Stânga"
 
@@ -927,6 +968,7 @@ msgstr "IP manual"
 msgid "Maximum quality (large files)"
 msgstr "Calitate maximă (fișiere mari)"
 
+#: SettingsResources.resx$AppleImpl_MemoryTransfer$Message
 #: SettingsResources.resx$TwainImpl_MemXfer$Message
 msgid "Memory Transfer"
 msgstr "Transfer de memorie"
@@ -938,6 +980,10 @@ msgstr "Metadate"
 #: UiStrings.resx$Minute2Digit$Message
 msgid "Minute (00-59)"
 msgstr "Minute (00-59)"
+
+#: UiStrings.resx$MissingFileExtension$Message
+msgid "Missing file extension (e.g. \".pdf\")"
+msgstr ""
 
 #: UiStrings.resx$Month2Digit$Message
 msgid "Month (01-12)"
@@ -973,6 +1019,10 @@ msgstr "Mai jos"
 #: UiStrings.resx$MoveUp$Message
 msgid "Move Up"
 msgstr "Mai sus"
+
+#: UiStrings.resx$MoveUpDown$Message
+msgid "Move Up/Down"
+msgstr ""
 
 #: UiStrings.resx$OcrMultiLangFormTitle$Message
 msgid "Multiple Languages"
@@ -1160,7 +1210,6 @@ msgid "PDF Document (*.pdf)"
 msgstr "Document PDF (*.pdf)"
 
 #: UiStrings.resx$PdfSettings$Message
-#: UiStrings.resx$PdfSettingsFormTitle$Message
 msgid "PDF Settings"
 msgstr "Setări PDF"
 
@@ -1188,6 +1237,14 @@ msgstr "PDF/A-3u"
 msgid "PNG File (*.png)"
 msgstr "Fișier PNG (*.png)"
 
+#: UiStrings.resx$PageDownKey$Message
+msgid "Page Down"
+msgstr ""
+
+#: UiStrings.resx$PageUpKey$Message
+msgid "Page Up"
+msgstr ""
+
 #: UiStrings.resx$PageSizeLabel$Message
 msgid "Page size:"
 msgstr "Dimensiune pagină:"
@@ -1208,6 +1265,10 @@ msgstr "Parolă"
 msgid "Paste"
 msgstr "Lipire"
 
+#: UiStrings.resx$PauseKey$Message
+msgid "Pause"
+msgstr ""
+
 #: UiStrings.resx$PixelDimensionsLabel$Message
 msgid "Pixel dimensions:"
 msgstr ""
@@ -1220,6 +1281,10 @@ msgstr "Înlocuitori"
 #: UiStrings.resx$Port$Message
 msgid "Port"
 msgstr "Port"
+
+#: UiStrings.resx$PositionLabel$Message
+msgid "Position:"
+msgstr ""
 
 #: UiStrings.resx$PostProcessing$Message
 msgid "Post-processing"
@@ -1263,6 +1328,10 @@ msgstr "Profil:"
 #: UiStrings.resx$ProfilesFormTitle$Message
 msgid "Profiles"
 msgstr "Profiluri"
+
+#: UiStrings.resx$ProfilesToolbar$Message
+msgid "Profiles toolbar"
+msgstr ""
 
 #: SettingsResources.resx$SaveButtonDefaultAction_PromptIfSelected$Message
 msgid "Prompt If Selected"
@@ -1332,6 +1401,10 @@ msgstr "Rezoluție:"
 msgid "Restore Defaults"
 msgstr "Restaurare valori implicite"
 
+#: UiStrings.resx$Retry$Message
+msgid "Retry"
+msgstr ""
+
 #: UiStrings.resx$Reverse$Message
 msgid "Reverse"
 msgstr "Inversează"
@@ -1352,7 +1425,9 @@ msgstr ""
 msgid "Revert"
 msgstr "Revenire"
 
+#: SettingsResources.resx$DockStyle_Right$Message
 #: SettingsResources.resx$HorizontalAlign_Right$Message
+#: UiStrings.resx$RightArrowKey$Message
 msgid "Right"
 msgstr "Dreapta"
 
@@ -1483,10 +1558,6 @@ msgstr "Imagine scanată"
 msgid "Scanner Sharing"
 msgstr "Distribuire scaner"
 
-#: MiscResources.resx$ScanPageProgress$Message
-msgid "Scanning page {0}"
-msgstr "Scanare pagina {0}"
-
 #: MiscResources.resx$BatchStatusScanPage$Message
 msgid "Scanning page {0} (scan {1})..."
 msgstr "Scanare pagina {0} (scan {1})..."
@@ -1610,9 +1681,21 @@ msgstr "O singură scanare"
 msgid "Skip save prompt"
 msgstr "Omite notificarea de salvare"
 
+#: UiStrings.resx$SpaceKey$Message
+msgid "Space"
+msgstr ""
+
 #: UiStrings.resx$Split$Message
 msgid "Split"
 msgstr "Împarte"
+
+#: UiStrings.resx$SplitHorizontally$Message
+msgid "Split Horizontally"
+msgstr ""
+
+#: UiStrings.resx$SplitVertically$Message
+msgid "Split Vertically"
+msgstr ""
 
 #: UiStrings.resx$Start$Message
 msgid "Start"
@@ -1630,6 +1713,10 @@ msgstr "Redimensionează la mărimea paginii"
 msgid "Subject:"
 msgstr "Subiect:"
 
+#: UiStrings.resx$Swap$Message
+msgid "Swap"
+msgstr ""
+
 #: MiscResources.resx$FileTypeTiff$Message
 msgid "TIFF File (*.tiff, *.tif)"
 msgstr "Fișier TIFF (*.tiff, *.tif)"
@@ -1638,32 +1725,22 @@ msgstr "Fișier TIFF (*.tiff, *.tif)"
 msgid "TWAIN Driver"
 msgstr "Driver TWAIN"
 
+#: UiStrings.resx$TabKey$Message
+msgid "Tab"
+msgstr ""
+
 #: UiStrings.resx$TechnicalDetails$Message
 msgid "Technical Details"
 msgstr "Detalii tehnice"
-
-#: MiscResources.resx$TesseractNotAvailable$Message
-#: SdkResources.resx$TesseractNotAvailable$Message
-msgid "The OCR engine is not available. Make sure to install the required package:"
-msgstr "Motorul OCR nu este disponibil. Asigură-te că ai instalat pachetul necesar.:"
 
 #: SdkResources.resx$OcrTimeout$Message
 msgid "The OCR operation timed out."
 msgstr "Operațiunea OCR a expirat."
 
-#: MiscResources.resx$SaneNotAvailable$Message
-#: SdkResources.resx$SaneNotAvailable$Message
-msgid "The SANE driver is not available. Make sure to install the required packages:"
-msgstr "Driverul SANE nu este disponibil. Asigurați-vă că instalați pachetele necesare:"
-
 #: MiscResources.resx$ImportErrorCouldNot$Message
 #: SdkResources.resx$ImportErrorCouldNot$Message
 msgid "The file '{0}' could not be imported."
 msgstr "Fișierul '{0}' nu a putut fi importat."
-
-#: MiscResources.resx$ImportErrorNAPS2Pdf$Message
-msgid "The file '{0}' could not be imported. Only PDF files generated by NAPS2 can be imported."
-msgstr "Fișierul '{0}' nu a putut fi importat. Doar fișierele PDF generate de NAPS2 pot fi importate."
 
 #: MiscResources.resx$FileInUse$Message
 msgid "The file could not be overwritten because it is currently in use."
@@ -1761,9 +1838,29 @@ msgid "To scan both sides of a multi-page document with your feeder scanner, you
 "5. Depending on the physical orientation of your scanner, you may need to check \"Reverse back sides\""
 msgstr ""
 
+#: UiStrings.resx$ToggleOrientation$Message
+msgid "Toggle Orientation"
+msgstr ""
+
+#: UiStrings.resx$ToggleView$Message
+msgid "Toggle View"
+msgstr ""
+
+#: UiStrings.resx$Toolbar$Message
+msgid "Toolbar"
+msgstr ""
+
+#: UiStrings.resx$ToolbarSettings$Message
+msgid "Toolbar Settings"
+msgstr ""
+
 #: UiStrings.resx$Tools$Message
 msgid "Tools"
 msgstr "Unelte"
+
+#: SettingsResources.resx$DockStyle_Top$Message
+msgid "Top"
+msgstr ""
 
 #: UiStrings.resx$TwainImplLabel$Message
 msgid "Twain Implementation:"
@@ -1796,6 +1893,10 @@ msgstr "Scaner necunoscut"
 #: MiscResources.resx$UnsavedChanges$Message
 msgid "Unsaved Changes"
 msgstr "Modificări nesalvate"
+
+#: UiStrings.resx$UpArrowKey$Message
+msgid "Up"
+msgstr ""
 
 #: MiscResources.resx$UpdateProgress$Message
 msgid "Update Progress"
@@ -1858,6 +1959,10 @@ msgstr "Se așteaptă autorizarea...."
 msgid "Waiting for scan {0}..."
 msgstr "Așteptați scanarea {0}..."
 
+#: UiStrings.resx$WaitingToConnect$Message
+msgid "Waiting to connect."
+msgstr ""
+
 #: UiStrings.resx$WhiteThreshold$Message
 msgid "White Threshold"
 msgstr "Limita albă"
@@ -1866,6 +1971,10 @@ msgstr "Limita albă"
 msgid "Wia Version:"
 msgstr "Versiunea Wia:"
 
+#: UiStrings.resx$WindowsKey$Message
+msgid "Win"
+msgstr ""
+
 #: UiStrings.resx$Year4Digit$Message
 msgid "Year"
 msgstr "Anul"
@@ -1873,11 +1982,6 @@ msgstr "Anul"
 #: UiStrings.resx$Year2Digit$Message
 msgid "Year (00-99)"
 msgstr "Anul (00-99)"
-
-#: MiscResources.resx$PdfNoPermissionToExtractContent$Message
-#: SdkResources.resx$PdfNoPermissionToExtractContent$Message
-msgid "You do not have permission to copy content from the file '{0}'."
-msgstr "Nu aveţi permisiunea să copiaţi conţinut din fisierul '{0}'."
 
 #: MiscResources.resx$DontHavePermission$Message
 msgid "You don't have permission to save files at this location."
@@ -1914,10 +2018,6 @@ msgstr "in"
 #: SettingsResources.resx$PageSizeUnit_Millimetre$Message
 msgid "mm"
 msgstr "mm"
-
-#: MiscResources.resx$OfN$Message
-msgid "of {0}"
-msgstr "Din {0}"
 
 #: SettingsResources.resx$TwainImpl_X64$Message
 msgid "x64"

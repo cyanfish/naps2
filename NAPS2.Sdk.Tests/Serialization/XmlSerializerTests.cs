@@ -181,6 +181,34 @@ public class XmlSerializerTests
     }
 
     [Fact]
+    public void SerializeFlags()
+    {
+        var serializer = new XmlSerializer<TestFlags>();
+        var doc = serializer.SerializeToXDocument(TestFlags.A | TestFlags.C);
+        Assert.Equal("A, C", doc.Root!.Value);
+        Assert.Equal(TestFlags.A | TestFlags.C, serializer.DeserializeFromXDocument(doc));
+    }
+
+    [Fact]
+    public void DeserializeFlags()
+    {
+        var serializer = new XmlSerializer<TestFlags>();
+        Assert.Equal(TestFlags.A | TestFlags.B,
+            serializer.DeserializeFromXDocument(XDocument.Parse("<TestFlags>A,B</TestFlags>")));
+        Assert.Equal(TestFlags.C, serializer.DeserializeFromXDocument(XDocument.Parse("<TestFlags>C</TestFlags>")));
+        Assert.Equal(TestFlags.None,
+            serializer.DeserializeFromXDocument(XDocument.Parse("<TestFlags>None</TestFlags>")));
+    }
+
+    [Fact]
+    public void DeserializeFlagsWithUnknownNames()
+    {
+        var serializer = new XmlSerializer<TestFlags>();
+        var doc = XDocument.Parse("<TestFlags>A, Removed, C</TestFlags>");
+        Assert.Equal(TestFlags.A | TestFlags.C, serializer.DeserializeFromXDocument(doc));
+    }
+
+    [Fact]
     public void SerializeNumbers()
     {
         var original = new Numbers
@@ -262,6 +290,15 @@ public class XmlSerializerTests
     {
         VerifySerializeCollection(ImmutableHashSet.Create(new Poco { Str = "Hello" }, new Poco { Str = "World" }),
             true);
+    }
+
+    [Fact]
+    public void SerializeImmutableHashSetInConsistentOrder()
+    {
+        var serializer = new XmlSerializer<ImmutableHashSet<string>>();
+        var doc = serializer.SerializeToXDocument(ImmutableHashSet.Create("c", "a", "d", "b"));
+        Assert.NotNull(doc.Root);
+        Assert.Equal(["a", "b", "c", "d"], doc.Root.Elements().Select(x => x.Value));
     }
 
     private void VerifySerializeCollection<T>(T original, bool unordered = false) where T : IEnumerable<Poco>
@@ -402,6 +439,15 @@ public class XmlSerializerTests
     public class PocoTypes : CustomXmlTypes<Poco>
     {
         protected override Type[] GetKnownTypes() => new[] { typeof(PocoSubtype) };
+    }
+
+    [Flags]
+    public enum TestFlags
+    {
+        None,
+        A = 1,
+        B = 2,
+        C = 4
     }
 
     public class Numbers

@@ -148,7 +148,10 @@
     <value>Waiting {0}ms...</value>
   </data>
   <data name="PressEnterToScan" xml:space="preserve">
-    <value>Press Enter to scan.</value>
+    <value>Press Enter to scan, or Ctrl+D to stop and save.</value>
+  </data>
+  <data name="PressEnterToScanWindows" xml:space="preserve">
+    <value>Press Enter to scan, or Ctrl+Z then Enter to stop and save.</value>
   </data>
   <data name="StartingScan" xml:space="preserve">
     <value>Starting scan {0} of {1}...</value>
@@ -204,6 +207,13 @@ Use the --profile option to specify a profile by name.</value>
   </data>
   <data name="ErrorImporting" xml:space="preserve">
     <value>Error importing file. Path: {0}</value>
+  </data>
+  <data name="GrantAccessCommand" xml:space="preserve">
+    <value>To grant access, run this command and try again:
+{0}</value>
+  </data>
+  <data name="MayNotHaveFileAccess" xml:space="preserve">
+    <value>If this file exists, NAPS2 may not have access to it.</value>
   </data>
   <data name="ImportedFile" xml:space="preserve">
     <value>Imported file {0} of {1}.</value>
@@ -268,5 +278,14 @@ Use the "--importpassword" option.</value>
   </data>
   <data name="Cancelling" xml:space="preserve">
     <value>Cancelling... Press Ctrl+C again to terminate.</value>
+  </data>
+  <data name="StoppingScan" xml:space="preserve">
+    <value>Stopping scan and saving...</value>
+  </data>
+  <data name="OcrLanguageNotInstalled" xml:space="preserve">
+    <value>The OCR language "{0}" is not installed. Run "NAPS2.Console --install ocr-{0}" to install it.</value>
+  </data>
+  <data name="OcrLanguageNotRecognized" xml:space="preserve">
+    <value>The OCR language "{0}" is not recognized. Use a three-letter language code (e.g. "eng" for English).</value>
   </data>
 </root>

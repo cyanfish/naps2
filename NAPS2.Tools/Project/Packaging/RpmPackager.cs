@@ -38,7 +38,7 @@ public static class RpmPackager
         File.WriteAllText(Path.Combine(workingDir, "SPECS/naps2.spec"), template);
 
         // Copy binary files
-        var publishDir = Path.Combine(Paths.SolutionRoot, "NAPS2.App.Gtk", "bin", "Release", "net10.0", runtimeId,
+        var publishDir = Path.Combine(Paths.SolutionRoot, "NAPS2.App.Gtk", "bin", "Release", "net11.0", runtimeId,
             "publish");
         var filesDir = Path.Combine(workingDir, $"naps2-{pkgInfo.VersionNumber}");
         var targetDir = Path.Combine(filesDir, "usr/lib/naps2");
@@ -57,11 +57,15 @@ public static class RpmPackager
         File.Copy(
             Path.Combine(Paths.SetupLinux, "com.naps2.Naps2.desktop"),
             Path.Combine(appsDir, "naps2.desktop"));
-        File.WriteAllText(Path.Combine(metainfoDir, "com.naps2.Naps2.metainfo.xml"),
-            ProjectHelper.GetLinuxMetaInfo(pkgInfo));
+        File.Copy(
+            Path.Combine(Paths.SetupLinux, "com.naps2.Naps2.metainfo.xml"),
+            Path.Combine(metainfoDir, "com.naps2.Naps2.metainfo.xml"));
         File.Copy(
             Path.Combine(Paths.SolutionRoot, "LICENSE"),
             Path.Combine(targetDir, "LICENSE.txt"));
+        File.Copy(
+            Path.Combine(Paths.SolutionRoot, "THIRD_PARTY"),
+            Path.Combine(targetDir, "THIRD_PARTY.txt"));
 
         // Create symlinks
         var binDir = Path.Combine(filesDir, "usr/bin");

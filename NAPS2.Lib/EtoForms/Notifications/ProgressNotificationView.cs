@@ -34,7 +34,7 @@ public class ProgressNotificationView : NotificationView
 
     private void OnStatusChanged(object? sender, EventArgs eventArgs)
     {
-        Invoker.Current.Invoke(UpdateStatus);
+        Invoker.Current.InvokeDispatch(UpdateStatus);
     }
 
     private void OnFinished(object? sender, EventArgs e)

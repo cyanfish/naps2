@@ -21,6 +21,8 @@ internal abstract class WindowsSystemCompat : ISystemCompat
 
     public bool SupportsProfilesToolbar => true;
 
+    public bool SupportsToolbarCustomization => true;
+
     public bool SupportsButtonActions => true;
 
     public bool SupportsKeyboardShortcuts => true;
@@ -36,8 +38,6 @@ internal abstract class WindowsSystemCompat : ISystemCompat
     public bool CombinedPdfAndImageSaving => false;
 
     public bool ShouldRememberBackgroundOperations => true;
-
-    public bool RenderInWorker => true;
 
     public virtual bool SupportsWinX86Worker => true;
 
@@ -104,4 +104,8 @@ internal abstract class WindowsSystemCompat : ISystemCompat
     public IDisposable? FileReadLock(string path) => null;
 
     public IDisposable? FileWriteLock(string path) => null;
+
+    public bool IsFileWriteable(string path) => File.Exists(path)
+        ? !File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly)
+        : Directory.Exists(Path.GetDirectoryName(path));
 }

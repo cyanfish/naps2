@@ -6,25 +6,38 @@ public class SmoothProgress : IDisposable
 {
     private const int INTERVAL = 16;
     private const int VELOCITY_SAMPLE_SIZE = 5;
+    private const int COMPLETION_TIME = 150;
 
     private double _inputPos;
     private double _outputPos;
 
+    private double _outputCeiling;
     private double _inputVelocity;
     private double _timeToCompletion;
     private double _outputVelocity;
     private long _outputLastUpdated;
 
-    private Stopwatch _stopwatch = null!;
-    private Timer? _timer;
+    private readonly Func<long> _clock;
+    private readonly Func<Action, IDisposable> _startTimer;
+    private long _startTime;
+    private IDisposable? _timer;
 
     private LinkedList<double> _previousInputPos = null!;
     private LinkedList<long> _previousInputTimes = null!;
 
-    public SmoothProgress()
+    public SmoothProgress() : this(null, null)
     {
+    }
+
+    internal SmoothProgress(Func<long>? clock, Func<Action, IDisposable>? startTimer)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        _clock = clock ?? (() => stopwatch.ElapsedMilliseconds);
+        _startTimer = startTimer ?? (tick => new Timer(_ => tick(), null, 0, INTERVAL));
         Reset();
     }
+
+    private long ElapsedMilliseconds => _clock() - _startTime;
 
     public void Reset()
     {
@@ -32,12 +45,16 @@ public class SmoothProgress : IDisposable
         {
             _inputPos = 0;
             _outputPos = 0;
+            _outputCeiling = 0;
+            _inputVelocity = 0;
+            _timeToCompletion = 0;
+            _outputVelocity = 0;
             InvokeOutputProgressChanged();
 
             _timer?.Dispose();
             _timer = null;
 
-            _stopwatch = Stopwatch.StartNew();
+            _startTime = _clock();
 
             _previousInputPos = [];
             _previousInputPos.AddLast(0);
@@ -54,10 +71,14 @@ public class SmoothProgress : IDisposable
             {
                 _inputPos = value;
                 _previousInputPos.AddLast(_inputPos);
-                _previousInputTimes.AddLast(_stopwatch.ElapsedMilliseconds);
+                _previousInputTimes.AddLast(ElapsedMilliseconds);
 
                 var deltaPos = _previousInputPos.Last!.Value - SampleStart(_previousInputPos);
                 var deltaTime = _previousInputTimes.Last!.Value - SampleStart(_previousInputTimes);
+
+                // The output can lead the input by up to the average input step, but at most half the remaining progress
+                var averageStep = deltaPos / (_previousInputPos.Count - 1);
+                _outputCeiling = Math.Min(_inputPos + averageStep, (1 + _inputPos) / 2);
 
                 if (deltaTime > 0 && _inputPos < 1)
                 {
@@ -70,13 +91,13 @@ public class SmoothProgress : IDisposable
                 {
                     _inputVelocity = 0;
                     _timeToCompletion = 0;
-                    _outputVelocity = 1;
+                    _outputVelocity = Math.Max(_outputVelocity, (1 - _outputPos) / COMPLETION_TIME);
                 }
 
                 if (_timer == null)
                 {
-                    _outputLastUpdated = _stopwatch.ElapsedMilliseconds;
-                    _timer = new Timer(TimerTick, null, 0, INTERVAL);
+                    _outputLastUpdated = ElapsedMilliseconds;
+                    _timer = _startTimer(TimerTick);
                 }
             }
         }
@@ -106,18 +127,21 @@ public class SmoothProgress : IDisposable
         _timer?.Dispose();
     }
 
-    private void TimerTick(object? state)
+    private void TimerTick()
     {
         lock (this)
         {
             var previousUpdateTime = _outputLastUpdated;
-            _outputLastUpdated = _stopwatch.ElapsedMilliseconds;
+            _outputLastUpdated = ElapsedMilliseconds;
             var interval = _outputLastUpdated - previousUpdateTime;
             if (interval <= 0)
             {
                 interval = INTERVAL;
             }
-            _outputPos = Math.Min(1.0, _outputPos + _outputVelocity * interval);
+            // Slow down in the second half of the lead (approaching the ceiling) so that it doesn't run ahead if the input stalls
+            var lead = _outputCeiling - _inputPos;
+            var slowdown = _inputPos >= 1 ? 1 : lead > 0 ? Math.Max(0, Math.Min(1, 2 * (_outputCeiling - _outputPos) / lead)) : 0;
+            _outputPos = Math.Min(1.0, _outputPos + _outputVelocity * interval * slowdown);
         }
         InvokeOutputProgressChanged();
     }

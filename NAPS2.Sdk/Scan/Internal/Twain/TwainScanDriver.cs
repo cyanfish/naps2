@@ -47,7 +47,7 @@ internal class TwainScanDriver : IScanDriver
         return Task.Run(async () =>
         {
             var controller = GetTwainController(options);
-            using var state = new TwainImageProcessor(_scanningContext, options, scanEvents, callback);
+            using var state = new TwainImageProcessor(_scanningContext, scanEvents, callback);
             try
             {
                 await controller.StartScan(options, state, cancelToken);

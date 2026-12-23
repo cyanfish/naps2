@@ -1,7 +1,6 @@
 using System.Threading;
 using NAPS2.Ocr;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace NAPS2.Sdk.Tests.Ocr;
 
@@ -53,6 +52,21 @@ public class TesseractOcrEngineTests : ContextualTests
         Assert.Equal("הקדמת", result.Words[0].Text);
     }
 
+    [Theory]
+    [InlineData("Boštjan")]
+    [InlineData("测试")]
+    public async Task ProcessImageInNonAsciiFolder(string folderName)
+    {
+        ScanningContext.TempFolderPath = P(folderName);
+        Directory.CreateDirectory(ScanningContext.TempFolderPath);
+        var imagePath = CopyResourceToFile(BinaryResources.ocr_test, ScanningContext.TempFolderPath, "ocr_test.jpg");
+
+        var result = await _engine.ProcessImage(ScanningContext, imagePath, new OcrParams("eng", OcrMode.Fast, 0),
+            CancellationToken.None);
+        Assert.NotNull(result);
+        Assert.Equal("ADVERTISEMENT.", result.Words[0].Text);
+    }
+
     [Fact(Skip = "flaky")]
     public async Task ImmediateCancel()
     {
@@ -90,9 +104,9 @@ public class TesseractOcrEngineTests : ContextualTests
     [Fact]
     public async Task Mode()
     {
-        CopyResourceToFile(BinaryResources.eng_traineddata, Path.Combine(FolderPath, "best"), "eng.traineddata");
+        CopyResourceToFile(BinaryResources.eng_traineddata, P("best"), "eng.traineddata");
         // Bad data for unused mode
-        CopyResourceToFile(BinaryResources.heb_traineddata, Path.Combine(FolderPath, "fast"), "eng.traineddata");
+        CopyResourceToFile(BinaryResources.heb_traineddata, P("fast"), "eng.traineddata");
 
         var mode = OcrMode.Best;
         var result = await _engine.ProcessImage(ScanningContext, _testImagePath, new OcrParams("eng", mode, 0), CancellationToken.None);

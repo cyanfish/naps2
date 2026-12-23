@@ -7,10 +7,12 @@ using NAPS2.Pdf;
 using NAPS2.Ocr;
 using NAPS2.Scan;
 using NAPS2.Scan.Batch;
+using NAPS2.Serialization;
 
 namespace NAPS2.Config;
 
 [Config]
+[GeneratePropertyAccessors]
 public class CommonConfig
 {
     public const int CURRENT_VERSION = 3;
@@ -43,7 +45,7 @@ public class CommonConfig
     public MessageBoxIcon StartupMessageIcon { get; set; }
 
     [Common]
-    public Theme Theme { get; set; }
+    public AppTheme Theme { get; set; }
 
     [Common]
     public bool ScanChangesDefaultProfile { get; set; }
@@ -58,7 +60,28 @@ public class CommonConfig
     public SaveButtonDefaultAction SaveButtonDefaultAction { get; set; }
 
     [Common]
+    public bool EnablePreviewPane { get; set; }
+
+    [Common]
+    public PreviewPaneMode PreviewPaneMode { get; set; }
+
+    [Common]
     public ToolbarButtons HiddenButtons { get; set; }
+
+    [Common]
+    public ToolbarButtons ExtraButtons { get; set; }
+
+    [App]
+    public bool HideDonateButton { get; set; }
+
+    [App]
+    public bool HideSidebar { get; set; }
+
+    [App]
+    public bool HideManualDuplex { get; set; }
+
+    [App]
+    public bool HideInterleave { get; set; }
 
     [App]
     public bool DisableAutoSave { get; set; }
@@ -227,6 +250,15 @@ public class CommonConfig
     public int SidebarWidth { get; set; }
 
     [User]
+    public int PreviewPaneWidth { get; set; }
+
+    [User]
+    public bool PreviewLastShownInPane { get; set; }
+
+    [User]
+    public bool PreviewPaneToolsVisible { get; set; }
+
+    [User]
     public string? EditWithAppPath { get; set; }
 
     [User]
@@ -234,4 +266,7 @@ public class CommonConfig
 
     [User]
     public bool ApplyToAllSelected { get; set; }
+    
+    [User]
+    public ImmutableList<SandboxGrant> SandboxGrants { get; set; } = ImmutableList<SandboxGrant>.Empty;
 }

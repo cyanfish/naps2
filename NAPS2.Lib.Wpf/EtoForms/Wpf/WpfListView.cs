@@ -28,6 +28,11 @@ public class WpfListView<T> : IListView<T> where T : notnull
     private WpfListViewItem<T>? _lastFocusedItem;
     private InsertionAdorner? _insertionAdorner;
 
+    // For click-and-drag selection, relative to the items panel (so it moves with scrolling)
+    private Point? _marqueeStart;
+    private HashSet<WpfListViewItem<T>> _marqueeBaseSelection = [];
+    private MarqueeAdorner? _marqueeAdorner;
+
     public WpfListView(ListViewBehavior<T> behavior)
     {
         _behavior = behavior;
@@ -52,6 +57,7 @@ public class WpfListView<T> : IListView<T> where T : notnull
         _listBox.PreviewMouseLeftButtonDown += OnPreviewMouseLeftButtonDown;
         _listBox.PreviewMouseLeftButtonUp += OnPreviewMouseLeftButtonUp;
         _listBox.PreviewMouseMove += OnPreviewMouseMove;
+        _listBox.LostMouseCapture += (_, _) => EndMarquee();
         _listBox.DragEnter += OnDragOver;
         _listBox.DragOver += OnDragOver;
         _listBox.DragLeave += (_, _) => ClearInsertionMark();
@@ -334,11 +340,63 @@ public class WpfListView<T> : IListView<T> where T : notnull
         {
             FocusList();
         }
+        if (_behavior.MultiSelect && !_behavior.Checkboxes)
+        {
+            _marqueeStart = e.GetPosition(ItemsPanel);
+            _marqueeBaseSelection = Items.Where(x => x.IsSelected).ToHashSet();
+            _listBox.CaptureMouse();
+        }
         e.Handled = true;
+    }
+
+    private Panel ItemsPanel => _listBox.FindDescendant<WrapPanel>()!;
+
+    private static bool IsDrag(Vector delta) =>
+        Math.Abs(delta.X) >= SystemParameters.MinimumHorizontalDragDistance ||
+        Math.Abs(delta.Y) >= SystemParameters.MinimumVerticalDragDistance;
+
+    private void UpdateMarquee(Point start, MouseEventArgs e)
+    {
+        AutoScroll(e.GetPosition(_listBox));
+        var panel = ItemsPanel;
+        var end = e.GetPosition(panel);
+        if (_marqueeAdorner == null)
+        {
+            if (!IsDrag(end - start)) return;
+            // The panel's adorner layer is inside the scroll viewer, so the marquee is clipped to the visible area
+            _marqueeAdorner = new MarqueeAdorner(panel);
+            AdornerLayer.GetAdornerLayer(panel)?.Add(_marqueeAdorner);
+        }
+        var rect = new Rect(start, end);
+        _marqueeAdorner.Rect = rect;
+
+        _refreshing = true;
+        foreach (var listBoxItem in Items)
+        {
+            var bounds = listBoxItem.TransformToAncestor(panel).TransformBounds(new Rect(listBoxItem.RenderSize));
+            listBoxItem.IsSelected = _marqueeBaseSelection.Contains(listBoxItem) || rect.IntersectsWith(bounds);
+        }
+        // Keep _refreshing set so the selection change doesn't move the focus (and scroll) while dragging
+        Selection = ListSelection.From(Items.Where(x => x.IsSelected).Select(x => x.Value));
+        _refreshing = false;
+    }
+
+    private void EndMarquee()
+    {
+        if (_marqueeStart == null) return;
+        _marqueeStart = null;
+        _marqueeBaseSelection = [];
+        if (_marqueeAdorner != null)
+        {
+            AdornerLayer.GetAdornerLayer(_marqueeAdorner.AdornedElement)?.Remove(_marqueeAdorner);
+            _marqueeAdorner = null;
+        }
+        _listBox.ReleaseMouseCapture();
     }
 
     private void OnPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        EndMarquee();
         if (_deferredSelectItem != null)
         {
             _listBox.SelectedItems.Clear();
@@ -350,13 +408,14 @@ public class WpfListView<T> : IListView<T> where T : notnull
 
     private void OnPreviewMouseMove(object sender, MouseEventArgs e)
     {
-        if (_dragStartPoint is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
-        var delta = e.GetPosition(_listBox) - start;
-        if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance &&
-            Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance)
+        // The marquee has the mouse captured until the button is released
+        if (_marqueeStart is { } marqueeStart)
         {
+            UpdateMarquee(marqueeStart, e);
             return;
         }
+        if (_dragStartPoint is not { } start || e.LeftButton != MouseButtonState.Pressed) return;
+        if (!IsDrag(e.GetPosition(_listBox) - start)) return;
         _dragStartPoint = null;
         _deferredSelectItem = null;
         if (Selection.Count == 0) return;
@@ -376,11 +435,11 @@ public class WpfListView<T> : IListView<T> where T : notnull
         }
         if (e.Effects == DragDropEffects.Move && _listBox.Items.Count > 0)
         {
-            var index = GetDragIndex(e.GetPosition(_listBox));
-            if (index >= 0)
+            var target = GetDropTarget(e.GetPosition(_listBox));
+            if (target.Index >= 0)
             {
-                bool after = index == _listBox.Items.Count;
-                ShowInsertionMark((WpfListViewItem<T>) _listBox.Items[after ? index - 1 : index]!, after);
+                ShowInsertionMark((WpfListViewItem<T>) _listBox.Items[target.MarkIndex]!, target.After,
+                    target.RowStart);
             }
         }
         else
@@ -411,7 +470,7 @@ public class WpfListView<T> : IListView<T> where T : notnull
     private void OnDrop(object sender, DragEventArgs e)
     {
         ClearInsertionMark();
-        var index = GetDragIndex(e.GetPosition(_listBox));
+        var index = GetDropTarget(e.GetPosition(_listBox)).Index;
         if (index == -1) return;
         if (_behavior.AllowDragDrop && e.Data.GetData(_behavior.CustomDragDataType) is byte[] bytes)
         {
@@ -426,44 +485,39 @@ public class WpfListView<T> : IListView<T> where T : notnull
     private void AutoScroll(Point position)
     {
         const double edge = 30;
-        if (FindScrollViewer(_listBox) is not { } scrollViewer) return;
+        if (_listBox.FindDescendant<ScrollViewer>() is not { } scrollViewer) return;
         if (position.Y < edge) scrollViewer.LineUp();
         else if (position.Y > _listBox.ActualHeight - edge) scrollViewer.LineDown();
     }
 
-    private static ScrollViewer? FindScrollViewer(DependencyObject parent)
+    /// <summary>
+    /// Gets the index to drop at, and where to show the insertion mark. The mark is shown next to the item nearest
+    /// the mouse, so at a row boundary it's on the mouse's row (at the end of that row or the start of the next).
+    /// </summary>
+    private (int Index, int MarkIndex, bool After, bool RowStart) GetDropTarget(Point position)
     {
-        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is ScrollViewer scrollViewer) return scrollViewer;
-            if (FindScrollViewer(child) is { } result) return result;
-        }
-        return null;
-    }
-
-    private int GetDragIndex(Point position)
-    {
-        if (_listBox.Items.Count == 0) return 0;
+        if (_listBox.Items.Count == 0) return (0, -1, false, false);
         var bounds = Items
             .Select((item, index) => (index, rect: item.TransformToAncestor(_listBox)
                 .TransformBounds(new Rect(0, 0, item.ActualWidth, item.ActualHeight))))
             .ToList();
         double y = Math.Clamp(position.Y, bounds.Min(x => x.rect.Top), bounds.Max(x => x.rect.Bottom));
         var row = bounds.Where(x => x.rect.Top <= y && x.rect.Bottom >= y).OrderBy(x => x.rect.Left).ToList();
-        if (row.Count == 0) return -1;
+        if (row.Count == 0) return (-1, -1, false, false);
         var target = row.FirstOrDefault(x => x.rect.Right >= position.X);
         if (target.rect == default) target = row.Last();
-        return position.X > target.rect.Left + target.rect.Width / 2 ? target.index + 1 : target.index;
+        bool after = position.X > target.rect.Left + target.rect.Width / 2;
+        bool rowStart = !after && target.index == row[0].index;
+        return (after ? target.index + 1 : target.index, target.index, after, rowStart);
     }
 
-    private void ShowInsertionMark(WpfListViewItem<T> listBoxItem, bool after)
+    private void ShowInsertionMark(WpfListViewItem<T> listBoxItem, bool after, bool rowStart)
     {
         if (_insertionAdorner?.AdornedElement == listBoxItem && _insertionAdorner.After == after) return;
         ClearInsertionMark();
         var layer = AdornerLayer.GetAdornerLayer(listBoxItem);
         if (layer == null) return;
-        _insertionAdorner = new InsertionAdorner(listBoxItem, after);
+        _insertionAdorner = new InsertionAdorner(listBoxItem, after, rowStart);
         layer.Add(_insertionAdorner);
     }
 
@@ -492,16 +546,53 @@ public class WpfListView<T> : IListView<T> where T : notnull
         }
     }
 
-    private class InsertionAdorner(UIElement adornedElement, bool after) : Adorner(adornedElement)
+    private class InsertionAdorner(UIElement adornedElement, bool after, bool rowStart) : Adorner(adornedElement)
     {
+        private const double LINE_WIDTH = 3;
+        private const double MAX_ROW_START_OFFSET = 6;
+
         public bool After { get; } = after;
 
         protected override void OnRender(DrawingContext drawingContext)
         {
             var size = AdornedElement.RenderSize;
             var brush = (Brush) (TryFindResource(SystemColors.HighlightBrushKey) ?? Brushes.DodgerBlue);
-            double x = After ? size.Width + 2 : -2;
-            drawingContext.DrawLine(new Pen(brush, 3), new Point(x, 0), new Point(x, size.Height));
+            var margin = ((FrameworkElement) AdornedElement).Margin;
+            // Between items, the line is centered in the gap. At the start of a row there's no gap, so the line goes
+            // near the item, but not so far out that it would be clipped by the edge of the list.
+            double x = After ? size.Width + margin.Right
+                : rowStart ? -Math.Min(MAX_ROW_START_OFFSET, margin.Left - LINE_WIDTH / 2)
+                : -margin.Left;
+            drawingContext.DrawLine(new Pen(brush, LINE_WIDTH), new Point(x, 0), new Point(x, size.Height));
         }
     }
+
+    // Click and drag selection rectangle
+    private class MarqueeAdorner : Adorner
+    {
+        public MarqueeAdorner(UIElement adornedElement) : base(adornedElement)
+        {
+            RenderOptions.SetEdgeMode(this, EdgeMode.Aliased);
+        }
+
+        public Rect Rect
+        {
+            get;
+            set
+            {
+                field = value;
+                InvalidateVisual();
+            }
+        }
+
+        protected override void OnRender(DrawingContext drawingContext)
+        {
+            var brush = (Brush) (TryFindResource(SystemColors.HighlightBrushKey) ?? Brushes.DodgerBlue);
+            var fill = brush.Clone();
+            fill.Opacity = 0.2;
+            var pen = new Pen(brush, 1);
+            drawingContext.DrawRectangle(fill, pen, Rect);
+        }
+    }
+
 }

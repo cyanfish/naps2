@@ -16,14 +16,26 @@ namespace NAPS2.EtoForms.Wpf;
 /// </summary>
 internal class FluentIconProvider : IIconProvider
 {
-    // Unlike Mac (where we map all icons), here we're only mapping the icons for small buttons
-    private static readonly Dictionary<string, string> GlyphMap = new()
+    // Unlike Mac (where we map all icons), here we're only mapping specific icons in specific scenarios
+    private static readonly Dictionary<(string, IconScenario), string> GlyphMap = new()
     {
-        { "pencil", FluentIcons.Edit },
-        { "add", FluentIcons.Add },
-        { "control_play_blue", FluentIcons.Play },
-        { "cross", FluentIcons.Delete }
+        { ("pencil", IconScenario.Button), FluentIcons.Edit },
+        { ("add", IconScenario.Button), FluentIcons.Add },
+        { ("control_play_blue", IconScenario.Button), FluentIcons.Play },
+        { ("cross", IconScenario.Button), FluentIcons.Delete },
+        { ("cancel", IconScenario.Button), FluentIcons.Cancel },
+        { ("arrow_left", IconScenario.Button), FluentIcons.ChevronLeft },
+        { ("arrow_right", IconScenario.Button), FluentIcons.ChevronRight },
+        { ("new_window", IconScenario.Button), FluentIcons.OpenInNewWindow },
+        { ("new_window", IconScenario.Menu), FluentIcons.OpenInNewWindow },
+        { ("application_side_list_right", IconScenario.Button), FluentIcons.DockRight },
+        { ("arrow_out", IconScenario.Button), FluentIcons.ArrowExpand },
+        { ("zoom_in", IconScenario.Button), FluentIcons.ZoomIn },
+        { ("zoom_out", IconScenario.Button), FluentIcons.ZoomOut }
     };
+
+    private static readonly Typeface Typeface = new(
+        FluentIcons.FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
 
     private readonly DefaultIconProvider _defaultIconProvider;
 
@@ -33,9 +45,15 @@ internal class FluentIconProvider : IIconProvider
     }
 
     public Bitmap? GetIcon(string name, IconScenario scenario, float scale = 1f) =>
-        scenario == IconScenario.Button && GlyphMap.TryGetValue(name, out var glyph)
+        GlyphMap.TryGetValue((name, scenario), out var glyph) &&
+        HasGlyph(glyph)
             ? RenderGlyph(glyph, scenario.ToSize(), scale)
             : _defaultIconProvider.GetIcon(name, scenario, scale);
+
+    // Some glyphs are only in Segoe Fluent Icons and not in the Segoe MDL2 Assets fallback
+    private static bool HasGlyph(string glyph) =>
+        Typeface.TryGetGlyphTypeface(out var glyphTypeface) &&
+        glyphTypeface.CharacterToGlyphMap.ContainsKey(glyph[0]);
 
     public Icon ToFormIcon(Bitmap bitmap) => new(new IconHandler(BitmapFrame.Create(bitmap.ToWpf())));
 
@@ -45,7 +63,7 @@ internal class FluentIconProvider : IIconProvider
         var brush = Application.Current.TryFindResource("TextFillColorPrimaryBrush") as Brush ?? Brushes.Black;
         int pixelSize = (int) Math.Round(size * scale);
         var text = new FormattedText(glyph, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(FluentIcons.FontFamily, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+            Typeface,
             pixelSize, brush, 1);
         // Center the glyph's actual shape (the font's line metrics include extra space)
         var geometry = text.BuildGeometry(new Point(0, 0));

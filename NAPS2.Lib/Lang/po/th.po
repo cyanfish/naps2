@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: naps2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2016-04-19 21:51+0000\n"
-"PO-Revision-Date: 2026-10-11 22:01\n"
+"PO-Revision-Date: 2026-11-19 03:29\n"
 "Last-Translator: \n"
 "Language-Team: Thai\n"
 "Language: th\n"
@@ -72,6 +72,30 @@ msgstr "ขั้นสูง"
 msgid "Advanced Profile Settings"
 msgstr "การตั้งค่าโปรไฟล์ขั้นสูง"
 
+#: UiStrings.resx$AlignBottom$Message
+msgid "Align Bottom"
+msgstr ""
+
+#: UiStrings.resx$AlignCenter$Message
+msgid "Align Center"
+msgstr ""
+
+#: UiStrings.resx$AlignLeft$Message
+msgid "Align Left"
+msgstr ""
+
+#: UiStrings.resx$AlignMiddle$Message
+msgid "Align Middle"
+msgstr ""
+
+#: UiStrings.resx$AlignRight$Message
+msgid "Align Right"
+msgstr ""
+
+#: UiStrings.resx$AlignTop$Message
+msgid "Align Top"
+msgstr ""
+
 #: MiscResources.resx$AllCount$Message
 msgid "All ({0})"
 msgstr "ทั้งหมด ({0})"
@@ -108,6 +132,10 @@ msgstr "อนุญาตให้กรอกข้อมูลลงในแ
 msgid "Allow Full Quality Printing"
 msgstr "อนุญาตให้พิมพ์แบบคุณภาพสูง"
 
+#: UiStrings.resx$AllowJbig2Compression$Message
+msgid "Allow JBIG2 compression"
+msgstr ""
+
 #: UiStrings.resx$AllowPrinting$Message
 msgid "Allow Printing"
 msgstr "อนุญาตให้สั่งพิมพ์เอกสารได้"
@@ -136,10 +164,6 @@ msgstr "แจ้งเตือนเสมอ"
 #: UiStrings.resx$AlwaysShowPreview$Message
 msgid "Always show preview"
 msgstr ""
-
-#: MiscResources.resx$PdfImportComponentNeeded$Message
-msgid "An additional component is needed to import this PDF file. Would you like to download it now?"
-msgstr "จำเป็นต้องมีส่วนประกอบเพิ่มเติมเพื่อนำเข้าไฟล์ PDF นี้ คุณต้องการดาวน์โหลดทันทีหรือไม่"
 
 #: SdkResources.resx$OcrError$Message
 msgid "An error occurred running OCR."
@@ -186,13 +210,13 @@ msgstr "เกิดข้อผิดพลาดไม่ทราบสาเ
 msgid "An update is available."
 msgstr "มีเวอร์ชันใหม่พร้อมให้อัปเดต"
 
-#: MiscResources.resx$OcrUpdateAvailable$Message
-msgid "An update to OCR is available."
-msgstr "มีตัวอัปเดตสำหรับระบบ OCR พร้อมใช้งาน"
-
 #: UiStrings.resx$AppleDriver$Message
 msgid "Apple Driver"
 msgstr "Apple Driver"
+
+#: UiStrings.resx$AppleImplLabel$Message
+msgid "Apple Driver Implementation:"
+msgstr ""
 
 #: SettingsResources.resx$EmailProviderType_AppleMail$Message
 msgid "Apple Mail"
@@ -229,10 +253,6 @@ msgstr "คุณแน่ใจหรือไม่ว่าต้องกา
 #: MiscResources.resx$ConfirmDeleteItems$Message
 msgid "Are you sure you want to delete {0} item(s)?"
 msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบ {0} รายการ?"
-
-#: MiscResources.resx$ConfirmDeleteMultipleProfiles$Message
-msgid "Are you sure you want to delete {0} profiles?"
-msgstr "คุณแน่ใจหรือไม่ว่าต้องการลบโปรไฟล์ทั้ง {0} รายการ?"
 
 #: UiStrings.resx$ConfirmDeleteSharedDevice$Message
 msgid "Are you sure you want to stop sharing {0}?"
@@ -303,6 +323,10 @@ msgstr "B4 (250x353 มม.)"
 msgid "B5 (176x250 mm)"
 msgstr "B5 (176x250 มม.)"
 
+#: UiStrings.resx$BackspaceKey$Message
+msgid "Backspace"
+msgstr ""
+
 #: UiStrings.resx$BatchScan$Message
 #: UiStrings.resx$BatchScanFormTitle$Message
 msgid "Batch Scan"
@@ -341,6 +365,10 @@ msgstr "ขาวดำ"
 msgid "Blank Pages"
 msgstr "หน้าว่าง"
 
+#: SettingsResources.resx$DockStyle_Bottom$Message
+msgid "Bottom"
+msgstr ""
+
 #: UiStrings.resx$BrightnessContrast$Message
 msgid "Brightness / Contrast"
 msgstr "ความสว่าง / ความเปรียบต่าง"
@@ -348,6 +376,10 @@ msgstr "ความสว่าง / ความเปรียบต่าง
 #: UiStrings.resx$BrightnessLabel$Message
 msgid "Brightness:"
 msgstr "ความสว่าง:"
+
+#: UiStrings.resx$ButtonsLabel$Message
+msgid "Buttons:"
+msgstr ""
 
 #: SettingsResources.resx$TiffComp_Ccitt4$Message
 msgid "CCITT4"
@@ -443,9 +475,17 @@ msgstr "การบีบอัด:"
 msgid "Connect"
 msgstr "เชื่อมต่อ"
 
+#: UiStrings.resx$Connecting$Message
+msgid "Connecting..."
+msgstr ""
+
 #: UiStrings.resx$ConnectionError$Message
 msgid "Connection error."
 msgstr "การเชื่อมต่อผิดพลาด"
+
+#: UiStrings.resx$ConnectionTimedOut$Message
+msgid "Connection timed out."
+msgstr ""
 
 #: UiStrings.resx$ContrastLabel$Message
 msgid "Contrast:"
@@ -508,6 +548,10 @@ msgstr "กำหนดค่า SMTP"
 msgid "Custom..."
 msgstr "กำหนดเอง..."
 
+#: UiStrings.resx$CustomizeToolbar$Message
+msgid "Customize Toolbar"
+msgstr ""
+
 #: SettingsResources.resx$Theme_Dark$Message
 msgid "Dark"
 msgstr "มืด"
@@ -516,6 +560,7 @@ msgstr "มืด"
 msgid "Day (01-31)"
 msgstr "วัน (01-31)"
 
+#: SettingsResources.resx$AppleImpl_Default$Message
 #: SettingsResources.resx$PdfCompat_Default$Message
 #: SettingsResources.resx$Theme_Default$Message
 #: SettingsResources.resx$TwainImpl_Default$Message
@@ -534,6 +579,7 @@ msgstr "แยกหน้าแบบสลับ"
 
 #: MiscResources.resx$Delete$Message
 #: UiStrings.resx$Delete$Message
+#: UiStrings.resx$DeleteKey$Message
 msgid "Delete"
 msgstr "ลบ"
 
@@ -582,6 +628,10 @@ msgstr "บริจาค"
 msgid "Done"
 msgstr "เสร็จ"
 
+#: UiStrings.resx$DownArrowKey$Message
+msgid "Down"
+msgstr ""
+
 #: UiStrings.resx$Download$Message
 msgid "Download"
 msgstr "ดาวน์โหลด"
@@ -589,10 +639,6 @@ msgstr "ดาวน์โหลด"
 #: MiscResources.resx$DownloadError$Message
 msgid "Download Error"
 msgstr "การดาวน์โหลดผิดพลาด"
-
-#: MiscResources.resx$DownloadNeeded$Message
-msgid "Download Needed"
-msgstr ""
 
 #: UiStrings.resx$DownloadProgressFormTitle$Message
 msgid "Download Progress"
@@ -608,14 +654,6 @@ msgstr ""
 
 #: UiStrings.resx$EsclDriver$Message
 msgid "ESCL Driver"
-msgstr ""
-
-#: UiStrings.resx$EsclNetworkDriver$Message
-msgid "ESCL Network Driver"
-msgstr ""
-
-#: UiStrings.resx$EsclUsbDriver$Message
-msgid "ESCL USB Driver"
 msgstr ""
 
 #: UiStrings.resx$Edit$Message
@@ -657,7 +695,6 @@ msgid "Email Selected as PDF"
 msgstr ""
 
 #: UiStrings.resx$EmailSettings$Message
-#: UiStrings.resx$EmailSettingsFormTitle$Message
 msgid "Email Settings"
 msgstr "ตั้งค่าอีเมล"
 
@@ -677,8 +714,12 @@ msgstr "เข้ารหัส PDF"
 msgid "Encryption"
 msgstr "การเข้ารหัส"
 
-#: MiscResources.resx$FileTypeEmf$Message
-msgid "Enhanced Windows MetaFile (*.emf)"
+#: UiStrings.resx$EndKey$Message
+msgid "End"
+msgstr ""
+
+#: UiStrings.resx$EnterKey$Message
+msgid "Enter"
 msgstr ""
 
 #: MiscResources.resx$Error$Message
@@ -690,13 +731,13 @@ msgstr "ผิดพลาด"
 msgid "Error starting application {0}"
 msgstr ""
 
+#: UiStrings.resx$EscapeKey$Message
+msgid "Esc"
+msgstr ""
+
 #: MiscResources.resx$EstimatedDownloadSize$Message
 #: UiStrings.resx$EstimatedDownloadSize$Message
 msgid "Estimated download size: {0} MB"
-msgstr ""
-
-#: MiscResources.resx$FileTypeExif$Message
-msgid "Exchangeable Image File (*.exif)"
 msgstr ""
 
 #: UiStrings.resx$ExcludeBlankPages$Message
@@ -719,6 +760,10 @@ msgstr "ชื่อไฟล์:"
 msgid "File Path:"
 msgstr "ที่ตั้งของไฟล์"
 
+#: SettingsResources.resx$AppleImpl_FileTransfer$Message
+msgid "File Transfer"
+msgstr ""
+
 #: UiStrings.resx$FixWhiteBalanceAndRemoveNoise$Message
 msgid "Fix white balance and remove noise"
 msgstr "แก้ไข สมดุลแสงสีขาว และ ลบจุดขาวดำ"
@@ -739,9 +784,9 @@ msgstr ""
 msgid "For high JPEG qualities (80+), also increase Image Quality in your profile for best results."
 msgstr "สำหรับ JPG คุณภาพสูง (80+) จะเพิ่มคุณภาพของรูปใน โปรไฟล์ของคุณ ให้ได้ผลลัพท์ดีที่สุด"
 
-#: MiscResources.resx$FileTypeGif$Message
-msgid "GIF File (*.gif)"
-msgstr "GIF File (*.gif)"
+#: UiStrings.resx$GeneralSettings$Message
+msgid "General Settings"
+msgstr ""
 
 #: UiStrings.resx$GetMoreLanguages$Message
 msgid "Get more languages"
@@ -758,6 +803,14 @@ msgstr "Gmail"
 #: SettingsResources.resx$BitDepth_8Grayscale$Message
 msgid "Grayscale"
 msgstr "โทนสีเทา"
+
+#: UiStrings.resx$Help$Message
+msgid "Help"
+msgstr ""
+
+#: UiStrings.resx$HomeKey$Message
+msgid "Home"
+msgstr ""
 
 #: UiStrings.resx$HorizontalAlignLabel$Message
 msgid "Horizontal align:"
@@ -792,7 +845,6 @@ msgid "Image Quality"
 msgstr "คุณภาพของภาพ"
 
 #: UiStrings.resx$ImageSettings$Message
-#: UiStrings.resx$ImageSettingsFormTitle$Message
 msgid "Image Settings"
 msgstr "ตั้งค่ารูปภาพ"
 
@@ -816,25 +868,13 @@ msgstr "กำลังนำเข้า {0}..."
 msgid "Importing..."
 msgstr "กำลังนำเข้า...."
 
+#: UiStrings.resx$InsertKey$Message
+msgid "Insert"
+msgstr ""
+
 #: MiscResources.resx$Install$Message
 msgid "Install {0}"
 msgstr "ติดตั้ง {0}"
-
-#: MiscResources.resx$InstallComplete$Message
-msgid "Installation Complete"
-msgstr "การติดตั้งเสร็จสมบูรณ์"
-
-#: MiscResources.resx$InstallFailedTitle$Message
-msgid "Installation Failed"
-msgstr "การติดตั้งล้มเหลว"
-
-#: MiscResources.resx$InstallCompletePromptRestart$Message
-msgid "Installation complete. Do you want to restart NAPS2 now?"
-msgstr "การติดตั้งเสร็จสมบูรณ์. คุณต้องการรีสตาร์ท NAPS2 ไหม?"
-
-#: MiscResources.resx$InstallFailed$Message
-msgid "Installation failed."
-msgstr "การติดตั้งล้มเหลว"
 
 #: UiStrings.resx$Interface$Message
 msgid "Interface"
@@ -865,7 +905,6 @@ msgid "Keep images across sessions"
 msgstr ""
 
 #: UiStrings.resx$KeyboardShortcuts$Message
-#: UiStrings.resx$KeyboardShortcutsFormTitle$Message
 msgid "Keyboard Shortcuts"
 msgstr "คีย์บอร์ดลัด"
 
@@ -885,7 +924,9 @@ msgstr "ภาษา"
 msgid "Leave a Review"
 msgstr "เขียนรีวิว"
 
+#: SettingsResources.resx$DockStyle_Left$Message
 #: SettingsResources.resx$HorizontalAlign_Left$Message
+#: UiStrings.resx$LeftArrowKey$Message
 msgid "Left"
 msgstr "ซ้าย"
 
@@ -927,6 +968,7 @@ msgstr ""
 msgid "Maximum quality (large files)"
 msgstr "ขนาดคุณภาพไฟล์สูงสุด (ไฟล์ขนาดใหญ่)"
 
+#: SettingsResources.resx$AppleImpl_MemoryTransfer$Message
 #: SettingsResources.resx$TwainImpl_MemXfer$Message
 msgid "Memory Transfer"
 msgstr ""
@@ -938,6 +980,10 @@ msgstr "Metadata"
 #: UiStrings.resx$Minute2Digit$Message
 msgid "Minute (00-59)"
 msgstr "นาที (00-59)"
+
+#: UiStrings.resx$MissingFileExtension$Message
+msgid "Missing file extension (e.g. \".pdf\")"
+msgstr ""
 
 #: UiStrings.resx$Month2Digit$Message
 msgid "Month (01-12)"
@@ -973,6 +1019,10 @@ msgstr "เลื่อนลง"
 #: UiStrings.resx$MoveUp$Message
 msgid "Move Up"
 msgstr "เลื่อนขึ้น"
+
+#: UiStrings.resx$MoveUpDown$Message
+msgid "Move Up/Down"
+msgstr ""
 
 #: UiStrings.resx$OcrMultiLangFormTitle$Message
 msgid "Multiple Languages"
@@ -1160,7 +1210,6 @@ msgid "PDF Document (*.pdf)"
 msgstr "เอกสาร PDF (*.pdf)"
 
 #: UiStrings.resx$PdfSettings$Message
-#: UiStrings.resx$PdfSettingsFormTitle$Message
 msgid "PDF Settings"
 msgstr "การตั้งค่า PDF"
 
@@ -1188,6 +1237,14 @@ msgstr "PDF/A-3u"
 msgid "PNG File (*.png)"
 msgstr "PNG File (*.png)"
 
+#: UiStrings.resx$PageDownKey$Message
+msgid "Page Down"
+msgstr ""
+
+#: UiStrings.resx$PageUpKey$Message
+msgid "Page Up"
+msgstr ""
+
 #: UiStrings.resx$PageSizeLabel$Message
 msgid "Page size:"
 msgstr "ขนาดหน้า:"
@@ -1208,6 +1265,10 @@ msgstr "รหัสผ่าน"
 msgid "Paste"
 msgstr "วาง"
 
+#: UiStrings.resx$PauseKey$Message
+msgid "Pause"
+msgstr ""
+
 #: UiStrings.resx$PixelDimensionsLabel$Message
 msgid "Pixel dimensions:"
 msgstr ""
@@ -1219,6 +1280,10 @@ msgstr ""
 
 #: UiStrings.resx$Port$Message
 msgid "Port"
+msgstr ""
+
+#: UiStrings.resx$PositionLabel$Message
+msgid "Position:"
 msgstr ""
 
 #: UiStrings.resx$PostProcessing$Message
@@ -1263,6 +1328,10 @@ msgstr "โปรไฟล์:"
 #: UiStrings.resx$ProfilesFormTitle$Message
 msgid "Profiles"
 msgstr "โปรไฟล์"
+
+#: UiStrings.resx$ProfilesToolbar$Message
+msgid "Profiles toolbar"
+msgstr ""
 
 #: SettingsResources.resx$SaveButtonDefaultAction_PromptIfSelected$Message
 msgid "Prompt If Selected"
@@ -1332,6 +1401,10 @@ msgstr "ความละเอียด:"
 msgid "Restore Defaults"
 msgstr "คืนค่าเริ่มต้น"
 
+#: UiStrings.resx$Retry$Message
+msgid "Retry"
+msgstr ""
+
 #: UiStrings.resx$Reverse$Message
 msgid "Reverse"
 msgstr "ย้อนกลับ"
@@ -1352,7 +1425,9 @@ msgstr ""
 msgid "Revert"
 msgstr "เปลี่ยนกลับ"
 
+#: SettingsResources.resx$DockStyle_Right$Message
 #: SettingsResources.resx$HorizontalAlign_Right$Message
+#: UiStrings.resx$RightArrowKey$Message
 msgid "Right"
 msgstr "ขวา"
 
@@ -1483,10 +1558,6 @@ msgstr "ชื่อรูปสแกน"
 msgid "Scanner Sharing"
 msgstr "Scanner Sharing"
 
-#: MiscResources.resx$ScanPageProgress$Message
-msgid "Scanning page {0}"
-msgstr "กำลังสแกนหน้า {0}"
-
 #: MiscResources.resx$BatchStatusScanPage$Message
 msgid "Scanning page {0} (scan {1})..."
 msgstr "กำลังสแกน {0} หน้า (สแกนแล้ว {1} หน้า)..."
@@ -1610,9 +1681,21 @@ msgstr "สแกนครั้งเดียว"
 msgid "Skip save prompt"
 msgstr "ข้ามคำเตือนการบันทึก"
 
+#: UiStrings.resx$SpaceKey$Message
+msgid "Space"
+msgstr ""
+
 #: UiStrings.resx$Split$Message
 msgid "Split"
 msgstr "แยก"
+
+#: UiStrings.resx$SplitHorizontally$Message
+msgid "Split Horizontally"
+msgstr ""
+
+#: UiStrings.resx$SplitVertically$Message
+msgid "Split Vertically"
+msgstr ""
 
 #: UiStrings.resx$Start$Message
 msgid "Start"
@@ -1630,6 +1713,10 @@ msgstr "ยืด ให้เท่าขนาดหน้า"
 msgid "Subject:"
 msgstr "หัวเรื่อง:"
 
+#: UiStrings.resx$Swap$Message
+msgid "Swap"
+msgstr ""
+
 #: MiscResources.resx$FileTypeTiff$Message
 msgid "TIFF File (*.tiff, *.tif)"
 msgstr "TIFF File (*.tiff, *.tif)"
@@ -1638,32 +1725,22 @@ msgstr "TIFF File (*.tiff, *.tif)"
 msgid "TWAIN Driver"
 msgstr "TWAIN Driver"
 
+#: UiStrings.resx$TabKey$Message
+msgid "Tab"
+msgstr ""
+
 #: UiStrings.resx$TechnicalDetails$Message
 msgid "Technical Details"
 msgstr "รายละเอียดทางเทคนิค"
-
-#: MiscResources.resx$TesseractNotAvailable$Message
-#: SdkResources.resx$TesseractNotAvailable$Message
-msgid "The OCR engine is not available. Make sure to install the required package:"
-msgstr "ไม่พบระบบ OCR กรุณาตรวจสอบให้แน่ใจว่าได้ติดตั้งแพ็กเกจที่จำเป็นเรียบร้อยแล้ว:"
 
 #: SdkResources.resx$OcrTimeout$Message
 msgid "The OCR operation timed out."
 msgstr "การทำงานของ OCR หมดเวลา"
 
-#: MiscResources.resx$SaneNotAvailable$Message
-#: SdkResources.resx$SaneNotAvailable$Message
-msgid "The SANE driver is not available. Make sure to install the required packages:"
-msgstr "ไม่พบระบบ OCR กรุณาตรวจสอบให้แน่ใจว่าได้ติดตั้งแพ็กเกจที่จำเป็นเรียบร้อยแล้ว:"
-
 #: MiscResources.resx$ImportErrorCouldNot$Message
 #: SdkResources.resx$ImportErrorCouldNot$Message
 msgid "The file '{0}' could not be imported."
 msgstr "ไม่สามารถนำเข้าไฟล์ '{0}' ได้"
-
-#: MiscResources.resx$ImportErrorNAPS2Pdf$Message
-msgid "The file '{0}' could not be imported. Only PDF files generated by NAPS2 can be imported."
-msgstr "ไม่สามารถนำเข้าไฟล์ '{0}' ได้ สามารถนำเข้าได้เฉพาะไฟล์ PDF ที่สร้างโดย NAPS2 เท่านั้น"
 
 #: MiscResources.resx$FileInUse$Message
 msgid "The file could not be overwritten because it is currently in use."
@@ -1761,9 +1838,29 @@ msgid "To scan both sides of a multi-page document with your feeder scanner, you
 "5. Depending on the physical orientation of your scanner, you may need to check \"Reverse back sides\""
 msgstr ""
 
+#: UiStrings.resx$ToggleOrientation$Message
+msgid "Toggle Orientation"
+msgstr ""
+
+#: UiStrings.resx$ToggleView$Message
+msgid "Toggle View"
+msgstr ""
+
+#: UiStrings.resx$Toolbar$Message
+msgid "Toolbar"
+msgstr ""
+
+#: UiStrings.resx$ToolbarSettings$Message
+msgid "Toolbar Settings"
+msgstr ""
+
 #: UiStrings.resx$Tools$Message
 msgid "Tools"
 msgstr "เครื่องมือ"
+
+#: SettingsResources.resx$DockStyle_Top$Message
+msgid "Top"
+msgstr ""
 
 #: UiStrings.resx$TwainImplLabel$Message
 msgid "Twain Implementation:"
@@ -1795,6 +1892,10 @@ msgstr ""
 
 #: MiscResources.resx$UnsavedChanges$Message
 msgid "Unsaved Changes"
+msgstr ""
+
+#: UiStrings.resx$UpArrowKey$Message
+msgid "Up"
 msgstr ""
 
 #: MiscResources.resx$UpdateProgress$Message
@@ -1858,12 +1959,20 @@ msgstr ""
 msgid "Waiting for scan {0}..."
 msgstr ""
 
+#: UiStrings.resx$WaitingToConnect$Message
+msgid "Waiting to connect."
+msgstr ""
+
 #: UiStrings.resx$WhiteThreshold$Message
 msgid "White Threshold"
 msgstr ""
 
 #: UiStrings.resx$WiaVersionLabel$Message
 msgid "Wia Version:"
+msgstr ""
+
+#: UiStrings.resx$WindowsKey$Message
+msgid "Win"
 msgstr ""
 
 #: UiStrings.resx$Year4Digit$Message
@@ -1873,11 +1982,6 @@ msgstr "ปี"
 #: UiStrings.resx$Year2Digit$Message
 msgid "Year (00-99)"
 msgstr "ปี (00-99)"
-
-#: MiscResources.resx$PdfNoPermissionToExtractContent$Message
-#: SdkResources.resx$PdfNoPermissionToExtractContent$Message
-msgid "You do not have permission to copy content from the file '{0}'."
-msgstr ""
 
 #: MiscResources.resx$DontHavePermission$Message
 msgid "You don't have permission to save files at this location."
@@ -1914,10 +2018,6 @@ msgstr "นิ้ว"
 #: SettingsResources.resx$PageSizeUnit_Millimetre$Message
 msgid "mm"
 msgstr "มม."
-
-#: MiscResources.resx$OfN$Message
-msgid "of {0}"
-msgstr ""
 
 #: SettingsResources.resx$TwainImpl_X64$Message
 msgid "x64"

@@ -33,6 +33,8 @@ public class PdfImportTests : ContextualTests
         // TODO: Why is the expected resolution weird?
         ImageAsserts.Similar(PdfResources.word_p1, images[0], ignoreResolution: true);
         ImageAsserts.Similar(PdfResources.word_p2, images[1], ignoreResolution: true);
+        Assert.Equal(8.5m, images[0].Metadata.PageSize!.WidthInInches, 1);
+        Assert.Equal(11m, images[0].Metadata.PageSize!.HeightInInches, 1);
     }
 
     [Theory]
@@ -161,14 +163,14 @@ public class PdfImportTests : ContextualTests
     [Fact]
     public async Task ImportMissingFile()
     {
-        var source = _importer.Import(Path.Combine(FolderPath, "missing.pdf"));
+        var source = _importer.Import(P("missing.pdf"));
         await Assert.ThrowsAsync<FileNotFoundException>(async () => await source.ToListAsync());
     }
 
     [Fact]
     public async Task ImportInUseFile()
     {
-        var path = Path.Combine(FolderPath, "inuse.pdf");
+        var path = P("inuse.pdf");
         using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
         var source = _importer.Import(path);
         await Assert.ThrowsAsync<IOException>(async () => await source.ToListAsync());

@@ -27,6 +27,9 @@
   <data name="OK" xml:space="preserve">
     <value>U redu</value>
   </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Pokušaj ponovno</value>
+  </data>
   <data name="Donate" xml:space="preserve">
     <value>Doniraj</value>
   </data>
@@ -159,6 +162,9 @@
   <data name="MoveDown" xml:space="preserve">
     <value>Pomakni dolje</value>
   </data>
+  <data name="MoveUpDown" xml:space="preserve">
+    <value>Pomakni dolje/gore</value>
+  </data>
   <data name="Reorder" xml:space="preserve">
     <value>Prerasporedi</value>
   </data>
@@ -194,6 +200,9 @@
   </data>
   <data name="Settings" xml:space="preserve">
     <value>Postavke</value>
+  </data>
+  <data name="GeneralSettings" xml:space="preserve">
+    <value>Opće postavke</value>
   </data>
   <data name="Interface" xml:space="preserve">
     <value>Sučelje</value>
@@ -284,12 +293,6 @@
   </data>
   <data name="EsclDriver" xml:space="preserve">
     <value>ESCL upr. prog.</value>
-  </data>
-  <data name="EsclNetworkDriver" xml:space="preserve">
-    <value>ESCL mrežni upr. prog.</value>
-  </data>
-  <data name="EsclUsbDriver" xml:space="preserve">
-    <value>ESCL USB upr. prog.</value>
   </data>
   <data name="AppleDriver" xml:space="preserve">
     <value>Apple upr. prog.</value>
@@ -427,7 +430,7 @@
     <value>Poništi</value>
   </data>
   <data name="AutoCrop" xml:space="preserve">
-    <value>Auto-Crop</value>
+    <value>Automatsko obrezivanje</value>
   </data>
   <data name="ApplyToSelected" xml:space="preserve">
     <value>Primijeni na sve odabrane slike ({0}).</value>
@@ -456,6 +459,9 @@
   <data name="SinglePageFiles" xml:space="preserve">
     <value>Datoteke s jednom stranicom</value>
   </data>
+  <data name="AllowJbig2Compression" xml:space="preserve">
+    <value>Allow JBIG2 compression</value>
+  </data>
   <data name="EncryptPdf" xml:space="preserve">
     <value>Šifriraj PDF</value>
   </data>
@@ -464,9 +470,6 @@
   </data>
   <data name="RestoreDefaults" xml:space="preserve">
     <value>Vrati zadane postavke</value>
-  </data>
-  <data name="PdfSettingsFormTitle" xml:space="preserve">
-    <value>PDF postavke</value>
   </data>
   <data name="AllowPrinting" xml:space="preserve">
     <value>Dozvoli ispis</value>
@@ -582,12 +585,6 @@
   <data name="CompressionLabel" xml:space="preserve">
     <value>Sažimanje:</value>
   </data>
-  <data name="ImageSettingsFormTitle" xml:space="preserve">
-    <value>Postavke slike</value>
-  </data>
-  <data name="EmailSettingsFormTitle" xml:space="preserve">
-    <value>Postavke e-pošte</value>
-  </data>
   <data name="SettingsFormTitle" xml:space="preserve">
     <value>Postavke</value>
   </data>
@@ -688,7 +685,7 @@
     <value>Popravljanje iskrivljene perspektive skeniranih stranica</value>
   </data>
   <data name="AutoCropScannedPages" xml:space="preserve">
-    <value>Auto-crop scanned pages</value>
+    <value>Automatsko obrezivanje skeniranih stranica</value>
   </data>
   <data name="BrightnessContrastAfterScan" xml:space="preserve">
     <value>Primjeni podešenje svjetlline/kontrasta nakon skeniranja</value>
@@ -713,6 +710,9 @@
   </data>
   <data name="TwainImplLabel" xml:space="preserve">
     <value>TWAIN implementacija:</value>
+  </data>
+  <data name="AppleImplLabel" xml:space="preserve">
+    <value>Implementacija Apple upravljačkog programa:</value>
   </data>
   <data name="BatchScanFormTitle" xml:space="preserve">
     <value>Serijsko Skeniranje</value>
@@ -822,8 +822,17 @@
   <data name="Connect" xml:space="preserve">
     <value>Poveži</value>
   </data>
+  <data name="WaitingToConnect" xml:space="preserve">
+    <value>Čekanje na povezivanje.</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Povezivanje...</value>
+  </data>
   <data name="ConnectionError" xml:space="preserve">
     <value>Greška kod povezivanja.</value>
+  </data>
+  <data name="ConnectionTimedOut" xml:space="preserve">
+    <value>Isteklo je vrijeme za povezivanje.</value>
   </data>
   <data name="AlwaysAsk" xml:space="preserve">
     <value>Uvijek pitaj</value>
@@ -847,9 +856,6 @@
     <value>Ne možete pronaći svoj skener? Pročitajte o ograničenjima NAPS2 Flatpaka.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
-    <value>Tipkovni prečaci</value>
-  </data>
-  <data name="KeyboardShortcutsFormTitle" xml:space="preserve">
     <value>Tipkovni prečaci</value>
   </data>
   <data name="ScanWithProfile" xml:space="preserve">
@@ -958,21 +964,129 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
     <value>Shift</value>
   </data>
   <data name="Compress" xml:space="preserve">
-    <value>Compress</value>
+    <value>Sažimanje</value>
   </data>
   <data name="ResolutionDpiLabel" xml:space="preserve">
-    <value>Resolution (dpi):</value>
+    <value>Rezolucija (dpi):</value>
   </data>
   <data name="DimensionsLabel" xml:space="preserve">
-    <value>Dimensions:</value>
+    <value>Dimenzije:</value>
   </data>
   <data name="PixelDimensionsLabel" xml:space="preserve">
-    <value>Pixel dimensions:</value>
+    <value>Dimenzije u pikselima:</value>
   </data>
   <data name="UseJpegCompression" xml:space="preserve">
-    <value>Use JPEG compression</value>
+    <value>Koristi JPEG kompresiju</value>
   </data>
   <data name="JpegQualityLabel" xml:space="preserve">
-    <value>JPEG quality:</value>
+    <value>JPEG kvaliteta:</value>
+  </data>
+  <data name="MissingFileExtension" xml:space="preserve">
+    <value>Nedostaje ekstenzija datoteke (npr. ".pdf")</value>
+  </data>
+  <data name="AlignLeft" xml:space="preserve">
+    <value>Poravnaj lijevo</value>
+  </data>
+  <data name="AlignCenter" xml:space="preserve">
+    <value>Poravnaj po sredini</value>
+  </data>
+  <data name="AlignRight" xml:space="preserve">
+    <value>Poravnaj desno</value>
+  </data>
+  <data name="AlignTop" xml:space="preserve">
+    <value>Poravnaj gore</value>
+  </data>
+  <data name="AlignMiddle" xml:space="preserve">
+    <value>Poravnaj sredinu</value>
+  </data>
+  <data name="AlignBottom" xml:space="preserve">
+    <value>Poravnaj dolje</value>
+  </data>
+  <data name="Swap" xml:space="preserve">
+    <value>Zamijeni</value>
+  </data>
+  <data name="SplitVertically" xml:space="preserve">
+    <value>Podijeli okomito</value>
+  </data>
+  <data name="SplitHorizontally" xml:space="preserve">
+    <value>Podijeli vodoravno</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Pomoć</value>
+  </data>
+  <data name="ToggleOrientation" xml:space="preserve">
+    <value>Promijeni orijentaciju</value>
+  </data>
+  <data name="ToggleView" xml:space="preserve">
+    <value>Promijeni prikaz</value>
+  </data>
+  <data name="ToolbarSettings" xml:space="preserve">
+    <value>Postavke alatne trake</value>
+  </data>
+  <data name="CustomizeToolbar" xml:space="preserve">
+    <value>Prilagodite alatnu traku</value>
+  </data>
+  <data name="Toolbar" xml:space="preserve">
+    <value>Alatna traka</value>
+  </data>
+  <data name="ProfilesToolbar" xml:space="preserve">
+    <value>Alatna traka profila</value>
+  </data>
+  <data name="PositionLabel" xml:space="preserve">
+    <value>Pozicija:</value>
+  </data>
+  <data name="ButtonsLabel" xml:space="preserve">
+    <value>Dugmad:</value>
+  </data>
+  <data name="WindowsKey" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="EnterKey" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="DeleteKey" xml:space="preserve">
+    <value>Izbriši</value>
+  </data>
+  <data name="InsertKey" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="EscapeKey" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="SpaceKey" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="TabKey" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="BackspaceKey" xml:space="preserve">
+    <value>Backspace</value>
+  </data>
+  <data name="HomeKey" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="EndKey" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="PageUpKey" xml:space="preserve">
+    <value>Page Up</value>
+  </data>
+  <data name="PageDownKey" xml:space="preserve">
+    <value>Page Down</value>
+  </data>
+  <data name="UpArrowKey" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="DownArrowKey" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="LeftArrowKey" xml:space="preserve">
+    <value>Lijevo</value>
+  </data>
+  <data name="RightArrowKey" xml:space="preserve">
+    <value>Desno</value>
+  </data>
+  <data name="PauseKey" xml:space="preserve">
+    <value>Pause</value>
   </data>
 </root>

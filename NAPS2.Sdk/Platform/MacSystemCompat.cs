@@ -25,6 +25,8 @@ internal class MacSystemCompat : ISystemCompat
 
     public bool SupportsProfilesToolbar => false;
 
+    public bool SupportsToolbarCustomization => false;
+
     public bool SupportsButtonActions => false;
 
     public bool SupportsKeyboardShortcuts => true;
@@ -40,8 +42,6 @@ internal class MacSystemCompat : ISystemCompat
     public bool CombinedPdfAndImageSaving => true;
 
     public bool ShouldRememberBackgroundOperations => true;
-
-    public bool RenderInWorker => false;
 
     public bool SupportsWinX86Worker => false;
 
@@ -114,4 +114,7 @@ internal class MacSystemCompat : ISystemCompat
     public IDisposable FileReadLock(string path) => new FileStream(path, FileMode.Open, FileAccess.Read);
 
     public IDisposable FileWriteLock(string path) => new FileStream(path, FileMode.Open, FileAccess.Write);
+
+    public bool IsFileWriteable(string path) =>
+        MacInterop.access(File.Exists(path) ? path : Path.GetDirectoryName(path)!, MacInterop.W_OK) == 0;
 }

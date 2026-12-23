@@ -142,6 +142,26 @@ namespace NAPS2 {
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
+        internal static byte[] application_32 {
+            get {
+                object obj = ResourceManager.GetObject("application_32", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] application_16 {
+            get {
+                object obj = ResourceManager.GetObject("application_16", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
         internal static byte[] application_side_list_32 {
             get {
                 object obj = ResourceManager.GetObject("application_side_list_32", resourceCulture);
@@ -1985,6 +2005,46 @@ namespace NAPS2 {
         internal static byte[] zoom_16 {
             get {
                 object obj = ResourceManager.GetObject("zoom_16", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] new_window_32 {
+            get {
+                object obj = ResourceManager.GetObject("new_window_32", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] new_window_16 {
+            get {
+                object obj = ResourceManager.GetObject("new_window_16", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] application_side_list_right_32 {
+            get {
+                object obj = ResourceManager.GetObject("application_side_list_right_32", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] application_side_list_right_16 {
+            get {
+                object obj = ResourceManager.GetObject("application_side_list_right_16", resourceCulture);
                 return ((byte[])(obj));
             }
         }

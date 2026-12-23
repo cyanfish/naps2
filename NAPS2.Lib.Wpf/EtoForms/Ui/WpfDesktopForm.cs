@@ -2,6 +2,7 @@
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using Eto.Forms;
 using Eto.Wpf;
 using NAPS2.EtoForms.Desktop;
@@ -10,7 +11,6 @@ using NAPS2.EtoForms.Notifications;
 using NAPS2.EtoForms.Widgets;
 using NAPS2.EtoForms.Wpf;
 using Button = System.Windows.Controls.Button;
-using VerticalAlignment = System.Windows.VerticalAlignment;
 using Command = Eto.Forms.Command;
 using ContextMenu = System.Windows.Controls.ContextMenu;
 using Image = System.Windows.Controls.Image;
@@ -24,8 +24,12 @@ public class WpfDesktopForm : DesktopForm
 {
     private readonly WpfToolbarFormatter _toolbarFormatter = new();
     private readonly Dictionary<DesktopToolbarMenuType, (FrameworkElement target, ContextMenu menu)> _menus = new();
-    private readonly ToolBar _profilesToolBar = new() { Visibility = Visibility.Collapsed };
-    private readonly Border _toolbarBorder = new() { BorderThickness = new Thickness(0, 0, 0, 1) };
+    private readonly ToolBar _profilesToolBar = new();
+    private readonly ToolBarTray _toolbarTray = new() { Background = Brushes.Transparent };
+    private readonly ToolBarTray _profilesToolbarTray = new() { Background = Brushes.Transparent };
+    private readonly Border _toolbarBorder = new();
+    private readonly Border _profilesToolbarBorder = new() { Visibility = Visibility.Collapsed };
+    private ContentControl _toolbarHolder = null!;
     private ToolBar _mainToolBar = null!;
 
     public WpfDesktopForm(
@@ -47,15 +51,19 @@ public class WpfDesktopForm : DesktopForm
         Lazy<DesktopCommands> commands,
         Sidebar sidebar,
         IIconProvider iconProvider,
-        EditWithController editWithController)
+        EditWithController editWithController,
+        PreviewPane previewPane)
         : base(config, keyboardShortcuts, notificationManager, cultureHelper, colorScheme, profileManager, imageList,
             thumbnailController, thumbnailProvider, desktopController, desktopScanController, imageListActions,
             imageListViewBehavior, desktopFormProvider, desktopSubFormController, commands, sidebar, iconProvider,
-            editWithController)
+            editWithController, previewPane)
     {
         this.ToNative().SizeChanged += (_, e) =>
         {
-            if (e.WidthChanged) _toolbarFormatter.RelayoutToolbar(_mainToolBar);
+            if (_toolbarTray.Orientation == Orientation.Horizontal ? e.WidthChanged : e.HeightChanged)
+            {
+                _toolbarFormatter.RelayoutToolbar(_mainToolBar);
+            }
         };
         Load += (_, _) =>
         {
@@ -76,13 +84,13 @@ public class WpfDesktopForm : DesktopForm
 
     private void UpdateColors()
     {
-        _toolbarBorder.BorderBrush = _colorScheme.SeparatorColor.ToWpfBrush();
+        _toolbarBorder.BorderBrush = _profilesToolbarBorder.BorderBrush = _colorScheme.SeparatorColor.ToWpfBrush();
     }
 
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
-        PlaceProfilesToolbar();
+        PlaceToolbars();
         // Separator between the sidebar and the listview
         WpfListView.NativeControl.BorderThickness = new Thickness(1, 0, 0, 0);
         WpfListView.NativeControl.Focus();
@@ -116,16 +124,52 @@ public class WpfDesktopForm : DesktopForm
         _mainToolBar = (ToolBar) ToolBar.ControlObject;
         ToolBarTray.SetIsLocked(_profilesToolBar, true);
 
-        var holder = (ContentControl) _mainToolBar.Parent;
-        holder.Content = null;
-        _toolbarBorder.Child = new StackPanel { Children = { _mainToolBar, _profilesToolBar } };
-        holder.Content = _toolbarBorder;
+        // Eto puts the toolbar in a holder that's docked (to the top) in the window's DockPanel
+        _toolbarHolder = (ContentControl) _mainToolBar.Parent;
+        _toolbarHolder.Content = null;
+        _toolbarTray.ToolBars.Add(_mainToolBar);
+        _toolbarTray.ContextMenu = GetToolbarContextMenuProvider().ToWpfContextMenu(this);
+        _toolbarBorder.Child = _toolbarTray;
+        _toolbarHolder.Content = _toolbarBorder;
+
+        // The profiles toolbar is docked separately, inside the main toolbar (i.e. later in the DockPanel)
+        var dockPanel = (DockPanel) _toolbarHolder.Parent;
+        _profilesToolbarTray.ToolBars.Add(_profilesToolBar);
+        _profilesToolbarTray.ContextMenu = _toolbarTray.ContextMenu;
+        _profilesToolbarBorder.Child = _profilesToolbarTray;
+        dockPanel.Children.Insert(dockPanel.Children.IndexOf(_toolbarHolder) + 1, _profilesToolbarBorder);
     }
 
-    public override void PlaceProfilesToolbar()
+    public override void PlaceToolbars()
     {
-        _profilesToolBar.Visibility =
-            Config.Get(c => c.ShowProfilesToolbar) ? Visibility.Visible : Visibility.Collapsed;
+        PlaceToolbar(_toolbarHolder, _toolbarTray, _toolbarBorder, ToolbarConfig.Get(c => c.DesktopToolStripDock));
+        PlaceToolbar(_profilesToolbarBorder, _profilesToolbarTray, _profilesToolbarBorder,
+            ToolbarConfig.Get(c => c.ProfilesToolStripDock));
+        _profilesToolbarBorder.Visibility =
+            ToolbarConfig.Get(c => c.ShowProfilesToolbar) ? Visibility.Visible : Visibility.Collapsed;
+        _toolbarFormatter.RelayoutToolbar(_mainToolBar);
+    }
+
+    private static void PlaceToolbar(UIElement dockedElement, ToolBarTray tray, Border border, DockStyle dock)
+    {
+        DockPanel.SetDock(dockedElement, dock switch
+        {
+            DockStyle.Left => Dock.Left,
+            DockStyle.Bottom => Dock.Bottom,
+            DockStyle.Right => Dock.Right,
+            _ => Dock.Top
+        });
+        tray.Orientation = dock is DockStyle.Left or DockStyle.Right
+            ? Orientation.Vertical
+            : Orientation.Horizontal;
+        // Separator between the toolbar and the content
+        border.BorderThickness = dock switch
+        {
+            DockStyle.Left => new Thickness(0, 0, 1, 0),
+            DockStyle.Bottom => new Thickness(0, 1, 0, 0),
+            DockStyle.Right => new Thickness(1, 0, 0, 0),
+            _ => new Thickness(0, 0, 0, 1)
+        };
     }
 
     public override void UpdateListView()
@@ -172,7 +216,12 @@ public class WpfDesktopForm : DesktopForm
         mainButton.BindCommand(command);
         var arrowButton = _toolbarFormatter.CreateArrowButton();
         AutomationProperties.SetName(arrowButton, command.ToolBarText);
-        var group = new StackPanel { Orientation = Orientation.Horizontal, Children = { mainButton, arrowButton } };
+        var group = new System.Windows.Controls.Grid
+        {
+            ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } },
+            Children = { mainButton, arrowButton }
+        };
+        System.Windows.Controls.Grid.SetColumn(arrowButton, 1);
         var contextMenu = menu.ToWpfContextMenu(this);
         arrowButton.Click += (_, _) => ShowMenu(group, contextMenu);
         arrowButton.BindEnabled(command);
@@ -180,25 +229,16 @@ public class WpfDesktopForm : DesktopForm
         _mainToolBar.Items.Add(group);
     }
 
-    protected override LayoutElement GetZoomButtons()
-    {
-        var zoomIn = C.ImageButton(Commands.ZoomIn);
-        EtoPlatform.Current.ConfigureZoomButton(zoomIn, "zoom_in");
-        var zoomOut = C.ImageButton(Commands.ZoomOut);
-        EtoPlatform.Current.ConfigureZoomButton(zoomOut, "zoom_out");
-        // Join the buttons into a single "pill", with one divider line (the border is translucent, so overlapping the
-        // buttons would make the divider darker)
-        zoomOut.ToNative().SetValue(Border.CornerRadiusProperty, new CornerRadius(4, 0, 0, 4));
-        var zoomInNative = (System.Windows.Controls.Control) zoomIn.ToNative();
-        zoomInNative.SetValue(Border.CornerRadiusProperty, new CornerRadius(0, 4, 4, 0));
-        zoomInNative.BorderThickness = new Thickness(0, 1, 1, 1);
-        return L.Row(zoomOut.AlignTrailing(), zoomIn.AlignTrailing()).Spacing(0);
-    }
-
     protected override void CreateToolbarMenu(Command command, MenuProvider menu)
     {
         var button = _toolbarFormatter.CreateLargeButton(CreateButtonContent(command, true));
         var contextMenu = menu.ToWpfContextMenu(this);
+        if (command == Commands.LanguageMenu)
+        {
+            // There are too many languages to fit in one column on smaller screens
+            contextMenu.Template = XamlTemplates.PanelContextMenuTemplate;
+            contextMenu.ItemsPanel = XamlTemplates.ThreeColumnItemsPanel;
+        }
         button.Click += (_, _) => ShowMenu(button, contextMenu);
         AutomationProperties.SetName(button, command.ToolBarText);
         button.BindEnabled(command);
@@ -207,11 +247,8 @@ public class WpfDesktopForm : DesktopForm
 
     protected override void CreateToolbarStackedButtons(Command command1, Command command2)
     {
-        _mainToolBar.Items.Add(new StackPanel
-        {
-            VerticalAlignment = VerticalAlignment.Center,
-            Children = { CreateStackedButton(command1), CreateStackedButton(command2) }
-        });
+        _mainToolBar.Items.Add(
+            _toolbarFormatter.CreateStackedPanel(CreateStackedButton(command1), CreateStackedButton(command2)));
     }
 
     private Button CreateStackedButton(Command command)
@@ -261,5 +298,5 @@ public class WpfDesktopForm : DesktopForm
     }
 
     private void SetIcon(Image image, Func<float, Eto.Drawing.Image?> getIcon) =>
-        EtoPlatform.Current.AttachDpiDependency(this, scale => image.Source = getIcon(scale)?.ToWpf());
+        EtoPlatform.Current.AttachIconDependency(this, scale => image.Source = getIcon(scale)?.ToWpf());
 }

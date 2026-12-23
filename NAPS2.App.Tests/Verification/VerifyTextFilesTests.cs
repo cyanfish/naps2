@@ -26,6 +26,16 @@ public class VerifyTextFilesTests
 
     [VerifyTheory]
     [ClassData(typeof(InstallDirTestData))]
+    public void ThirdParty(string installDir)
+    {
+        var path = Path.Combine(installDir, "third_party.txt");
+        Assert.True(File.Exists(path));
+        var text = File.ReadAllText(path);
+        Assert.Contains("Tesseract", text);
+    }
+
+    [VerifyTheory]
+    [ClassData(typeof(InstallDirTestData))]
     public void AppSettings(string installDir)
     {
         var path = Path.Combine(installDir, "appsettings.xml");

@@ -10,12 +10,12 @@ public class UnmanagedObject<T> : UnmanagedBase<T> where T : notnull
 {
     public UnmanagedObject(T value)
     {
-        Size = Marshal.SizeOf(typeof(T));
+        Size = Marshal.SizeOf<T>();
         Pointer = Marshal.AllocHGlobal(Size);
         Marshal.StructureToPtr(value, Pointer, false);
     }
 
     protected override T GetValue() => (T)Marshal.PtrToStructure(Pointer, typeof(T))!;
 
-    protected override void DestroyStructures() => Marshal.DestroyStructure(Pointer, typeof(T));
+    protected override void DestroyStructures() => Marshal.DestroyStructure<T>(Pointer);
 }

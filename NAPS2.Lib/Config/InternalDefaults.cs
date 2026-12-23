@@ -23,11 +23,18 @@ public static class InternalDefaults
             StartupMessageTitle = "",
             StartupMessageText = "",
             StartupMessageIcon = MessageBoxIcon.None,
-            Theme = Theme.Default,
+            Theme = AppTheme.Default,
             ScanChangesDefaultProfile = true,
             ScanButtonDefaultAction = ScanButtonDefaultAction.ScanWithDefaultProfile,
             SaveButtonDefaultAction = SaveButtonDefaultAction.SaveAll,
+            EnablePreviewPane = true,
+            PreviewPaneMode = PreviewPaneMode.LastUsed,
             HiddenButtons = ToolbarButtons.None,
+            ExtraButtons = ToolbarButtons.None,
+            HideDonateButton = false,
+            HideSidebar = false,
+            HideManualDuplex = false,
+            HideInterleave = true,
             DisableAutoSave = false,
             LockSystemProfiles = false,
             LockUnspecifiedDevices = false,
@@ -59,13 +66,18 @@ public static class InternalDefaults
             LastPdfOrImageExt = "",
             ThumbnailSize = ThumbnailSizes.DEFAULT_SIZE,
             DesktopToolStripDock = DockStyle.Top,
+            ProfilesToolStripDock = DockStyle.Top,
             EventLogging = EventType.None,
             ShowPageNumbers = false,
             SidebarVisible = true,
             SidebarWidth = 230,
+            PreviewPaneWidth = 500,
+            PreviewLastShownInPane = true,
+            PreviewPaneToolsVisible = false,
             EditWithAppPath = "",
             EditWithAppName = "",
             ApplyToAllSelected = false,
+            SandboxGrants = ImmutableList<SandboxGrant>.Empty,
             ManualDuplexSettings = new ManualDuplexSettings
             {
                 AlwaysShowPreview = true,
@@ -75,10 +87,10 @@ public static class InternalDefaults
             {
                 Metadata = new PdfMetadata
                 {
-                    Title = MiscResources.ScannedImage,
-                    Subject = MiscResources.ScannedImage,
-                    Author = MiscResources.NAPS2,
-                    Creator = MiscResources.NAPS2,
+                    Title = UiStrings.ScannedImage,
+                    Subject = UiStrings.ScannedImage,
+                    Author = UiStrings.Naps2,
+                    Creator = UiStrings.Naps2,
                     Keywords = ""
                 },
                 Encryption = new PdfEncryption

@@ -10,12 +10,13 @@ namespace NAPS2.EtoForms.Ui;
 internal class GeneralSettingsPanel : SettingsPanel
 {
     private readonly DesktopFormProvider _desktopFormProvider;
-    private readonly EnumDropDownWidget<Theme> _theme = new(scale: false);
+    private readonly EnumDropDownWidget<AppTheme> _theme = new(scale: false);
     private readonly CheckBox _scanChangesDefaultProfile = C.CheckBox(UiStrings.ScanChangesDefaultProfile);
-    private readonly CheckBox _showProfilesToolbar = C.CheckBox(UiStrings.ShowProfilesToolbar);
     private readonly CheckBox _showPageNumbers = C.CheckBox(UiStrings.ShowPageNumbers);
     private readonly EnumDropDownWidget<ScanButtonDefaultAction> _scanButtonDefaultAction = new(scale: false);
     private readonly EnumDropDownWidget<SaveButtonDefaultAction> _saveButtonDefaultAction = new(scale: false);
+    private readonly CheckBox _enablePreviewPane = C.CheckBox(UiStrings.EnablePreviewPane);
+    private readonly EnumDropDownWidget<PreviewPaneMode> _previewPaneMode = new(scale: false);
     private readonly CheckBox _clearAfterSaving = C.CheckBox(UiStrings.ClearAfterSaving);
     private readonly CheckBox _keepSession = C.CheckBox(UiStrings.KeepSession);
     private readonly CheckBox _singleInstance = C.CheckBox(UiStrings.SingleInstanceDesc);
@@ -23,6 +24,7 @@ internal class GeneralSettingsPanel : SettingsPanel
     public GeneralSettingsPanel(IFormBase form, DesktopFormProvider desktopFormProvider) : base(form)
     {
         _desktopFormProvider = desktopFormProvider;
+        _enablePreviewPane.CheckedChanged += (_, _) => UpdateEnabled(Config);
         UpdateValues(Config);
     }
 
@@ -44,7 +46,6 @@ internal class GeneralSettingsPanel : SettingsPanel
                         )
                         : C.None(),
                     PlatformCompat.System.SupportsShowPageNumbers ? _showPageNumbers : C.None(),
-                    PlatformCompat.System.SupportsProfilesToolbar ? _showProfilesToolbar : C.None(),
                     _scanChangesDefaultProfile,
                     PlatformCompat.System.SupportsButtonActions
                         ? L.Row(
@@ -57,7 +58,12 @@ internal class GeneralSettingsPanel : SettingsPanel
                             C.Label(UiStrings.SaveButtonDefaultAction).AlignCenter().Padding(right: 20),
                             _saveButtonDefaultAction
                         ).Aligned()
-                        : C.None()
+                        : C.None(),
+                    _enablePreviewPane,
+                    L.Row(
+                        C.Label(UiStrings.PreviewPaneMode).AlignCenter().Padding(right: 20),
+                        _previewPaneMode
+                    ).Aligned()
                 )
             ),
             L.GroupBox(
@@ -84,15 +90,23 @@ internal class GeneralSettingsPanel : SettingsPanel
         _theme.SelectedItem = config.Get(c => c.Theme);
         _theme.Enabled = !config.AppLocked.Has(c => c.Theme);
         UpdateCheckbox(_scanChangesDefaultProfile, c => c.ScanChangesDefaultProfile);
-        UpdateCheckbox(_showProfilesToolbar, c => c.ShowProfilesToolbar);
         UpdateCheckbox(_showPageNumbers, c => c.ShowPageNumbers);
         _scanButtonDefaultAction.SelectedItem = config.Get(c => c.ScanButtonDefaultAction);
         _scanButtonDefaultAction.Enabled = !config.AppLocked.Has(c => c.ScanButtonDefaultAction);
         _saveButtonDefaultAction.SelectedItem = config.Get(c => c.SaveButtonDefaultAction);
         _saveButtonDefaultAction.Enabled = !config.AppLocked.Has(c => c.SaveButtonDefaultAction);
+        UpdateCheckbox(_enablePreviewPane, c => c.EnablePreviewPane);
+        _previewPaneMode.SelectedItem = config.Get(c => c.PreviewPaneMode);
+        UpdateEnabled(config);
         UpdateCheckbox(_clearAfterSaving, c => c.DeleteAfterSaving);
         UpdateCheckbox(_keepSession, c => c.KeepSession);
         UpdateCheckbox(_singleInstance, c => c.SingleInstance);
+    }
+
+    private void UpdateEnabled(Naps2Config config)
+    {
+        _previewPaneMode.Enabled =
+            _enablePreviewPane.IsChecked() && !config.AppLocked.Has(c => c.PreviewPaneMode);
     }
 
     public override void Save()
@@ -100,17 +114,26 @@ internal class GeneralSettingsPanel : SettingsPanel
         var transact = Config.User.BeginTransaction();
         bool themeChanged = transact.SetIfChanged(Config, c => c.Theme, _theme.SelectedItem);
         transact.SetIfChanged(Config, c => c.ScanChangesDefaultProfile, _scanChangesDefaultProfile.IsChecked());
-        transact.SetIfChanged(Config, c => c.ShowProfilesToolbar, _showProfilesToolbar.IsChecked());
-        transact.SetIfChanged(Config, c => c.ShowPageNumbers, _showPageNumbers.IsChecked());
+        bool showPageNumbersChanged =
+            transact.SetIfChanged(Config, c => c.ShowPageNumbers, _showPageNumbers.IsChecked());
         transact.SetIfChanged(Config, c => c.ScanButtonDefaultAction, _scanButtonDefaultAction.SelectedItem);
         transact.SetIfChanged(Config, c => c.SaveButtonDefaultAction, _saveButtonDefaultAction.SelectedItem);
+        bool previewPaneChanged =
+            transact.SetIfChanged(Config, c => c.EnablePreviewPane, _enablePreviewPane.IsChecked());
+        transact.SetIfChanged(Config, c => c.PreviewPaneMode, _previewPaneMode.SelectedItem);
         transact.SetIfChanged(Config, c => c.DeleteAfterSaving, _clearAfterSaving.IsChecked());
         transact.SetIfChanged(Config, c => c.KeepSession, _keepSession.IsChecked());
         transact.SetIfChanged(Config, c => c.SingleInstance, _singleInstance.IsChecked());
         transact.Commit();
 
-        _desktopFormProvider.DesktopForm.UpdateListView();
-        _desktopFormProvider.DesktopForm.PlaceProfilesToolbar();
+        if (showPageNumbersChanged)
+        {
+            _desktopFormProvider.DesktopForm.UpdateListView();
+        }
+        if (previewPaneChanged)
+        {
+            _desktopFormProvider.DesktopForm.UpdatePreviewPane();
+        }
         if (themeChanged)
         {
             EtoPlatform.Current.ColorScheme.UserThemeChanged();

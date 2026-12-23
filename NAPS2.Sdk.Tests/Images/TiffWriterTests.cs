@@ -15,20 +15,20 @@ public class TiffWriterTests : ContextualTests
         _tiffWriter = ImageContext.TiffWriter;
     }
 
-    [PlatformFact(exclude: PlatformFlags.ImageSharpImage)]
+    [PlatformFact(exclude: PlatformFlags.SkiaImage)]
     public async Task SaveSinglePageTiffToFile()
     {
-        var path = Path.Combine(FolderPath, "image.tiff");
+        var path = P("image.tiff");
         var original = LoadImage(ImageResources.dog);
 
         _tiffWriter.SaveTiff(new[] { original }, path);
         await AssertTiff(path, ImageResources.dog);
     }
 
-    [PlatformFact(exclude: PlatformFlags.ImageSharpImage)]
+    [PlatformFact(exclude: PlatformFlags.SkiaImage)]
     public async Task SaveMultiPageTiffToFile()
     {
-        var path = Path.Combine(FolderPath, "image.tiff");
+        var path = P("image.tiff");
         var original = new[]
         {
             LoadImage(ImageResources.dog),
@@ -40,7 +40,7 @@ public class TiffWriterTests : ContextualTests
         await AssertTiff(path, ImageResources.dog, ImageResources.dog_bw, ImageResources.stock_cat);
     }
 
-    [PlatformFact(exclude: PlatformFlags.ImageSharpImage)]
+    [PlatformFact(exclude: PlatformFlags.SkiaImage)]
     public async Task SaveSinglePageTiffToStream()
     {
         var stream = new MemoryStream();
@@ -50,7 +50,7 @@ public class TiffWriterTests : ContextualTests
         await AssertTiff(stream, ImageResources.dog);
     }
 
-    [PlatformFact(exclude: PlatformFlags.ImageSharpImage)]
+    [PlatformFact(exclude: PlatformFlags.SkiaImage)]
     public async Task SaveMultiPageTiffToStream()
     {
         var stream = new MemoryStream();
@@ -65,20 +65,20 @@ public class TiffWriterTests : ContextualTests
         await AssertTiff(stream, ImageResources.dog, ImageResources.dog_bw, ImageResources.stock_cat);
     }
 
-    [PlatformFact(exclude: PlatformFlags.ImageSharpImage)]
+    [PlatformFact(exclude: PlatformFlags.SkiaImage)]
     public async Task SaveBlackAndWhiteTiff()
     {
-        var path = Path.Combine(FolderPath, "image.tiff");
+        var path = P("image.tiff");
         var original = LoadImage(ImageResources.dog_bw);
 
         _tiffWriter.SaveTiff(new[] { original }, path);
         await AssertTiff(path, ImageResources.dog_bw);
     }
 
-    [PlatformFact(exclude: PlatformFlags.ImageSharpImage)]
+    [PlatformFact(exclude: PlatformFlags.SkiaImage)]
     public async Task SaveColorTiffWithG4()
     {
-        var path = Path.Combine(FolderPath, "image.tiff");
+        var path = P("image.tiff");
         var original = LoadImage(ImageResources.dog_png);
 
         _tiffWriter.SaveTiff(new[] { original }, path, TiffCompressionType.Ccitt4);

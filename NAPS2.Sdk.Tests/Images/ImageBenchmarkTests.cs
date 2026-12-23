@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Xunit;
 
 namespace NAPS2.Sdk.Tests.Images;
@@ -7,7 +8,7 @@ public class ImageBenchmarkTests : ContextualTests
     [BenchmarkFact]
     public void Save300Jpeg()
     {
-        var filePath = Path.Combine(FolderPath, "test");
+        var filePath = P("test");
         var image = LoadImage(ImageResources.dog);
 
         for (int i = 0; i < 300; i++)
@@ -19,7 +20,7 @@ public class ImageBenchmarkTests : ContextualTests
     [BenchmarkFact]
     public void SaveHugeJpeg()
     {
-        var filePath = Path.Combine(FolderPath, "test");
+        var filePath = P("test");
         var image = LoadImage(ImageResources.dog_huge);
 
         image.Save(filePath + ".jpg");
@@ -27,7 +28,9 @@ public class ImageBenchmarkTests : ContextualTests
 
     public class BenchmarkFact : FactAttribute
     {
-        public BenchmarkFact()
+        public BenchmarkFact(
+            [CallerFilePath] string? sourceFilePath = null, [CallerLineNumber] int sourceLineNumber = -1)
+            : base(sourceFilePath, sourceLineNumber)
         {
             Skip = "comment out this line to run benchmarks";
         }

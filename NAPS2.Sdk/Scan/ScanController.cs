@@ -172,13 +172,23 @@ public class ScanController
         return AsyncProducers.RunProducer<ProcessedImage>(async produceImage =>
         {
             var bridge = _scanBridgeFactory.Create(options);
+            IScanEvents scanEvents = new ScanEvents(PageStartCallback, PageProgressCallback,
+                ConnectionUriChangedCallback);
+            using var progressEstimator = ProgressEstimator.SupportsDriver(options.Driver)
+                ? new ProgressEstimator(options, scanEvents)
+                : null;
+            if (progressEstimator != null)
+            {
+                scanEvents = new ScanEvents(progressEstimator.MarkStart, progressEstimator.MarkProgress,
+                    ConnectionUriChangedCallback);
+            }
 
             async Task DoScan(ScanOptions actualOptions)
             {
-                await bridge.Scan(actualOptions, cancelToken,
-                    new ScanEvents(PageStartCallback, PageProgressCallback, ConnectionUriChangedCallback),
+                await bridge.Scan(actualOptions, cancelToken, scanEvents,
                     (image, postProcessingContext) =>
                     {
+                        progressEstimator?.MarkCompletion();
                         image = _localPostProcessor.PostProcess(image, actualOptions, postProcessingContext);
                         produceImage(image);
                         PageEndCallback(image);

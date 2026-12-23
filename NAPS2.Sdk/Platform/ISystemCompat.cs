@@ -17,6 +17,8 @@ internal interface ISystemCompat
     bool SupportsShowPageNumbers { get; }
     
     bool SupportsProfilesToolbar { get; }
+
+    bool SupportsToolbarCustomization { get; }
     
     bool SupportsButtonActions { get; }
 
@@ -33,8 +35,6 @@ internal interface ISystemCompat
     bool CombinedPdfAndImageSaving { get; }
 
     bool ShouldRememberBackgroundOperations { get; }
-
-    bool RenderInWorker { get; }
 
     bool SupportsWinX86Worker { get; }
 
@@ -75,6 +75,8 @@ internal interface ISystemCompat
     IDisposable? FileReadLock(string path);
 
     IDisposable? FileWriteLock(string path);
+
+    bool IsFileWriteable(string path);
 
     void SetEnv(string name, string value);
 }

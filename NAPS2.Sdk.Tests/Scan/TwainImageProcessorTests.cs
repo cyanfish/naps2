@@ -1,3 +1,4 @@
+#if !MAC
 using Google.Protobuf;
 using NAPS2.Remoting.Worker;
 using NAPS2.Scan;
@@ -34,7 +35,7 @@ public class TwainImageProcessorTests : ContextualTests
         _callback.When(x => x(Arg.Any<IMemoryImage>()))
             .Do(x => _images.Add((IMemoryImage) x[0]));
 
-        _processor = new TwainImageProcessor(ScanningContext, new ScanOptions(), _scanEvents, _callback);
+        _processor = new TwainImageProcessor(ScanningContext, _scanEvents, _callback);
     }
 
     [Fact]
@@ -415,3 +416,4 @@ public class TwainImageProcessorTests : ContextualTests
         };
     }
 }
+#endif

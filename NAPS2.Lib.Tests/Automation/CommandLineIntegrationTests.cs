@@ -1,4 +1,4 @@
-using System.Threading;
+﻿using System.Threading;
 using Autofac;
 using NAPS2.Automation;
 using NAPS2.ImportExport.Email;
@@ -10,7 +10,6 @@ using NAPS2.Sdk.Tests.Asserts;
 using NAPS2.Sdk.Tests.Mocks;
 using NSubstitute;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace NAPS2.Lib.Tests.Automation;
 
@@ -37,7 +36,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanSanity()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -52,7 +51,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanWithNoImages()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -70,7 +69,7 @@ public class CommandLineIntegrationTests : ContextualTests
         {
             { LoadImage(ImageResources.ocr_test), "ADVERTISEMENT." }
         });
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -89,7 +88,8 @@ public class CommandLineIntegrationTests : ContextualTests
         {
             { LoadImage(ImageResources.ocr_test), "ADVERTISEMENT." }
         });
-        var path = $"{FolderPath}/test.pdf";
+        InstallFakeOcrLanguage("eng");
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -109,7 +109,8 @@ public class CommandLineIntegrationTests : ContextualTests
         {
             { LoadImage(ImageResources.ocr_test), "ADVERTISEMENT." }
         });
-        var path = $"{FolderPath}/test.pdf";
+        InstallFakeOcrLanguage("eng");
+        var path = P("test.pdf");
         await _automationHelper.WithContainer(container =>
         {
             var config = container.Resolve<Naps2Config>();
@@ -133,7 +134,7 @@ public class CommandLineIntegrationTests : ContextualTests
         {
             { LoadImage(ImageResources.ocr_test), "ADVERTISEMENT." }
         });
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.WithContainer(container =>
         {
             var config = container.Resolve<Naps2Config>();
@@ -158,7 +159,8 @@ public class CommandLineIntegrationTests : ContextualTests
         {
             { LoadImage(ImageResources.ocr_test), "ADVERTISEMENT." }
         });
-        var path = $"{FolderPath}/test.pdf";
+        InstallFakeOcrLanguage("eng");
+        var path = P("test.pdf");
         await _automationHelper.WithContainer(container =>
         {
             var config = container.Resolve<Naps2Config>();
@@ -184,9 +186,10 @@ public class CommandLineIntegrationTests : ContextualTests
             { LoadImage(PdfResources.word_p2), "Page two." },
             { LoadImage(PdfResources.word_patcht_p1), "Sized for printing unscaled" }
         });
-        var importPath = $"{FolderPath}/import.pdf";
+        InstallFakeOcrLanguage("eng");
+        var importPath = P("import.pdf");
         File.WriteAllBytes(importPath, PdfResources.word_patcht_pdf);
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -200,9 +203,49 @@ public class CommandLineIntegrationTests : ContextualTests
     }
 
     [Fact]
+    public async Task ScanWithOcrLangNotInstalled()
+    {
+        SetUpFakeOcr(new()
+        {
+            { LoadImage(ImageResources.ocr_test), "ADVERTISEMENT." }
+        });
+        InstallFakeOcrLanguage("eng");
+        var path = P("test.pdf");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = path,
+                Verbose = true,
+                OcrLang = "eng+fra"
+            },
+            ImageResources.ocr_test);
+        Assert.False(File.Exists(path));
+        Assert.Contains("The OCR language \"fra\" is not installed. Run \"NAPS2.Console --install ocr-fra\"",
+            _automationHelper.Output);
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task ScanWithOcrLangNotRecognized()
+    {
+        var path = P("test.pdf");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = path,
+                Verbose = true,
+                OcrLang = "xyz"
+            },
+            ImageResources.ocr_test);
+        Assert.False(File.Exists(path));
+        Assert.Contains("The OCR language \"xyz\" is not recognized.", _automationHelper.Output);
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
     public async Task ScanPdfSettings_DefaultMetadata()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.WithContainer(container =>
         {
             var config = container.Resolve<Naps2Config>();
@@ -235,7 +278,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanPdfSettings_SavedMetadata()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.WithContainer(container =>
         {
             var config = container.Resolve<Naps2Config>();
@@ -269,7 +312,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanPdfSettings_CustomMetadata()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -295,7 +338,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanPdfSettings_MetadataPlaceholders()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         var year = DateTime.Now.ToString("yyyy");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
@@ -322,7 +365,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanPdfSettings_SavedEncryptConfig()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.WithContainer(container =>
         {
             var config = container.Resolve<Naps2Config>();
@@ -353,7 +396,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanPdfSettings_FileEncryptConfig()
     {
-        var encryptConfigPath = $"{FolderPath}/encrypt.xml";
+        var encryptConfigPath = P("encrypt.xml");
         File.WriteAllText(encryptConfigPath, @"
 <PdfEncryption>
     <EncryptPdf>true</EncryptPdf>
@@ -363,7 +406,7 @@ public class CommandLineIntegrationTests : ContextualTests
     <AllowContentCopying>false</AllowContentCopying>
 </PdfEncryption>");
 
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -383,10 +426,10 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanPdfSettings_InvalidEncryptConfig()
     {
-        var encryptConfigPath = $"{FolderPath}/encrypt.xml";
+        var encryptConfigPath = P("encrypt.xml");
         File.WriteAllText(encryptConfigPath, "blah blah");
 
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -402,7 +445,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ExistingPdf_NoOverwrite()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         File.WriteAllText(path, "blah");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
@@ -418,7 +461,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ExistingPdf_ForceOverwrite()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         File.WriteAllText(path, "blah");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
@@ -435,7 +478,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ExistingPdf_ForceOverwrite_InUse()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         File.WriteAllText(path, "blah");
         using var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
         await _automationHelper.RunCommand(
@@ -451,9 +494,41 @@ public class CommandLineIntegrationTests : ContextualTests
     }
 
     [Fact]
+    public async Task ExistingPdf_NumberPlaceholder()
+    {
+        File.WriteAllText(P("test1.pdf"), "blah");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P("test$(n).pdf"),
+                Verbose = true
+            },
+            Image1);
+        Assert.Equal("blah", File.ReadAllText(P("test1.pdf")));
+        PdfAsserts.AssertImages(P("test2.pdf"), Image1);
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task ExistingPdf_DatePlaceholder_NoOverwrite()
+    {
+        var path = P($"test_{DateTime.Now:yyyy}.pdf");
+        File.WriteAllText(path, "blah");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P("test_$(YYYY).pdf"),
+                Verbose = true
+            },
+            Image1);
+        Assert.Equal("blah", File.ReadAllText(path));
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
     public async Task ExistingImage_NoOverwrite()
     {
-        var path = $"{FolderPath}/test.jpg";
+        var path = P("test.jpg");
         File.WriteAllText(path, "blah");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
@@ -469,7 +544,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ExistingImage_ForceOverwrite()
     {
-        var path = $"{FolderPath}/test.jpg";
+        var path = P("test.jpg");
         File.WriteAllText(path, "blah");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
@@ -486,7 +561,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ExistingImage_ForceOverwrite_InUse()
     {
-        var path = $"{FolderPath}/test.jpg";
+        var path = P("test.jpg");
         File.WriteAllText(path, "blah");
         using var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
         await _automationHelper.RunCommand(
@@ -504,14 +579,13 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task MultipleImages()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3, Image4, Image5, Image6 });
+            }, Image1, Image2, Image3, Image4, Image5, Image6);
         PdfAsserts.AssertImages(path, Image1, Image2, Image3, Image4, Image5, Image6);
         AssertRecoveryCleanedUp();
     }
@@ -519,15 +593,14 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task MultipleImages_Interleave()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 Interleave = true,
                 Verbose = true
-            },
-            new[] { Image1, Image3, Image5, Image2, Image4, Image6 });
+            }, Image1, Image3, Image5, Image2, Image4, Image6);
         PdfAsserts.AssertImages(path, Image1, Image2, Image3, Image4, Image5, Image6);
         AssertRecoveryCleanedUp();
     }
@@ -535,15 +608,14 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task MultipleImages_AltInterleave()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 AltInterleave = true,
                 Verbose = true
-            },
-            new[] { Image1, Image3, Image5, Image6, Image4, Image2 });
+            }, Image1, Image3, Image5, Image6, Image4, Image2);
         PdfAsserts.AssertImages(path, Image1, Image2, Image3, Image4, Image5, Image6);
         AssertRecoveryCleanedUp();
     }
@@ -551,15 +623,14 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task MultipleImages_Deinterleave()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 Deinterleave = true,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3, Image4, Image5, Image6 });
+            }, Image1, Image2, Image3, Image4, Image5, Image6);
         PdfAsserts.AssertImages(path, Image1, Image3, Image5, Image2, Image4, Image6);
         AssertRecoveryCleanedUp();
     }
@@ -567,15 +638,14 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task MultipleImages_AltDeinterleave()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 AltDeinterleave = true,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3, Image4, Image5, Image6 });
+            }, Image1, Image2, Image3, Image4, Image5, Image6);
         PdfAsserts.AssertImages(path, Image1, Image3, Image5, Image6, Image4, Image2);
         AssertRecoveryCleanedUp();
     }
@@ -583,15 +653,14 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task MultipleImages_Reverse()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 Reverse = true,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3, Image4, Image5, Image6 });
+            }, Image1, Image2, Image3, Image4, Image5, Image6);
         PdfAsserts.AssertImages(path, Image6, Image5, Image4, Image3, Image2, Image1);
         AssertRecoveryCleanedUp();
     }
@@ -599,7 +668,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task MultipleImages_MultipleInterleaveOptions()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -607,8 +676,7 @@ public class CommandLineIntegrationTests : ContextualTests
                 Interleave = true,
                 Deinterleave = true,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3, Image4, Image5, Image6 });
+            }, Image1, Image2, Image3, Image4, Image5, Image6);
         Assert.False(File.Exists(path));
         AssertRecoveryCleanedUp();
     }
@@ -616,7 +684,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task MultipleImages_InterleaveAndReverse()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -624,8 +692,7 @@ public class CommandLineIntegrationTests : ContextualTests
                 Interleave = true,
                 Reverse = true,
                 Verbose = true
-            },
-            new[] { Image1, Image3, Image5, Image2, Image4, Image6 });
+            }, Image1, Image3, Image5, Image2, Image4, Image6);
         PdfAsserts.AssertImages(path, Image6, Image5, Image4, Image3, Image2, Image1);
         AssertRecoveryCleanedUp();
     }
@@ -633,7 +700,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task NoSplitWithMultipleScans()
     {
-        var path = $"{FolderPath}/test$(n).pdf";
+        var path = P("test$(n).pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -646,71 +713,143 @@ public class CommandLineIntegrationTests : ContextualTests
                 .WithScannedImages(Image4, Image5)
                 .WithScannedImages()
                 .Build());
-        PdfAsserts.AssertImages($"{FolderPath}/test1.pdf", Image1, Image2, Image3, Image4, Image5);
+        PdfAsserts.AssertImages(P("test1.pdf"), Image1, Image2, Image3, Image4, Image5);
         AssertRecoveryCleanedUp();
     }
 
     [Fact]
     public async Task SplitWithNoPlaceholder()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 Split = true,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3 });
-        PdfAsserts.AssertPageCount(1, $"{FolderPath}/test.1.pdf");
-        PdfAsserts.AssertPageCount(1, $"{FolderPath}/test.2.pdf");
-        PdfAsserts.AssertPageCount(1, $"{FolderPath}/test.3.pdf");
-        Assert.False(File.Exists($"{FolderPath}/test.4.pdf"));
+            }, Image1, Image2, Image3);
+        PdfAsserts.AssertPageCount(1, P("test.1.pdf"));
+        PdfAsserts.AssertPageCount(1, P("test.2.pdf"));
+        PdfAsserts.AssertPageCount(1, P("test.3.pdf"));
+        Assert.False(File.Exists(P("test.4.pdf")));
         AssertRecoveryCleanedUp();
     }
 
     [Fact]
     public async Task SplitWithPlaceholder()
     {
-        var path = $"{FolderPath}/test$(n).pdf";
+        var path = P("test$(n).pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 Split = true,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3 });
-        PdfAsserts.AssertImages($"{FolderPath}/test1.pdf", Image1);
-        PdfAsserts.AssertImages($"{FolderPath}/test2.pdf", Image2);
-        PdfAsserts.AssertImages($"{FolderPath}/test3.pdf", Image3);
-        Assert.False(File.Exists($"{FolderPath}/test4.pdf"));
+            }, Image1, Image2, Image3);
+        PdfAsserts.AssertImages(P("test1.pdf"), Image1);
+        PdfAsserts.AssertImages(P("test2.pdf"), Image2);
+        PdfAsserts.AssertImages(P("test3.pdf"), Image3);
+        Assert.False(File.Exists(P("test4.pdf")));
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task SplitWithNoPlaceholder_Existing()
+    {
+        File.WriteAllText(P("test.1.pdf"), "blah");
+        File.WriteAllText(P("test.2.pdf"), "blah");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P("test.pdf"),
+                Split = true,
+                Verbose = true
+            }, Image1, Image2);
+        Assert.Equal("blah", File.ReadAllText(P("test.1.pdf")));
+        Assert.Equal("blah", File.ReadAllText(P("test.2.pdf")));
+        PdfAsserts.AssertImages(P("test.3.pdf"), Image1);
+        PdfAsserts.AssertImages(P("test.4.pdf"), Image2);
+        Assert.False(File.Exists(P("test.5.pdf")));
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task SplitWithNoPlaceholder_ForceOverwrite()
+    {
+        File.WriteAllText(P("test.1.pdf"), "blah");
+        File.WriteAllText(P("test.2.pdf"), "blah");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P("test.pdf"),
+                Split = true,
+                ForceOverwrite = true,
+                Verbose = true
+            }, Image1, Image2);
+        PdfAsserts.AssertImages(P("test.1.pdf"), Image1);
+        PdfAsserts.AssertImages(P("test.2.pdf"), Image2);
+        Assert.False(File.Exists(P("test.3.pdf")));
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task SplitWithPlaceholder_ForceOverwrite()
+    {
+        File.WriteAllText(P("test1.pdf"), "blah");
+        File.WriteAllText(P("test2.pdf"), "blah");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P("test$(n).pdf"),
+                Split = true,
+                ForceOverwrite = true,
+                Verbose = true
+            }, Image1, Image2);
+        PdfAsserts.AssertImages(P("test1.pdf"), Image1);
+        PdfAsserts.AssertImages(P("test2.pdf"), Image2);
+        Assert.False(File.Exists(P("test3.pdf")));
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task SplitWithPlaceholder_Existing()
+    {
+        File.WriteAllText(P("test1.pdf"), "blah");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P("test$(n).pdf"),
+                Split = true,
+                Verbose = true
+            }, Image1, Image2);
+        Assert.Equal("blah", File.ReadAllText(P("test1.pdf")));
+        PdfAsserts.AssertImages(P("test2.pdf"), Image1);
+        PdfAsserts.AssertImages(P("test3.pdf"), Image2);
         AssertRecoveryCleanedUp();
     }
 
     [Fact]
     public async Task SplitSize()
     {
-        var path = $"{FolderPath}/test$(n).pdf";
+        var path = P("test$(n).pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 SplitSize = 2,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3, Image4, Image5 });
-        PdfAsserts.AssertImages($"{FolderPath}/test1.pdf", Image1, Image2);
-        PdfAsserts.AssertImages($"{FolderPath}/test2.pdf", Image3, Image4);
-        PdfAsserts.AssertImages($"{FolderPath}/test3.pdf", Image5);
-        Assert.False(File.Exists($"{FolderPath}/test4.pdf"));
+            }, Image1, Image2, Image3, Image4, Image5);
+        PdfAsserts.AssertImages(P("test1.pdf"), Image1, Image2);
+        PdfAsserts.AssertImages(P("test2.pdf"), Image3, Image4);
+        PdfAsserts.AssertImages(P("test3.pdf"), Image5);
+        Assert.False(File.Exists(P("test4.pdf")));
         AssertRecoveryCleanedUp();
     }
 
     [Fact]
     public async Task SplitSizeWithMultipleScans()
     {
-        var path = $"{FolderPath}/test$(n).pdf";
+        var path = P("test$(n).pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -724,17 +863,17 @@ public class CommandLineIntegrationTests : ContextualTests
                 .WithScannedImages(Image4, Image5)
                 .WithScannedImages()
                 .Build());
-        PdfAsserts.AssertImages($"{FolderPath}/test1.pdf", Image1, Image2);
-        PdfAsserts.AssertImages($"{FolderPath}/test2.pdf", Image3);
-        PdfAsserts.AssertImages($"{FolderPath}/test3.pdf", Image4, Image5);
-        Assert.False(File.Exists($"{FolderPath}/test4.pdf"));
+        PdfAsserts.AssertImages(P("test1.pdf"), Image1, Image2);
+        PdfAsserts.AssertImages(P("test2.pdf"), Image3);
+        PdfAsserts.AssertImages(P("test3.pdf"), Image4, Image5);
+        Assert.False(File.Exists(P("test4.pdf")));
         AssertRecoveryCleanedUp();
     }
 
     [Fact]
     public async Task SplitScans()
     {
-        var path = $"{FolderPath}/test$(n).pdf";
+        var path = P("test$(n).pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -749,10 +888,10 @@ public class CommandLineIntegrationTests : ContextualTests
                 .WithScannedImages(Image2, Image3)
                 .WithScannedImages(Image4)
                 .Build());
-        PdfAsserts.AssertImages($"{FolderPath}/test1.pdf", Image1);
-        PdfAsserts.AssertImages($"{FolderPath}/test2.pdf", Image2, Image3);
-        PdfAsserts.AssertImages($"{FolderPath}/test3.pdf", Image4);
-        Assert.False(File.Exists($"{FolderPath}/test4.pdf"));
+        PdfAsserts.AssertImages(P("test1.pdf"), Image1);
+        PdfAsserts.AssertImages(P("test2.pdf"), Image2, Image3);
+        PdfAsserts.AssertImages(P("test3.pdf"), Image4);
+        Assert.False(File.Exists(P("test4.pdf")));
         AssertRecoveryCleanedUp();
     }
 
@@ -763,14 +902,14 @@ public class CommandLineIntegrationTests : ContextualTests
             new AutomatedScanningOptions
             {
                 SplitPatchT = true,
-                OutputPath = $"{FolderPath}/$(n).pdf",
+                OutputPath = P("$(n).pdf"),
                 Verbose = true
             },
             Image1, Image2, PatchT, Image3, PatchT, PatchT, Image4, PatchT);
-        PdfAsserts.AssertImages($"{FolderPath}/1.pdf", Image1, Image2);
-        PdfAsserts.AssertImages($"{FolderPath}/2.pdf", Image3);
-        PdfAsserts.AssertImages($"{FolderPath}/3.pdf", Image4);
-        Assert.False(File.Exists($"{FolderPath}/4.pdf"));
+        PdfAsserts.AssertImages(P("1.pdf"), Image1, Image2);
+        PdfAsserts.AssertImages(P("2.pdf"), Image3);
+        PdfAsserts.AssertImages(P("3.pdf"), Image4);
+        Assert.False(File.Exists(P("4.pdf")));
         AssertRecoveryCleanedUp();
     }
 
@@ -778,9 +917,9 @@ public class CommandLineIntegrationTests : ContextualTests
     public async Task Rotate90()
     {
         // Test both import and scanning paths
-        var importPath = $"{FolderPath}/import.png";
+        var importPath = P("import.png");
         File.WriteAllBytes(importPath, ImageResources.dog_png);
-        var outputPath = $"{FolderPath}/test.pdf";
+        var outputPath = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -798,9 +937,9 @@ public class CommandLineIntegrationTests : ContextualTests
     public async Task Deskew()
     {
         // Test both import and scanning paths
-        var importPath = $"{FolderPath}/import.jpg";
+        var importPath = P("import.jpg");
         File.WriteAllBytes(importPath, ImageResources.skewed);
-        var outputPath = $"{FolderPath}/test.pdf";
+        var outputPath = P("test.pdf");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
@@ -817,7 +956,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task IgnoreSinglePagePdfSetting()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         await _automationHelper.WithContainer(container =>
         {
             var config = container.Resolve<Naps2Config>();
@@ -827,8 +966,7 @@ public class CommandLineIntegrationTests : ContextualTests
             {
                 OutputPath = path,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3 });
+            }, Image1, Image2, Image3);
         PdfAsserts.AssertImages(path, Image1, Image2, Image3);
         AssertRecoveryCleanedUp();
     }
@@ -836,19 +974,71 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task ScanToImageFiles()
     {
-        var path = $"{FolderPath}/test$(n).jpg";
+        var path = P("test$(n).jpg");
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
                 OutputPath = path,
                 Split = true,
                 Verbose = true
-            },
-            new[] { Image1, Image2, Image3 });
-        ImageAsserts.Similar(Image1, ImageContext.Load($"{FolderPath}/test1.jpg"));
-        ImageAsserts.Similar(Image2, ImageContext.Load($"{FolderPath}/test2.jpg"));
-        ImageAsserts.Similar(Image3, ImageContext.Load($"{FolderPath}/test3.jpg"));
-        Assert.False(File.Exists($"{FolderPath}/test4.jpg"));
+            }, Image1, Image2, Image3);
+        ImageAsserts.Similar(Image1, ImageContext.Load(P("test1.jpg")));
+        ImageAsserts.Similar(Image2, ImageContext.Load(P("test2.jpg")));
+        ImageAsserts.Similar(Image3, ImageContext.Load(P("test3.jpg")));
+        Assert.False(File.Exists(P("test4.jpg")));
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task ScanToImageFiles_ForceOverwrite()
+    {
+        File.WriteAllText(P("test1.jpg"), "blah");
+        File.WriteAllText(P("test2.jpg"), "blah");
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P("test$(n).jpg"),
+                Split = true,
+                ForceOverwrite = true,
+                Verbose = true
+            }, Image1, Image2);
+        ImageAsserts.Similar(Image1, ImageContext.Load(P("test1.jpg")));
+        ImageAsserts.Similar(Image2, ImageContext.Load(P("test2.jpg")));
+        Assert.False(File.Exists(P("test3.jpg")));
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task SplitToImageFilesWithNoPlaceholder()
+    {
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P("test.jpg"),
+                Split = true,
+                Verbose = true
+            }, Image1, Image2);
+        ImageAsserts.Similar(Image1, ImageContext.Load(P("test.1.jpg")));
+        ImageAsserts.Similar(Image2, ImageContext.Load(P("test.2.jpg")));
+        Assert.False(File.Exists(P("test.jpg")));
+        AssertRecoveryCleanedUp();
+    }
+
+    [PlatformTheory(exclude: PlatformFlags.SkiaImage)]
+    [InlineData("test.tiff", "test.1.tiff", "test.2.tiff")]
+    [InlineData("test$(n).tiff", "test1.tiff", "test2.tiff")]
+    public async Task SplitToTiffFiles(string outputName, string firstName, string secondName)
+    {
+        await _automationHelper.RunCommand(
+            new AutomatedScanningOptions
+            {
+                OutputPath = P(outputName),
+                Split = true,
+                ForceOverwrite = true
+            }, Image1, Image2);
+        ImageAsserts.Similar(Image1, ImageContext.Load(P(firstName)));
+        ImageAsserts.Similar(Image2, ImageContext.Load(P(secondName)));
+        Assert.Equal(2, Directory.GetFiles(FolderPath, "*.tiff").Length);
         AssertRecoveryCleanedUp();
     }
 
@@ -888,6 +1078,36 @@ public class CommandLineIntegrationTests : ContextualTests
                 Verbose = true
             },
             Image1, Image2);
+
+        emailProviderFactory.CheckAsserts();
+        emailProviderFactory.VerifyExactlyOneMessageSent();
+        AssertRecoveryCleanedUp();
+    }
+
+    [Fact]
+    public async Task EmailPlaceholders()
+    {
+        var year = DateTime.Now.ToString("yyyy");
+        var emailProviderFactory = new MockEmailProviderFactory(message =>
+        {
+            Assert.Equal($"Subject {year}", message.Subject);
+            Assert.Equal($"Body {year}", message.BodyText);
+            Assert.Single(message.Attachments);
+            Assert.Equal($"attachment_{year}.pdf", message.Attachments[0].AttachmentName);
+        });
+
+        await _automationHelper.WithContainerBuilder(builder =>
+        {
+            builder.RegisterInstance<IEmailProviderFactory>(emailProviderFactory);
+        }).RunCommand(
+            new AutomatedScanningOptions
+            {
+                EmailFileName = "attachment_$(YYYY).pdf",
+                EmailSubject = "Subject $(YYYY)",
+                EmailBody = "Body $(YYYY)",
+                Verbose = true
+            },
+            Image1);
 
         emailProviderFactory.CheckAsserts();
         emailProviderFactory.VerifyExactlyOneMessageSent();
@@ -955,7 +1175,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task EmailAndSavePdf()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         var emailProviderFactory = new MockEmailProviderFactory(message =>
         {
             Assert.Single(message.Attachments);
@@ -984,7 +1204,7 @@ public class CommandLineIntegrationTests : ContextualTests
     [Fact]
     public async Task EmailAndSaveImageFiles()
     {
-        var path = $"{FolderPath}/test$(n).jpg";
+        var path = P("test$(n).jpg");
         var emailProviderFactory = new MockEmailProviderFactory(message =>
         {
             Assert.Equal(2, message.Attachments.Count);
@@ -1008,16 +1228,16 @@ public class CommandLineIntegrationTests : ContextualTests
 
         emailProviderFactory.CheckAsserts();
         emailProviderFactory.VerifyExactlyOneMessageSent();
-        ImageAsserts.Similar(Image1, ImageContext.Load($"{FolderPath}/test1.jpg"));
-        ImageAsserts.Similar(Image2, ImageContext.Load($"{FolderPath}/test2.jpg"));
-        Assert.False(File.Exists($"{FolderPath}/test3.jpg"));
+        ImageAsserts.Similar(Image1, ImageContext.Load(P("test1.jpg")));
+        ImageAsserts.Similar(Image2, ImageContext.Load(P("test2.jpg")));
+        Assert.False(File.Exists(P("test3.jpg")));
         AssertRecoveryCleanedUp();
     }
 
     [Fact]
     public async Task EmailPdfAndSaveImageFiles()
     {
-        var path = $"{FolderPath}/test$(n).jpg";
+        var path = P("test$(n).jpg");
         var emailProviderFactory = new MockEmailProviderFactory(message =>
         {
             Assert.Single(message.Attachments);
@@ -1039,16 +1259,16 @@ public class CommandLineIntegrationTests : ContextualTests
 
         emailProviderFactory.CheckAsserts();
         emailProviderFactory.VerifyExactlyOneMessageSent();
-        ImageAsserts.Similar(Image1, ImageContext.Load($"{FolderPath}/test1.jpg"));
-        ImageAsserts.Similar(Image2, ImageContext.Load($"{FolderPath}/test2.jpg"));
-        Assert.False(File.Exists($"{FolderPath}/test3.jpg"));
+        ImageAsserts.Similar(Image1, ImageContext.Load(P("test1.jpg")));
+        ImageAsserts.Similar(Image2, ImageContext.Load(P("test2.jpg")));
+        Assert.False(File.Exists(P("test3.jpg")));
         AssertRecoveryCleanedUp();
     }
 
     [Fact]
     public async Task EmailImageFilesAndSavePdf()
     {
-        var path = $"{FolderPath}/test.pdf";
+        var path = P("test.pdf");
         var emailProviderFactory = new MockEmailProviderFactory(message =>
         {
             Assert.Equal(2, message.Attachments.Count);
@@ -1084,7 +1304,7 @@ public class CommandLineIntegrationTests : ContextualTests
         await _automationHelper.RunCommand(
             new AutomatedScanningOptions
             {
-                OutputPath = $"{FolderPath}/test.jpg",
+                OutputPath = P("test.jpg"),
                 Verbose = true
             },
             scanDriverFactoryMock);
@@ -1122,7 +1342,7 @@ public class CommandLineIntegrationTests : ContextualTests
             new AutomatedScanningOptions
             {
                 ProfileName = "second_profile",
-                OutputPath = $"{FolderPath}/test.jpg",
+                OutputPath = P("test.jpg"),
                 Verbose = true
             },
             scanDriverFactoryMock);
@@ -1161,7 +1381,7 @@ public class CommandLineIntegrationTests : ContextualTests
                 NoProfile = true,
                 Driver = ScanPerformer.SystemDefaultDriverName,
                 Device = "name1",
-                OutputPath = $"{FolderPath}/test.pdf",
+                OutputPath = P("test.pdf"),
                 Verbose = true
             },
             scanDriverFactoryMock);
@@ -1193,7 +1413,7 @@ public class CommandLineIntegrationTests : ContextualTests
                 PageSize = "a4",
                 Driver = "escl",
                 Device = "name1",
-                OutputPath = $"{FolderPath}/test.jpg",
+                OutputPath = P("test.jpg"),
                 Verbose = true
             },
             scanDriverFactoryMock);
@@ -1222,7 +1442,7 @@ public class CommandLineIntegrationTests : ContextualTests
             {
                 Driver = "escl",
                 Device = "test_id2",
-                OutputPath = $"{FolderPath}/test.jpg",
+                OutputPath = P("test.jpg"),
                 Verbose = true
             },
             scanDriverFactoryMock);
@@ -1247,7 +1467,7 @@ public class CommandLineIntegrationTests : ContextualTests
             {
                 Driver = "escl",
                 Device = "test_id",
-                OutputPath = $"{FolderPath}/test.jpg",
+                OutputPath = P("test.jpg"),
                 Verbose = true
             },
             scanDriverFactoryMock);
@@ -1297,9 +1517,16 @@ public class CommandLineIntegrationTests : ContextualTests
         return (scanDriverMock, scanDriverFactoryMock);
     }
 
+    private void InstallFakeOcrLanguage(string code)
+    {
+        var fastPath = Path.Combine(FolderPath, "components", "tesseract4", "fast");
+        Directory.CreateDirectory(fastPath);
+        File.WriteAllText(Path.Combine(fastPath, $"{code}.traineddata"), "");
+    }
+
     private void AssertRecoveryCleanedUp()
     {
-        Assert.False(Directory.Exists(Path.Combine(FolderPath, "recovery")));
+        Assert.False(Directory.Exists(P("recovery")));
     }
 
     // TODO: Add tests for all options, as well as key combinations

@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: naps2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2016-04-19 21:51+0000\n"
-"PO-Revision-Date: 2026-10-11 22:01\n"
+"PO-Revision-Date: 2026-11-19 03:29\n"
 "Last-Translator: \n"
 "Language-Team: Czech\n"
 "Language: cs\n"
@@ -72,6 +72,30 @@ msgstr "Pokročilé"
 msgid "Advanced Profile Settings"
 msgstr "Pokročilé nastavení profilu"
 
+#: UiStrings.resx$AlignBottom$Message
+msgid "Align Bottom"
+msgstr "Zarovnat dolu"
+
+#: UiStrings.resx$AlignCenter$Message
+msgid "Align Center"
+msgstr "Zarovnat na střed"
+
+#: UiStrings.resx$AlignLeft$Message
+msgid "Align Left"
+msgstr "Zarovnat vlevo"
+
+#: UiStrings.resx$AlignMiddle$Message
+msgid "Align Middle"
+msgstr "Zarovnat do středu"
+
+#: UiStrings.resx$AlignRight$Message
+msgid "Align Right"
+msgstr "Zarovnat vpravo"
+
+#: UiStrings.resx$AlignTop$Message
+msgid "Align Top"
+msgstr "Zarovnat nahoru"
+
 #: MiscResources.resx$AllCount$Message
 msgid "All ({0})"
 msgstr "Vše ({0})"
@@ -108,13 +132,17 @@ msgstr "Povolit vyplňování formuláře"
 msgid "Allow Full Quality Printing"
 msgstr "Povolit tisk v plné kvalitě"
 
+#: UiStrings.resx$AllowJbig2Compression$Message
+msgid "Allow JBIG2 compression"
+msgstr ""
+
 #: UiStrings.resx$AllowPrinting$Message
 msgid "Allow Printing"
 msgstr "Povolit tisk"
 
 #: UiStrings.resx$AltKey$Message
 msgid "Alt"
-msgstr ""
+msgstr "Alt"
 
 #: UiStrings.resx$AltDeinterleave$Message
 msgid "Alternate Deinterleave"
@@ -136,10 +164,6 @@ msgstr "Vždy se zeptat"
 #: UiStrings.resx$AlwaysShowPreview$Message
 msgid "Always show preview"
 msgstr "Always show preview"
-
-#: MiscResources.resx$PdfImportComponentNeeded$Message
-msgid "An additional component is needed to import this PDF file. Would you like to download it now?"
-msgstr "K importu tohoto PDF je nutná doplňující komponenta. Chcete ji teď stáhnout?"
 
 #: SdkResources.resx$OcrError$Message
 msgid "An error occurred running OCR."
@@ -186,13 +210,13 @@ msgstr "Během dávkového skenování došlo k chybě."
 msgid "An update is available."
 msgstr "Je dostupná aktualizace."
 
-#: MiscResources.resx$OcrUpdateAvailable$Message
-msgid "An update to OCR is available."
-msgstr "Je k dispozici aktualizace OCR."
-
 #: UiStrings.resx$AppleDriver$Message
 msgid "Apple Driver"
 msgstr "Ovladač Apple"
+
+#: UiStrings.resx$AppleImplLabel$Message
+msgid "Apple Driver Implementation:"
+msgstr "Zavedení Apple ovladače:"
 
 #: SettingsResources.resx$EmailProviderType_AppleMail$Message
 msgid "Apple Mail"
@@ -230,10 +254,6 @@ msgstr "Jste si jisti, že chcete smazat profil {0}?"
 msgid "Are you sure you want to delete {0} item(s)?"
 msgstr "Opravdu si přejete smazat položky {0}?"
 
-#: MiscResources.resx$ConfirmDeleteMultipleProfiles$Message
-msgid "Are you sure you want to delete {0} profiles?"
-msgstr "Jste si jisti, že chcete smazat profily {0}?"
-
 #: UiStrings.resx$ConfirmDeleteSharedDevice$Message
 msgid "Are you sure you want to stop sharing {0}?"
 msgstr "Opravdu chcete přestat sdílet {0}?"
@@ -269,11 +289,11 @@ msgstr "Nastavení automatického uložení"
 
 #: UiStrings.resx$AutoCrop$Message
 msgid "Auto-Crop"
-msgstr ""
+msgstr "Automatické oříznutí"
 
 #: UiStrings.resx$AutoCropScannedPages$Message
 msgid "Auto-crop scanned pages"
-msgstr ""
+msgstr "Automaticky oříznout skenované stránky"
 
 #: UiStrings.resx$AutoIncrementing1Digit$Message
 msgid "Auto-incrementing number (1 digits)"
@@ -302,6 +322,10 @@ msgstr "B4 (250 × 353 mm)"
 #: SettingsResources.resx$PageSize_B5$Message
 msgid "B5 (176x250 mm)"
 msgstr "B5 (176 × 250 mm)"
+
+#: UiStrings.resx$BackspaceKey$Message
+msgid "Backspace"
+msgstr ""
 
 #: UiStrings.resx$BatchScan$Message
 #: UiStrings.resx$BatchScanFormTitle$Message
@@ -341,6 +365,10 @@ msgstr "Černobíle"
 msgid "Blank Pages"
 msgstr "Prázdné stránky"
 
+#: SettingsResources.resx$DockStyle_Bottom$Message
+msgid "Bottom"
+msgstr "Dole"
+
 #: UiStrings.resx$BrightnessContrast$Message
 msgid "Brightness / Contrast"
 msgstr "Jas / Kontrast"
@@ -348,6 +376,10 @@ msgstr "Jas / Kontrast"
 #: UiStrings.resx$BrightnessLabel$Message
 msgid "Brightness:"
 msgstr "Jas:"
+
+#: UiStrings.resx$ButtonsLabel$Message
+msgid "Buttons:"
+msgstr "Tlačítka:"
 
 #: SettingsResources.resx$TiffComp_Ccitt4$Message
 msgid "CCITT4"
@@ -413,7 +445,7 @@ msgstr "Vyčistit obrázky po skenování"
 
 #: UiStrings.resx$SplitHelp$Message
 msgid "Click the buttons or use the arrow keys to change the split orientation."
-msgstr ""
+msgstr "Kliknutím na tlačítka nebo pomocí šipek změníte orientaci."
 
 #: MiscResources.resx$Close$Message
 msgid "Close"
@@ -433,7 +465,7 @@ msgstr "Kompatibilita"
 
 #: UiStrings.resx$Compress$Message
 msgid "Compress"
-msgstr ""
+msgstr "Komprimovat"
 
 #: UiStrings.resx$CompressionLabel$Message
 msgid "Compression:"
@@ -443,9 +475,17 @@ msgstr "Komprese:"
 msgid "Connect"
 msgstr "Připojit"
 
+#: UiStrings.resx$Connecting$Message
+msgid "Connecting..."
+msgstr "Připojování..."
+
 #: UiStrings.resx$ConnectionError$Message
 msgid "Connection error."
 msgstr "Chyba připojení."
+
+#: UiStrings.resx$ConnectionTimedOut$Message
+msgid "Connection timed out."
+msgstr "Časový limit připojení vypršel"
 
 #: UiStrings.resx$ContrastLabel$Message
 msgid "Contrast:"
@@ -481,7 +521,7 @@ msgstr "Oříznout na velikost stránky"
 
 #: UiStrings.resx$ControlKey$Message
 msgid "Ctrl"
-msgstr ""
+msgstr "Ctrl"
 
 #: MiscResources.resx$CustomPageSizeFormat$Message
 msgid "Custom ({0}x{1} {2})"
@@ -508,6 +548,10 @@ msgstr "Vlastní SMTP"
 msgid "Custom..."
 msgstr "Vlastní..."
 
+#: UiStrings.resx$CustomizeToolbar$Message
+msgid "Customize Toolbar"
+msgstr "Upravit panel nástrojů"
+
 #: SettingsResources.resx$Theme_Dark$Message
 msgid "Dark"
 msgstr "Tmavý"
@@ -516,6 +560,7 @@ msgstr "Tmavý"
 msgid "Day (01-31)"
 msgstr "Den (01-31)"
 
+#: SettingsResources.resx$AppleImpl_Default$Message
 #: SettingsResources.resx$PdfCompat_Default$Message
 #: SettingsResources.resx$Theme_Default$Message
 #: SettingsResources.resx$TwainImpl_Default$Message
@@ -534,6 +579,7 @@ msgstr "Prokládání"
 
 #: MiscResources.resx$Delete$Message
 #: UiStrings.resx$Delete$Message
+#: UiStrings.resx$DeleteKey$Message
 msgid "Delete"
 msgstr "Odstranit"
 
@@ -563,7 +609,7 @@ msgstr "Rozměry"
 
 #: UiStrings.resx$DimensionsLabel$Message
 msgid "Dimensions:"
-msgstr ""
+msgstr "Rozměry:"
 
 #: UiStrings.resx$DisplayNameLabel$Message
 msgid "Display name:"
@@ -582,6 +628,10 @@ msgstr "Darovat"
 msgid "Done"
 msgstr "Hotovo"
 
+#: UiStrings.resx$DownArrowKey$Message
+msgid "Down"
+msgstr ""
+
 #: UiStrings.resx$Download$Message
 msgid "Download"
 msgstr "Stáhnout"
@@ -589,10 +639,6 @@ msgstr "Stáhnout"
 #: MiscResources.resx$DownloadError$Message
 msgid "Download Error"
 msgstr "Chyba stahování"
-
-#: MiscResources.resx$DownloadNeeded$Message
-msgid "Download Needed"
-msgstr "Potřebné stažení"
 
 #: UiStrings.resx$DownloadProgressFormTitle$Message
 msgid "Download Progress"
@@ -609,14 +655,6 @@ msgstr "Duplexní"
 #: UiStrings.resx$EsclDriver$Message
 msgid "ESCL Driver"
 msgstr "Ovladač ESCL"
-
-#: UiStrings.resx$EsclNetworkDriver$Message
-msgid "ESCL Network Driver"
-msgstr "Síťový ovladač ESCL"
-
-#: UiStrings.resx$EsclUsbDriver$Message
-msgid "ESCL USB Driver"
-msgstr "Ovladač ESCL USB"
 
 #: UiStrings.resx$Edit$Message
 msgid "Edit"
@@ -657,7 +695,6 @@ msgid "Email Selected as PDF"
 msgstr "Odeslat vybrané jako PDF"
 
 #: UiStrings.resx$EmailSettings$Message
-#: UiStrings.resx$EmailSettingsFormTitle$Message
 msgid "Email Settings"
 msgstr "Nastavení e-mailu"
 
@@ -677,9 +714,13 @@ msgstr "Zašifrovat PDF"
 msgid "Encryption"
 msgstr "Šifrování"
 
-#: MiscResources.resx$FileTypeEmf$Message
-msgid "Enhanced Windows MetaFile (*.emf)"
-msgstr "Rozšířený Windows MetaFile (*.emf)"
+#: UiStrings.resx$EndKey$Message
+msgid "End"
+msgstr ""
+
+#: UiStrings.resx$EnterKey$Message
+msgid "Enter"
+msgstr ""
 
 #: MiscResources.resx$Error$Message
 #: UiStrings.resx$ErrorFormTitle$Message
@@ -690,14 +731,14 @@ msgstr "Chyba"
 msgid "Error starting application {0}"
 msgstr "Chyba při spouštění aplikace {0}"
 
+#: UiStrings.resx$EscapeKey$Message
+msgid "Esc"
+msgstr ""
+
 #: MiscResources.resx$EstimatedDownloadSize$Message
 #: UiStrings.resx$EstimatedDownloadSize$Message
 msgid "Estimated download size: {0} MB"
 msgstr "Odhadovaná velikost stažení: {0} MB"
-
-#: MiscResources.resx$FileTypeExif$Message
-msgid "Exchangeable Image File (*.exif)"
-msgstr "Soubor ExIF (*.exif)"
 
 #: UiStrings.resx$ExcludeBlankPages$Message
 msgid "Exclude blank pages"
@@ -719,6 +760,10 @@ msgstr "Název souboru:"
 msgid "File Path:"
 msgstr "Cesta k souboru:"
 
+#: SettingsResources.resx$AppleImpl_FileTransfer$Message
+msgid "File Transfer"
+msgstr "Přenos souborů"
+
 #: UiStrings.resx$FixWhiteBalanceAndRemoveNoise$Message
 msgid "Fix white balance and remove noise"
 msgstr "Opravit vyvážení bílé a odstranění šumu"
@@ -739,9 +784,9 @@ msgstr "Překlopit oboustranné stánky"
 msgid "For high JPEG qualities (80+), also increase Image Quality in your profile for best results."
 msgstr "Pro nejlepší výsledky při vysokých kvalitách JPEG (80+) zvyšte ve svém profilu Kvalitu obrázku."
 
-#: MiscResources.resx$FileTypeGif$Message
-msgid "GIF File (*.gif)"
-msgstr "Soubor GIF (*.gif)"
+#: UiStrings.resx$GeneralSettings$Message
+msgid "General Settings"
+msgstr "Základní nastavení"
 
 #: UiStrings.resx$GetMoreLanguages$Message
 msgid "Get more languages"
@@ -758,6 +803,14 @@ msgstr "Gmail"
 #: SettingsResources.resx$BitDepth_8Grayscale$Message
 msgid "Grayscale"
 msgstr "Stupně šedi"
+
+#: UiStrings.resx$Help$Message
+msgid "Help"
+msgstr "Nápověda"
+
+#: UiStrings.resx$HomeKey$Message
+msgid "Home"
+msgstr ""
 
 #: UiStrings.resx$HorizontalAlignLabel$Message
 msgid "Horizontal align:"
@@ -792,7 +845,6 @@ msgid "Image Quality"
 msgstr "Kvalita obrázku"
 
 #: UiStrings.resx$ImageSettings$Message
-#: UiStrings.resx$ImageSettingsFormTitle$Message
 msgid "Image Settings"
 msgstr "Nastavení obrázku"
 
@@ -816,25 +868,13 @@ msgstr "Importuje se {0}..."
 msgid "Importing..."
 msgstr "Importuje se..."
 
+#: UiStrings.resx$InsertKey$Message
+msgid "Insert"
+msgstr ""
+
 #: MiscResources.resx$Install$Message
 msgid "Install {0}"
 msgstr "Instalovat {0}"
-
-#: MiscResources.resx$InstallComplete$Message
-msgid "Installation Complete"
-msgstr "Instalace dokončena"
-
-#: MiscResources.resx$InstallFailedTitle$Message
-msgid "Installation Failed"
-msgstr "Instalace selhala"
-
-#: MiscResources.resx$InstallCompletePromptRestart$Message
-msgid "Installation complete. Do you want to restart NAPS2 now?"
-msgstr "Instalace dokončena. Chcete nyní restartovat NAPS2?"
-
-#: MiscResources.resx$InstallFailed$Message
-msgid "Installation failed."
-msgstr "Instalace selhala."
 
 #: UiStrings.resx$Interface$Message
 msgid "Interface"
@@ -850,7 +890,7 @@ msgstr "Soubor JPEG (*.jpg, *.jpeg)"
 
 #: UiStrings.resx$JpegQualityLabel$Message
 msgid "JPEG quality:"
-msgstr ""
+msgstr "Kvalita JPEG:"
 
 #: MiscResources.resx$FileTypeJp2$Message
 msgid "JPEG2000 File (*.jp2, *.jpx)"
@@ -865,7 +905,6 @@ msgid "Keep images across sessions"
 msgstr "Uchovávat obrázky napříč relacemi"
 
 #: UiStrings.resx$KeyboardShortcuts$Message
-#: UiStrings.resx$KeyboardShortcutsFormTitle$Message
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové zkratky"
 
@@ -885,7 +924,9 @@ msgstr "Jazyk"
 msgid "Leave a Review"
 msgstr "Napsat recenzi"
 
+#: SettingsResources.resx$DockStyle_Left$Message
 #: SettingsResources.resx$HorizontalAlign_Left$Message
+#: UiStrings.resx$LeftArrowKey$Message
 msgid "Left"
 msgstr "Vlevo"
 
@@ -912,11 +953,11 @@ msgstr "Umožnit prohledávání PDF pomocí OCR"
 #: UiStrings.resx$ManualDuplex$Message
 #: UiStrings.resx$ManualDuplexFormTitle$Message
 msgid "Manual Duplex"
-msgstr ""
+msgstr "Manuální Duplex"
 
 #: UiStrings.resx$ManualDuplexPreview$Message
 msgid "Manual Duplex (preview)"
-msgstr ""
+msgstr "Manuální Duplex (náhled)"
 
 #: UiStrings.resx$ManualIp$Message
 #: UiStrings.resx$ManualIpFormTitle$Message
@@ -927,6 +968,7 @@ msgstr "Manuální IP"
 msgid "Maximum quality (large files)"
 msgstr "Nejlepší kvalita (velký soubor)"
 
+#: SettingsResources.resx$AppleImpl_MemoryTransfer$Message
 #: SettingsResources.resx$TwainImpl_MemXfer$Message
 msgid "Memory Transfer"
 msgstr "Přenos paměti,"
@@ -938,6 +980,10 @@ msgstr "Metadata"
 #: UiStrings.resx$Minute2Digit$Message
 msgid "Minute (00-59)"
 msgstr "Minuta (00-59)"
+
+#: UiStrings.resx$MissingFileExtension$Message
+msgid "Missing file extension (e.g. \".pdf\")"
+msgstr "Chybí přípona souboru (např. \".pdf\")"
 
 #: UiStrings.resx$Month2Digit$Message
 msgid "Month (01-12)"
@@ -956,7 +1002,14 @@ msgid "Mouse:\n"
 "Hold \"{0}\" to move the top-left handle instead.\n"
 "Hold \"{1}\" to move the whole selection at once.\n"
 "Hold \"{2}\" to move faster."
-msgstr ""
+msgstr "Myš:\n"
+"Kliknutím a tažením posouvejte úchyty výřezu.\n"
+"Nebo kliknutím a tažením vyznačte celou oblast.\n\n"
+"Klávesnice:\n"
+"Šipkami posouvejte pravý dolní úchyt výřezu.\n"
+"Podržením klávesy „{0}“ posouvejte levý horní úchyt.\n"
+"Podržením klávesy „{1}“ posouvejte celý výběr najednou.\n"
+"Podržením klávesy „{2}“ zrychlete posouvání."
 
 #: UiStrings.resx$CombineHelp$Message
 msgid "Mouse:\n"
@@ -964,7 +1017,11 @@ msgid "Mouse:\n"
 "Keyboard:\n"
 "Arrow keys change the combine orientation.\n"
 "Hold \"Shift\" to change the alignment instead (if the images aren't the same size)."
-msgstr ""
+msgstr "Myš:\n"
+"Kliknutím na tlačítka změňte směr orientace a zarovnání.\n\n"
+"Klávesnice:\n"
+"Šipkami měňte směr orientace.\n"
+"Podržením klávesy „Shift“ měňte zarovnání (pokud obrázky nemají stejnou velikost)."
 
 #: UiStrings.resx$MoveDown$Message
 msgid "Move Down"
@@ -973,6 +1030,10 @@ msgstr "Posunout níž"
 #: UiStrings.resx$MoveUp$Message
 msgid "Move Up"
 msgstr "Posunout výš"
+
+#: UiStrings.resx$MoveUpDown$Message
+msgid "Move Up/Down"
+msgstr "Posunout nahoru/dolů"
 
 #: UiStrings.resx$OcrMultiLangFormTitle$Message
 msgid "Multiple Languages"
@@ -1160,7 +1221,6 @@ msgid "PDF Document (*.pdf)"
 msgstr "PDF dokument (*.pdf)"
 
 #: UiStrings.resx$PdfSettings$Message
-#: UiStrings.resx$PdfSettingsFormTitle$Message
 msgid "PDF Settings"
 msgstr "Nastavení PDF"
 
@@ -1188,13 +1248,21 @@ msgstr "PDF/A-3u"
 msgid "PNG File (*.png)"
 msgstr "Soubor PNG (*.png)"
 
+#: UiStrings.resx$PageDownKey$Message
+msgid "Page Down"
+msgstr ""
+
+#: UiStrings.resx$PageUpKey$Message
+msgid "Page Up"
+msgstr ""
+
 #: UiStrings.resx$PageSizeLabel$Message
 msgid "Page size:"
 msgstr "Velikost stránky:"
 
 #: UiStrings.resx$PagesReordered$Message
 msgid "Pages reordered."
-msgstr ""
+msgstr "Řazení stránek"
 
 #: UiStrings.resx$PaperSourceLabel$Message
 msgid "Paper source:"
@@ -1208,9 +1276,13 @@ msgstr "Heslo"
 msgid "Paste"
 msgstr "Vložit"
 
+#: UiStrings.resx$PauseKey$Message
+msgid "Pause"
+msgstr ""
+
 #: UiStrings.resx$PixelDimensionsLabel$Message
 msgid "Pixel dimensions:"
-msgstr ""
+msgstr "Rozměry v pixelech:"
 
 #: UiStrings.resx$Placeholders$Message
 #: UiStrings.resx$PlaceholdersFormTitle$Message
@@ -1220,6 +1292,10 @@ msgstr "Zástupné znaky"
 #: UiStrings.resx$Port$Message
 msgid "Port"
 msgstr "Port"
+
+#: UiStrings.resx$PositionLabel$Message
+msgid "Position:"
+msgstr "Pozice:"
 
 #: UiStrings.resx$PostProcessing$Message
 msgid "Post-processing"
@@ -1263,6 +1339,10 @@ msgstr "Profil:"
 #: UiStrings.resx$ProfilesFormTitle$Message
 msgid "Profiles"
 msgstr "Profily"
+
+#: UiStrings.resx$ProfilesToolbar$Message
+msgid "Profiles toolbar"
+msgstr "Panel profilů"
 
 #: SettingsResources.resx$SaveButtonDefaultAction_PromptIfSelected$Message
 msgid "Prompt If Selected"
@@ -1322,7 +1402,7 @@ msgstr "Resetovat obrázek"
 
 #: UiStrings.resx$ResolutionDpiLabel$Message
 msgid "Resolution (dpi):"
-msgstr ""
+msgstr "Rozlišení (dpi):"
 
 #: UiStrings.resx$ResolutionLabel$Message
 msgid "Resolution:"
@@ -1331,6 +1411,10 @@ msgstr "Rozlišení:"
 #: UiStrings.resx$RestoreDefaults$Message
 msgid "Restore Defaults"
 msgstr "Obnovit výchozí"
+
+#: UiStrings.resx$Retry$Message
+msgid "Retry"
+msgstr "Zkusit znovu"
 
 #: UiStrings.resx$Reverse$Message
 msgid "Reverse"
@@ -1346,13 +1430,15 @@ msgstr "Obrátit vybrané"
 
 #: UiStrings.resx$ReverseBackSides$Message
 msgid "Reverse back sides"
-msgstr ""
+msgstr "Obrácené pořadí"
 
 #: UiStrings.resx$Revert$Message
 msgid "Revert"
 msgstr "Vrátit"
 
+#: SettingsResources.resx$DockStyle_Right$Message
 #: SettingsResources.resx$HorizontalAlign_Right$Message
+#: UiStrings.resx$RightArrowKey$Message
 msgid "Right"
 msgstr "Vpravo"
 
@@ -1483,10 +1569,6 @@ msgstr "Naskenovaný obrázek"
 msgid "Scanner Sharing"
 msgstr "Sdílení skeneru"
 
-#: MiscResources.resx$ScanPageProgress$Message
-msgid "Scanning page {0}"
-msgstr "Skenuje se stránka {0}"
-
 #: MiscResources.resx$BatchStatusScanPage$Message
 msgid "Scanning page {0} (scan {1})..."
 msgstr "Skenuje se stránka {0} (sken {1})..."
@@ -1531,7 +1613,8 @@ msgstr "Vyberte jeden nebo více jazyků:"
 #: UiStrings.resx$CustomRotationHelp$Message
 msgid "Select the angle to rotate.\n"
 "Or click and drag to draw a line aligned with the page (vertically or horizontally)."
-msgstr ""
+msgstr "Vyberte úhel otočení.\n"
+"Nebo kliknutím a tažením nakreslete čáru ve směru stránky (svisle nebo vodorovně)."
 
 #: MiscResources.resx$SelectedCount$Message
 msgid "Selected ({0})"
@@ -1572,7 +1655,7 @@ msgstr "Zaostřit"
 
 #: UiStrings.resx$ShiftKey$Message
 msgid "Shift"
-msgstr ""
+msgstr "Shift"
 
 #: UiStrings.resx$Shortcut$Message
 msgid "Shortcut"
@@ -1610,9 +1693,21 @@ msgstr "Jeden sken"
 msgid "Skip save prompt"
 msgstr "Přeskočit dotaz na uložení"
 
+#: UiStrings.resx$SpaceKey$Message
+msgid "Space"
+msgstr ""
+
 #: UiStrings.resx$Split$Message
 msgid "Split"
 msgstr "Rozdělit"
+
+#: UiStrings.resx$SplitHorizontally$Message
+msgid "Split Horizontally"
+msgstr "Rozdělit vodorovně"
+
+#: UiStrings.resx$SplitVertically$Message
+msgid "Split Vertically"
+msgstr "Rozdělit svisle"
 
 #: UiStrings.resx$Start$Message
 msgid "Start"
@@ -1630,6 +1725,10 @@ msgstr "Roztáhnout na velikost stránky"
 msgid "Subject:"
 msgstr "Předmět:"
 
+#: UiStrings.resx$Swap$Message
+msgid "Swap"
+msgstr "Otočit"
+
 #: MiscResources.resx$FileTypeTiff$Message
 msgid "TIFF File (*.tiff, *.tif)"
 msgstr "Soubor TIFF (*.tiff, *.tif)"
@@ -1638,32 +1737,22 @@ msgstr "Soubor TIFF (*.tiff, *.tif)"
 msgid "TWAIN Driver"
 msgstr "Ovladač TWAIN"
 
+#: UiStrings.resx$TabKey$Message
+msgid "Tab"
+msgstr ""
+
 #: UiStrings.resx$TechnicalDetails$Message
 msgid "Technical Details"
 msgstr "Technické detaily"
-
-#: MiscResources.resx$TesseractNotAvailable$Message
-#: SdkResources.resx$TesseractNotAvailable$Message
-msgid "The OCR engine is not available. Make sure to install the required package:"
-msgstr "OCR není dostupné. Ověřte instalaci požadovaného balíčku:"
 
 #: SdkResources.resx$OcrTimeout$Message
 msgid "The OCR operation timed out."
 msgstr "Vypršel časový limit operace OCR."
 
-#: MiscResources.resx$SaneNotAvailable$Message
-#: SdkResources.resx$SaneNotAvailable$Message
-msgid "The SANE driver is not available. Make sure to install the required packages:"
-msgstr "Ovladač SANE není dostupný. Ověřte instalaci požadovaných balíčků:"
-
 #: MiscResources.resx$ImportErrorCouldNot$Message
 #: SdkResources.resx$ImportErrorCouldNot$Message
 msgid "The file '{0}' could not be imported."
 msgstr "Soubor '{0}' nelze importovat."
-
-#: MiscResources.resx$ImportErrorNAPS2Pdf$Message
-msgid "The file '{0}' could not be imported. Only PDF files generated by NAPS2 can be imported."
-msgstr "Soubor '{0}' nelze importovat. Importovány mohou být poze soubory PDF vytvořené NAPS2."
 
 #: MiscResources.resx$FileInUse$Message
 msgid "The file could not be overwritten because it is currently in use."
@@ -1759,11 +1848,37 @@ msgid "To scan both sides of a multi-page document with your feeder scanner, you
 "3. Scan the back sides of the document\n"
 "4. Click \"Manual Duplex\"\n"
 "5. Depending on the physical orientation of your scanner, you may need to check \"Reverse back sides\""
-msgstr ""
+msgstr "Chcete-li naskenovat obě strany vícestránkového dokumentu pomocí skeneru s podavačem, vyberte jako zdroj papíru „Oboustranně“, pokud to váš skener podporuje.\n\n"
+"Pokud váš skener oboustranné skenování nepodporuje, postupujte takto:\n"
+"1. Naskenujte přední strany dokumentu.\n"
+"2. Otočte dokument.\n"
+"3. Naskenujte zadní strany dokumentu.\n"
+"4. Klikněte na „Manuální duplex“.\n"
+"5. V závislosti na fyzickém uspořádání skeneru může být nutné zaškrtnout možnost „Obrácené pořadí“"
+
+#: UiStrings.resx$ToggleOrientation$Message
+msgid "Toggle Orientation"
+msgstr "Přepnout orientaci"
+
+#: UiStrings.resx$ToggleView$Message
+msgid "Toggle View"
+msgstr "Přepnout zobrazení"
+
+#: UiStrings.resx$Toolbar$Message
+msgid "Toolbar"
+msgstr "Panel nástrojů"
+
+#: UiStrings.resx$ToolbarSettings$Message
+msgid "Toolbar Settings"
+msgstr "Nastavení panelu nástrojů"
 
 #: UiStrings.resx$Tools$Message
 msgid "Tools"
 msgstr "Nástroje"
+
+#: SettingsResources.resx$DockStyle_Top$Message
+msgid "Top"
+msgstr "Nahoře"
 
 #: UiStrings.resx$TwainImplLabel$Message
 msgid "Twain Implementation:"
@@ -1797,6 +1912,10 @@ msgstr "Neznámý skener"
 msgid "Unsaved Changes"
 msgstr "Neuložené změny"
 
+#: UiStrings.resx$UpArrowKey$Message
+msgid "Up"
+msgstr ""
+
 #: MiscResources.resx$UpdateProgress$Message
 msgid "Update Progress"
 msgstr "Průběh aktualizace"
@@ -1815,7 +1934,7 @@ msgstr "Odesílání emailu..."
 
 #: UiStrings.resx$UseJpegCompression$Message
 msgid "Use JPEG compression"
-msgstr ""
+msgstr "Použít JPEG kompresi"
 
 #: UiStrings.resx$UseNativeUi$Message
 msgid "Use native UI"
@@ -1858,6 +1977,10 @@ msgstr "Čekání na autorizaci..."
 msgid "Waiting for scan {0}..."
 msgstr "Čekání na sken {0}..."
 
+#: UiStrings.resx$WaitingToConnect$Message
+msgid "Waiting to connect."
+msgstr "Čekání na připojení"
+
 #: UiStrings.resx$WhiteThreshold$Message
 msgid "White Threshold"
 msgstr "Práh bílé"
@@ -1866,6 +1989,10 @@ msgstr "Práh bílé"
 msgid "Wia Version:"
 msgstr "Wia verze:"
 
+#: UiStrings.resx$WindowsKey$Message
+msgid "Win"
+msgstr ""
+
 #: UiStrings.resx$Year4Digit$Message
 msgid "Year"
 msgstr "Rok"
@@ -1873,11 +2000,6 @@ msgstr "Rok"
 #: UiStrings.resx$Year2Digit$Message
 msgid "Year (00-99)"
 msgstr "Rok (00-99)"
-
-#: MiscResources.resx$PdfNoPermissionToExtractContent$Message
-#: SdkResources.resx$PdfNoPermissionToExtractContent$Message
-msgid "You do not have permission to copy content from the file '{0}'."
-msgstr "Nemáte oprávnění kopírovat obsah ze souboru '{0}'."
 
 #: MiscResources.resx$DontHavePermission$Message
 msgid "You don't have permission to save files at this location."
@@ -1914,10 +2036,6 @@ msgstr "in"
 #: SettingsResources.resx$PageSizeUnit_Millimetre$Message
 msgid "mm"
 msgstr "mm"
-
-#: MiscResources.resx$OfN$Message
-msgid "of {0}"
-msgstr "z {0}"
 
 #: SettingsResources.resx$TwainImpl_X64$Message
 msgid "x64"

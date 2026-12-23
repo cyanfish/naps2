@@ -27,6 +27,9 @@
   <data name="OK" xml:space="preserve">
     <value>确定</value>
   </data>
+  <data name="Retry" xml:space="preserve">
+    <value>重试</value>
+  </data>
   <data name="Donate" xml:space="preserve">
     <value>捐赠</value>
   </data>
@@ -159,6 +162,9 @@
   <data name="MoveDown" xml:space="preserve">
     <value>下移</value>
   </data>
+  <data name="MoveUpDown" xml:space="preserve">
+    <value>上移/下移</value>
+  </data>
   <data name="Reorder" xml:space="preserve">
     <value>重新排序</value>
   </data>
@@ -194,6 +200,9 @@
   </data>
   <data name="Settings" xml:space="preserve">
     <value>设置</value>
+  </data>
+  <data name="GeneralSettings" xml:space="preserve">
+    <value>一般设置</value>
   </data>
   <data name="Interface" xml:space="preserve">
     <value>界面</value>
@@ -284,12 +293,6 @@
   </data>
   <data name="EsclDriver" xml:space="preserve">
     <value>ESCL 驱动程序</value>
-  </data>
-  <data name="EsclNetworkDriver" xml:space="preserve">
-    <value>ESCL 网络驱动程序</value>
-  </data>
-  <data name="EsclUsbDriver" xml:space="preserve">
-    <value>ESCL USB 驱动程序</value>
   </data>
   <data name="AppleDriver" xml:space="preserve">
     <value>Apple 驱动程序</value>
@@ -427,7 +430,7 @@
     <value>还原</value>
   </data>
   <data name="AutoCrop" xml:space="preserve">
-    <value>Auto-Crop</value>
+    <value>自动裁剪</value>
   </data>
   <data name="ApplyToSelected" xml:space="preserve">
     <value>应用到所有已选定的 {0} 个图像</value>
@@ -456,6 +459,9 @@
   <data name="SinglePageFiles" xml:space="preserve">
     <value>单页文件</value>
   </data>
+  <data name="AllowJbig2Compression" xml:space="preserve">
+    <value>Allow JBIG2 compression</value>
+  </data>
   <data name="EncryptPdf" xml:space="preserve">
     <value>加密 PDF</value>
   </data>
@@ -464,9 +470,6 @@
   </data>
   <data name="RestoreDefaults" xml:space="preserve">
     <value>还原默认值</value>
-  </data>
-  <data name="PdfSettingsFormTitle" xml:space="preserve">
-    <value>PDF 设置</value>
   </data>
   <data name="AllowPrinting" xml:space="preserve">
     <value>允许打印</value>
@@ -582,12 +585,6 @@
   <data name="CompressionLabel" xml:space="preserve">
     <value>压缩:</value>
   </data>
-  <data name="ImageSettingsFormTitle" xml:space="preserve">
-    <value>图像设定</value>
-  </data>
-  <data name="EmailSettingsFormTitle" xml:space="preserve">
-    <value>邮件设置</value>
-  </data>
   <data name="SettingsFormTitle" xml:space="preserve">
     <value>设置</value>
   </data>
@@ -688,7 +685,7 @@
     <value>对已扫描页面进行倾斜校正</value>
   </data>
   <data name="AutoCropScannedPages" xml:space="preserve">
-    <value>Auto-crop scanned pages</value>
+    <value>自动裁剪已扫描页面</value>
   </data>
   <data name="BrightnessContrastAfterScan" xml:space="preserve">
     <value>扫描后调整亮度/对比度</value>
@@ -713,6 +710,9 @@
   </data>
   <data name="TwainImplLabel" xml:space="preserve">
     <value>Twain 实现:</value>
+  </data>
+  <data name="AppleImplLabel" xml:space="preserve">
+    <value>苹果驱动器实现：</value>
   </data>
   <data name="BatchScanFormTitle" xml:space="preserve">
     <value>批量扫描</value>
@@ -822,8 +822,17 @@
   <data name="Connect" xml:space="preserve">
     <value>连接</value>
   </data>
+  <data name="WaitingToConnect" xml:space="preserve">
+    <value>正在等待连接。</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>正在连接……</value>
+  </data>
   <data name="ConnectionError" xml:space="preserve">
     <value>连接出错</value>
+  </data>
+  <data name="ConnectionTimedOut" xml:space="preserve">
+    <value>连接超时。</value>
   </data>
   <data name="AlwaysAsk" xml:space="preserve">
     <value>总是询问</value>
@@ -847,9 +856,6 @@
     <value>找不到您的扫描仪吗？了解关于 NAPS Flatpak 的限制。</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
-    <value>键盘快捷键</value>
-  </data>
-  <data name="KeyboardShortcutsFormTitle" xml:space="preserve">
     <value>键盘快捷键</value>
   </data>
   <data name="ScanWithProfile" xml:space="preserve">
@@ -958,21 +964,129 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
     <value>Shift</value>
   </data>
   <data name="Compress" xml:space="preserve">
-    <value>Compress</value>
+    <value>压缩</value>
   </data>
   <data name="ResolutionDpiLabel" xml:space="preserve">
-    <value>Resolution (dpi):</value>
+    <value>分辨率 (dpi)：</value>
   </data>
   <data name="DimensionsLabel" xml:space="preserve">
-    <value>Dimensions:</value>
+    <value>尺寸:</value>
   </data>
   <data name="PixelDimensionsLabel" xml:space="preserve">
-    <value>Pixel dimensions:</value>
+    <value>像素尺寸：</value>
   </data>
   <data name="UseJpegCompression" xml:space="preserve">
-    <value>Use JPEG compression</value>
+    <value>使用 JPEG 压缩</value>
   </data>
   <data name="JpegQualityLabel" xml:space="preserve">
-    <value>JPEG quality:</value>
+    <value>JPEG 质量：</value>
+  </data>
+  <data name="MissingFileExtension" xml:space="preserve">
+    <value>缺少文件扩展名 (例如".pdf")</value>
+  </data>
+  <data name="AlignLeft" xml:space="preserve">
+    <value>左对齐</value>
+  </data>
+  <data name="AlignCenter" xml:space="preserve">
+    <value>居中对齐</value>
+  </data>
+  <data name="AlignRight" xml:space="preserve">
+    <value>右对齐</value>
+  </data>
+  <data name="AlignTop" xml:space="preserve">
+    <value>顶端对齐</value>
+  </data>
+  <data name="AlignMiddle" xml:space="preserve">
+    <value>垂直居中</value>
+  </data>
+  <data name="AlignBottom" xml:space="preserve">
+    <value>底部对齐</value>
+  </data>
+  <data name="Swap" xml:space="preserve">
+    <value>交换</value>
+  </data>
+  <data name="SplitVertically" xml:space="preserve">
+    <value>垂直分割</value>
+  </data>
+  <data name="SplitHorizontally" xml:space="preserve">
+    <value>水平拆分</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>帮助</value>
+  </data>
+  <data name="ToggleOrientation" xml:space="preserve">
+    <value>切换方向</value>
+  </data>
+  <data name="ToggleView" xml:space="preserve">
+    <value>切换视图</value>
+  </data>
+  <data name="ToolbarSettings" xml:space="preserve">
+    <value>工具栏设置</value>
+  </data>
+  <data name="CustomizeToolbar" xml:space="preserve">
+    <value>自定义工具栏</value>
+  </data>
+  <data name="Toolbar" xml:space="preserve">
+    <value>工具栏</value>
+  </data>
+  <data name="ProfilesToolbar" xml:space="preserve">
+    <value>配置文件工具栏</value>
+  </data>
+  <data name="PositionLabel" xml:space="preserve">
+    <value>位置：</value>
+  </data>
+  <data name="ButtonsLabel" xml:space="preserve">
+    <value>按钮：</value>
+  </data>
+  <data name="WindowsKey" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="EnterKey" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="DeleteKey" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="InsertKey" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="EscapeKey" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="SpaceKey" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="TabKey" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="BackspaceKey" xml:space="preserve">
+    <value>Backspace</value>
+  </data>
+  <data name="HomeKey" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="EndKey" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="PageUpKey" xml:space="preserve">
+    <value>Page Up</value>
+  </data>
+  <data name="PageDownKey" xml:space="preserve">
+    <value>Page Down</value>
+  </data>
+  <data name="UpArrowKey" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="DownArrowKey" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="LeftArrowKey" xml:space="preserve">
+    <value>左对齐</value>
+  </data>
+  <data name="RightArrowKey" xml:space="preserve">
+    <value>右对齐</value>
+  </data>
+  <data name="PauseKey" xml:space="preserve">
+    <value>Pause</value>
   </data>
 </root>

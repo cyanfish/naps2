@@ -126,6 +126,10 @@ msgstr ""
 msgid "Allow Full Quality Printing"
 msgstr ""
 
+#: UiStrings.resx$AllowJbig2Compression$Message
+msgid "Allow JBIG2 compression"
+msgstr ""
+
 #: UiStrings.resx$AllowPrinting$Message
 msgid "Allow Printing"
 msgstr ""
@@ -313,6 +317,10 @@ msgstr ""
 msgid "B5 (176x250 mm)"
 msgstr ""
 
+#: UiStrings.resx$BackspaceKey$Message
+msgid "Backspace"
+msgstr ""
+
 #: UiStrings.resx$BatchScan$Message
 #: UiStrings.resx$BatchScanFormTitle$Message
 msgid "Batch Scan"
@@ -351,12 +359,20 @@ msgstr ""
 msgid "Blank Pages"
 msgstr ""
 
+#: SettingsResources.resx$DockStyle_Bottom$Message
+msgid "Bottom"
+msgstr ""
+
 #: UiStrings.resx$BrightnessContrast$Message
 msgid "Brightness / Contrast"
 msgstr ""
 
 #: UiStrings.resx$BrightnessLabel$Message
 msgid "Brightness:"
+msgstr ""
+
+#: UiStrings.resx$ButtonsLabel$Message
+msgid "Buttons:"
 msgstr ""
 
 #: SettingsResources.resx$TiffComp_Ccitt4$Message
@@ -453,8 +469,16 @@ msgstr ""
 msgid "Connect"
 msgstr ""
 
+#: UiStrings.resx$Connecting$Message
+msgid "Connecting..."
+msgstr ""
+
 #: UiStrings.resx$ConnectionError$Message
 msgid "Connection error."
+msgstr ""
+
+#: UiStrings.resx$ConnectionTimedOut$Message
+msgid "Connection timed out."
 msgstr ""
 
 #: UiStrings.resx$ContrastLabel$Message
@@ -518,6 +542,10 @@ msgstr ""
 msgid "Custom..."
 msgstr ""
 
+#: UiStrings.resx$CustomizeToolbar$Message
+msgid "Customize Toolbar"
+msgstr ""
+
 #: SettingsResources.resx$Theme_Dark$Message
 msgid "Dark"
 msgstr ""
@@ -545,6 +573,7 @@ msgstr ""
 
 #: MiscResources.resx$Delete$Message
 #: UiStrings.resx$Delete$Message
+#: UiStrings.resx$DeleteKey$Message
 msgid "Delete"
 msgstr ""
 
@@ -591,6 +620,10 @@ msgstr ""
 
 #: UiStrings.resx$Done$Message
 msgid "Done"
+msgstr ""
+
+#: UiStrings.resx$DownArrowKey$Message
+msgid "Down"
 msgstr ""
 
 #: UiStrings.resx$Download$Message
@@ -675,6 +708,14 @@ msgstr ""
 msgid "Encryption"
 msgstr ""
 
+#: UiStrings.resx$EndKey$Message
+msgid "End"
+msgstr ""
+
+#: UiStrings.resx$EnterKey$Message
+msgid "Enter"
+msgstr ""
+
 #: MiscResources.resx$Error$Message
 #: UiStrings.resx$ErrorFormTitle$Message
 msgid "Error"
@@ -682,6 +723,10 @@ msgstr ""
 
 #: UiStrings.resx$ErrorStartingApplication$Message
 msgid "Error starting application {0}"
+msgstr ""
+
+#: UiStrings.resx$EscapeKey$Message
+msgid "Esc"
 msgstr ""
 
 #: MiscResources.resx$EstimatedDownloadSize$Message
@@ -757,6 +802,10 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
+#: UiStrings.resx$HomeKey$Message
+msgid "Home"
+msgstr ""
+
 #: UiStrings.resx$HorizontalAlignLabel$Message
 msgid "Horizontal align:"
 msgstr ""
@@ -813,6 +862,10 @@ msgstr ""
 msgid "Importing..."
 msgstr ""
 
+#: UiStrings.resx$InsertKey$Message
+msgid "Insert"
+msgstr ""
+
 #: MiscResources.resx$Install$Message
 msgid "Install {0}"
 msgstr ""
@@ -865,7 +918,9 @@ msgstr ""
 msgid "Leave a Review"
 msgstr ""
 
+#: SettingsResources.resx$DockStyle_Left$Message
 #: SettingsResources.resx$HorizontalAlign_Left$Message
+#: UiStrings.resx$LeftArrowKey$Message
 msgid "Left"
 msgstr ""
 
@@ -946,6 +1001,10 @@ msgstr ""
 
 #: UiStrings.resx$MoveUp$Message
 msgid "Move Up"
+msgstr ""
+
+#: UiStrings.resx$MoveUpDown$Message
+msgid "Move Up/Down"
 msgstr ""
 
 #: UiStrings.resx$OcrMultiLangFormTitle$Message
@@ -1161,6 +1220,14 @@ msgstr ""
 msgid "PNG File (*.png)"
 msgstr ""
 
+#: UiStrings.resx$PageDownKey$Message
+msgid "Page Down"
+msgstr ""
+
+#: UiStrings.resx$PageUpKey$Message
+msgid "Page Up"
+msgstr ""
+
 #: UiStrings.resx$PageSizeLabel$Message
 msgid "Page size:"
 msgstr ""
@@ -1181,6 +1248,10 @@ msgstr ""
 msgid "Paste"
 msgstr ""
 
+#: UiStrings.resx$PauseKey$Message
+msgid "Pause"
+msgstr ""
+
 #: UiStrings.resx$PixelDimensionsLabel$Message
 msgid "Pixel dimensions:"
 msgstr ""
@@ -1192,6 +1263,10 @@ msgstr ""
 
 #: UiStrings.resx$Port$Message
 msgid "Port"
+msgstr ""
+
+#: UiStrings.resx$PositionLabel$Message
+msgid "Position:"
 msgstr ""
 
 #: UiStrings.resx$PostProcessing$Message
@@ -1235,6 +1310,10 @@ msgstr ""
 #: UiStrings.resx$Profiles$Message
 #: UiStrings.resx$ProfilesFormTitle$Message
 msgid "Profiles"
+msgstr ""
+
+#: UiStrings.resx$ProfilesToolbar$Message
+msgid "Profiles toolbar"
 msgstr ""
 
 #: SettingsResources.resx$SaveButtonDefaultAction_PromptIfSelected$Message
@@ -1329,7 +1408,9 @@ msgstr ""
 msgid "Revert"
 msgstr ""
 
+#: SettingsResources.resx$DockStyle_Right$Message
 #: SettingsResources.resx$HorizontalAlign_Right$Message
+#: UiStrings.resx$RightArrowKey$Message
 msgid "Right"
 msgstr ""
 
@@ -1582,6 +1663,10 @@ msgstr ""
 msgid "Skip save prompt"
 msgstr ""
 
+#: UiStrings.resx$SpaceKey$Message
+msgid "Space"
+msgstr ""
+
 #: UiStrings.resx$Split$Message
 msgid "Split"
 msgstr ""
@@ -1620,6 +1705,10 @@ msgstr ""
 
 #: UiStrings.resx$TwainDriver$Message
 msgid "TWAIN Driver"
+msgstr ""
+
+#: UiStrings.resx$TabKey$Message
+msgid "Tab"
 msgstr ""
 
 #: UiStrings.resx$TechnicalDetails$Message
@@ -1732,8 +1821,20 @@ msgstr ""
 msgid "Toggle View"
 msgstr ""
 
+#: UiStrings.resx$Toolbar$Message
+msgid "Toolbar"
+msgstr ""
+
+#: UiStrings.resx$ToolbarSettings$Message
+msgid "Toolbar Settings"
+msgstr ""
+
 #: UiStrings.resx$Tools$Message
 msgid "Tools"
+msgstr ""
+
+#: SettingsResources.resx$DockStyle_Top$Message
+msgid "Top"
 msgstr ""
 
 #: UiStrings.resx$TwainImplLabel$Message
@@ -1766,6 +1867,10 @@ msgstr ""
 
 #: MiscResources.resx$UnsavedChanges$Message
 msgid "Unsaved Changes"
+msgstr ""
+
+#: UiStrings.resx$UpArrowKey$Message
+msgid "Up"
 msgstr ""
 
 #: MiscResources.resx$UpdateProgress$Message
@@ -1829,12 +1934,20 @@ msgstr ""
 msgid "Waiting for scan {0}..."
 msgstr ""
 
+#: UiStrings.resx$WaitingToConnect$Message
+msgid "Waiting to connect."
+msgstr ""
+
 #: UiStrings.resx$WhiteThreshold$Message
 msgid "White Threshold"
 msgstr ""
 
 #: UiStrings.resx$WiaVersionLabel$Message
 msgid "Wia Version:"
+msgstr ""
+
+#: UiStrings.resx$WindowsKey$Message
+msgid "Win"
 msgstr ""
 
 #: UiStrings.resx$Year4Digit$Message

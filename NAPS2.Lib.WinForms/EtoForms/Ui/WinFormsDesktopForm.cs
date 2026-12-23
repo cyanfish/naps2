@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Drawing;
+using System.Linq.Expressions;
 using Eto.Forms;
 using Eto.WinForms;
 using Eto.WinForms.Forms.ToolBar;
@@ -42,11 +43,12 @@ public class WinFormsDesktopForm : DesktopForm
         Lazy<DesktopCommands> commands,
         Sidebar sidebar,
         IIconProvider iconProvider,
-        EditWithController editWithController)
+        EditWithController editWithController,
+        PreviewPane previewPane)
         : base(config, keyboardShortcuts, notificationManager, cultureHelper, colorScheme, profileManager, imageList,
             thumbnailController, thumbnailProvider, desktopController, desktopScanController, imageListActions,
             imageListViewBehavior, desktopFormProvider, desktopSubFormController, commands, sidebar, iconProvider,
-            editWithController)
+            editWithController, previewPane)
     {
         _form = this.ToNative();
         _form.FormClosing += OnFormClosing;
@@ -77,6 +79,8 @@ public class WinFormsDesktopForm : DesktopForm
         // That allows us to check the close reason (which Eto doesn't provide)
     }
 
+    internal WF.ToolStrip MainToolStrip => _mainToolStrip;
+
     private void OnFormClosing(object? sender, WF.FormClosingEventArgs e)
     {
         if (!_desktopController.PrepareForClosing(e.CloseReason == WF.CloseReason.UserClosing))
@@ -85,27 +89,19 @@ public class WinFormsDesktopForm : DesktopForm
         }
     }
 
-    protected override void OnClosed(EventArgs e)
-    {
-        SaveToolStripLocation();
-        base.OnClosed(e);
-    }
-
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
 
-        LoadToolStripLocation();
-
         NativeListView.TabIndex = 7;
         NativeListView.BorderStyle = WF.BorderStyle.None;
-        NativeListView.Focus();
     }
 
     protected override void OnShown(EventArgs e)
     {
         EtoPlatform.Current.AttachDpiDependency(this,
             scale => _toolbarFormatter.RelayoutToolbar(_mainToolStrip, scale));
+        NativeListView.Focus();
         base.OnShown(e);
     }
 
@@ -131,10 +127,16 @@ public class WinFormsDesktopForm : DesktopForm
 
     private WF.ListView NativeListView => ((WinFormsListView<UiImage>) _listView).NativeControl;
 
-    protected override void SetCulture(string cultureId)
+    protected override void CreateToolbarsAndMenus()
     {
-        SaveToolStripLocation();
-        base.SetCulture(cultureId);
+        if (ToolBar == null)
+        {
+            ToolBar = new ToolBar();
+            ConfigureToolbars();
+        }
+        _mainToolStrip.SuspendLayout();
+        base.CreateToolbarsAndMenus();
+        _mainToolStrip.ResumeLayout();
     }
 
     protected override void RecreateToolbarsAndMenus()
@@ -160,10 +162,14 @@ public class WinFormsDesktopForm : DesktopForm
         EtoPlatform.Current.AttachDpiDependency(this,
             scale => _profilesToolStrip.ImageScalingSize = new Size((int) (16 * scale), (int) (16 * scale)));
 
+        var contextMenu = (WF.ContextMenuStrip) C.ContextMenu(this, GetToolbarContextMenuProvider()).ControlObject;
+        _mainToolStrip.ContextMenuStrip = contextMenu;
+        _profilesToolStrip.ContextMenuStrip = contextMenu;
         foreach (var panel in _container.Controls.OfType<WF.ToolStripPanel>())
         {
             // Allow tabbing through the toolbar for accessibility
             WinFormsHacks.SetControlStyle(panel, WF.ControlStyles.Selectable, true);
+            panel.ContextMenuStrip = contextMenu;
         }
 
         // We defer this to the Load event because otherwise with RTL languages we get a very weird crash (.NET bug not
@@ -177,21 +183,40 @@ public class WinFormsDesktopForm : DesktopForm
             {
                 _toolbarFormatter.RelayoutToolbar(_mainToolStrip, EtoPlatform.Current.GetScaleFactor(this));
                 LayoutController.Invalidate();
+                SyncToolStripLocation(_mainToolStrip, c => c.DesktopToolStripDock);
             };
-            PlaceProfilesToolbar();
-            _profilesToolStrip.ParentChanged += (_, _) => LayoutController.Invalidate();
+            PlaceToolbars();
+            _profilesToolStrip.ParentChanged += (_, _) =>
+            {
+                LayoutController.Invalidate();
+                SyncToolStripLocation(_profilesToolStrip, c => c.ProfilesToolStripDock);
+            };
         };
     }
 
-    public override void PlaceProfilesToolbar()
+    private void SyncToolStripLocation(WF.ToolStrip toolStrip, Expression<Func<CommonConfig, DockStyle>> accessor)
     {
-        if (Config.Get(c => c.ShowProfilesToolbar) && _profilesToolStrip.Parent == null)
+        // Save the position if the user drags the toolbar to a different dock
+        if (toolStrip.Parent?.Dock.ToConfig() is { } dock && dock != ToolbarConfig.Get(accessor))
+        {
+            Config.User.Set(accessor, dock);
+        }
+    }
+
+    public override void PlaceToolbars()
+    {
+        if (ToolbarConfig.Get(c => c.ShowProfilesToolbar) && _profilesToolStrip.Parent == null)
         {
             _container.TopToolStripPanel.Controls.Add(_profilesToolStrip);
         }
-        if (!Config.Get(c => c.ShowProfilesToolbar) && _profilesToolStrip.Parent != null)
+        if (!ToolbarConfig.Get(c => c.ShowProfilesToolbar) && _profilesToolStrip.Parent != null)
         {
             _profilesToolStrip.Parent.Controls.Remove(_profilesToolStrip);
+        }
+        SetDock(_mainToolStrip, ToolbarConfig.Get(c => c.DesktopToolStripDock));
+        if (_profilesToolStrip.Parent != null)
+        {
+            SetDock(_profilesToolStrip, ToolbarConfig.Get(c => c.ProfilesToolStripDock));
         }
     }
 
@@ -213,7 +238,7 @@ public class WinFormsDesktopForm : DesktopForm
                 ImageAlign = ContentAlignment.MiddleLeft,
                 TextAlign = ContentAlignment.MiddleLeft
             };
-            EtoPlatform.Current.AttachDpiDependency(this,
+            EtoPlatform.Current.AttachIconDependency(this,
                 scale => item.Image = _iconProvider.GetIcon("control_play_blue", IconScenario.SmallToolbar, scale).ToSD());
             item.Click += (_, _) => _desktopScanController.ScanWithProfile((ScanProfile) item.Tag!);
             toolbarItems.Add(item);
@@ -248,7 +273,7 @@ public class WinFormsDesktopForm : DesktopForm
     {
         var pen = new Pen(_colorScheme.SeparatorColor.ToSD());
 
-        var splitter = ((LayoutLeftPanel) LayoutController.Content!).Splitter;
+        var splitter = ((LayoutSidePanel) LayoutController.Content!).Splitter;
         var panel1 = (WF.Panel) splitter.Panel1.ToNative();
         var panel2 = (WF.Panel) splitter.Panel2.ToNative();
         var split = (WF.SplitContainer) splitter.ToNative();
@@ -310,6 +335,7 @@ public class WinFormsDesktopForm : DesktopForm
 
     private void SetUpMenu(WF.ToolStripDropDownItem item, List<MenuProvider.Item> subItems)
     {
+        item.DropDown.SuspendLayout();
         item.DropDownItems.Clear();
         foreach (var subItem in subItems)
         {
@@ -333,6 +359,8 @@ public class WinFormsDesktopForm : DesktopForm
                     break;
             }
         }
+        // Only relayout if the menu is already visible
+        item.DropDown.ResumeLayout(item.DropDown.IsHandleCreated);
     }
 
     protected override void CreateToolbarMenu(Command command, MenuProvider menu)
@@ -355,7 +383,7 @@ public class WinFormsDesktopForm : DesktopForm
             SecondText = command2.ToolBarText
         };
         item.AccessibleName = string.Join(" ", command1.ToolBarText, command2.ToolBarText);
-        EtoPlatform.Current.AttachDpiDependency(this, scale =>
+        EtoPlatform.Current.AttachIconDependency(this, scale =>
         {
             item.FirstImage = ((ActionCommand) command1).GetIconImage(IconScenario.SmallToolbar, scale).ToSD();
             item.SecondImage = ((ActionCommand) command2).GetIconImage(IconScenario.SmallToolbar, scale).ToSD();
@@ -369,7 +397,7 @@ public class WinFormsDesktopForm : DesktopForm
     private WF.ToolStripItem ApplyCommand(WF.ToolStripItem item, Command command)
     {
         void SetItemText() => item.Text = item is WF.ToolStripMenuItem ? command.MenuText : command.ToolBarText;
-        EtoPlatform.Current.AttachDpiDependency(this,
+        EtoPlatform.Current.AttachIconDependency(this,
             scale => item.Image = ((ActionCommand) command).GetIconImage(
                     item is WF.ToolStripMenuItem ? IconScenario.Menu : IconScenario.Toolbar, scale)
                 .ToSD());
@@ -408,21 +436,6 @@ public class WinFormsDesktopForm : DesktopForm
     public override void ShowToolbarMenu(DesktopToolbarMenuType menuType)
     {
         _menuButtons.Get(menuType)?.ShowDropDown();
-    }
-
-    private void SaveToolStripLocation()
-    {
-        Config.User.Set(c => c.DesktopToolStripDock, _mainToolStrip.Parent!.Dock.ToConfig());
-        Config.User.Set(c => c.ProfilesToolStripDock, _profilesToolStrip.Parent?.Dock.ToConfig() ?? DockStyle.Top);
-    }
-
-    private void LoadToolStripLocation()
-    {
-        SetDock(_mainToolStrip, Config.Get(c => c.DesktopToolStripDock));
-        if (_profilesToolStrip.Parent != null)
-        {
-            SetDock(_profilesToolStrip, Config.Get(c => c.ProfilesToolStripDock));
-        }
     }
 
     private void SetDock(WF.ToolStrip toolStrip, DockStyle dock)

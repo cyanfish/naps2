@@ -30,6 +30,9 @@ internal class AutomatedScanning
     private readonly RecoveryStorageManager _recoveryStorageManager;
     private readonly ScanningContext _scanningContext;
     private readonly IScanBridgeFactory _scanBridgeFactory;
+    private readonly NameManager _nameManager;
+    private readonly WriteAccessManager _writeAccessManager;
+    private readonly ISandboxBackend _sandboxBackend;
 
     private readonly ConsoleOutput _output;
     private readonly AutomatedScanningOptions _options;
@@ -38,7 +41,8 @@ internal class AutomatedScanning
     private List<List<ProcessedImage>> _scanList = null!;
     private int _pagesScanned;
     private int _totalPagesScanned;
-    private Placeholders _placeholders = null!;
+    private SaveParams _saveParams = null!;
+    private NameContext _nameContext = null!;
     private List<string> _actualOutputPaths = null!;
     private OcrParams _ocrParams = null!;
     private PageDimensions? _pageDimensions;
@@ -48,7 +52,8 @@ internal class AutomatedScanning
         FileImporter fileImporter, IOperationFactory operationFactory,
         TesseractLanguageManager tesseractLanguageManager, IFormFactory formFactory, Naps2Config config,
         IProfileManager profileManager, RecoveryStorageManager recoveryStorageManager, ScanningContext scanningContext,
-        IScanBridgeFactory scanBridgeFactory)
+        IScanBridgeFactory scanBridgeFactory, NameManager nameManager, WriteAccessManager writeAccessManager,
+        ISandboxBackend sandboxBackend)
     {
         _output = output;
         _options = options;
@@ -65,6 +70,9 @@ internal class AutomatedScanning
         _recoveryStorageManager = recoveryStorageManager;
         _scanningContext = scanningContext;
         _scanBridgeFactory = scanBridgeFactory;
+        _nameManager = nameManager;
+        _writeAccessManager = writeAccessManager;
+        _sandboxBackend = sandboxBackend;
     }
 
     public IEnumerable<ProcessedImage> AllImages => _scanList.SelectMany(x => x);
@@ -96,7 +104,11 @@ internal class AutomatedScanning
                 return;
             }
 
-            _placeholders = Placeholders.All.WithDate(DateTime.Now);
+            _saveParams = new SaveParams
+            {
+                OverwriteMode = _options.ForceOverwrite ? OverwriteMode.Force : OverwriteMode.Prompt
+            };
+            _nameContext = NameContext.FromSaveParams(_saveParams);
 
             if (_options.Install != null)
             {
@@ -113,7 +125,22 @@ internal class AutomatedScanning
                 return;
             }
 
+            if (_options.OutputPath != null)
+            {
+                if (!_writeAccessManager.EnsureWriteAccess(_options.OutputPath, out var accessPath,
+                        WriteAccessContext.RequireDirectory))
+                {
+                    return;
+                }
+                _options.OutputPath = accessPath;
+            }
+
             if (!PreCheckOverwriteFile())
+            {
+                return;
+            }
+
+            if (!ConfigureOcr())
             {
                 return;
             }
@@ -126,8 +153,6 @@ internal class AutomatedScanning
             }
 
             if (_cts.IsCancellationRequested) return;
-
-            ConfigureOcr();
 
             if (_options.Number > 0)
             {
@@ -185,8 +210,9 @@ internal class AutomatedScanning
         }
     }
 
-    private void ConfigureOcr()
+    private bool ConfigureOcr()
     {
+        _ocrParams = OcrParams.Empty;
         if (_options.NoProfile)
         {
             // Don't use OCR-enabled settings from the GUI if --noprofile is set
@@ -195,7 +221,7 @@ internal class AutomatedScanning
         bool canUseOcr = IsPdfFile(_options.OutputPath) || IsPdfFile(_options.EmailFileName);
         if (!canUseOcr)
         {
-            return;
+            return true;
         }
         if (_options.DisableOcr)
         {
@@ -210,6 +236,31 @@ internal class AutomatedScanning
             _config.Run.Set(c => c.OcrLanguageCode, _options.OcrLang);
         }
         _ocrParams = _config.DefaultOcrParams();
+        return ValidateOcrLanguages();
+    }
+
+    private bool ValidateOcrLanguages()
+    {
+        if (string.IsNullOrEmpty(_ocrParams.LanguageCode))
+        {
+            return true;
+        }
+        // Multiple languages can be specified, e.g. "eng+fra"
+        foreach (var code in _ocrParams.LanguageCode!.Split('+'))
+        {
+            var component = _tesseractLanguageManager.LanguageComponents.FirstOrDefault(x => x.Id == $"ocr-{code}");
+            if (component == null)
+            {
+                _errorOutput.DisplayError(string.Format(ConsoleResources.OcrLanguageNotRecognized, code));
+                return false;
+            }
+            if (!component.IsInstalled)
+            {
+                _errorOutput.DisplayError(string.Format(ConsoleResources.OcrLanguageNotInstalled, code));
+                return false;
+            }
+        }
+        return true;
     }
 
     private async Task InstallComponents()
@@ -246,7 +297,7 @@ internal class AutomatedScanning
         }
         downloadController.DownloadError += (_, _) =>
         {
-            _errorOutput.DisplayError(MiscResources.FilesCouldNotBeDownloaded);
+            _errorOutput.DisplayError(UiStrings.FilesCouldNotBeDownloaded);
         };
         await downloadController.StartDownloadsAsync();
     }
@@ -312,12 +363,12 @@ internal class AutomatedScanning
             // Email, so no check needed
             return true;
         }
-        var subPath = _placeholders.Substitute(_options.OutputPath);
+        var subPath = _nameManager.Get(_options.OutputPath, _nameContext);
         if (IsPdfFile(subPath)
             && File.Exists(subPath)
             && !_options.ForceOverwrite)
         {
-            _errorOutput.DisplayError(string.Format(ConsoleResources.FileAlreadyExists, Path.GetFullPath(subPath)));
+            _errorOutput.DisplayError(string.Format(ConsoleResources.FileAlreadyExists, GetDisplayPath(subPath)));
             return false;
         }
         return true;
@@ -333,17 +384,17 @@ internal class AutomatedScanning
         {
             i++;
             var scan = new List<ProcessedImage>();
+            var importParams = new ImportParams
+            {
+                Slice = Slice.Parse(filePath, out string actualPath),
+                BarcodeDetectionOptions =
+                {
+                    DetectBarcodes = _options.SplitPatchT,
+                    PatchTOnly = true
+                }
+            };
             try
             {
-                var importParams = new ImportParams
-                {
-                    Slice = Slice.Parse(filePath, out string actualPath),
-                    BarcodeDetectionOptions =
-                    {
-                        DetectBarcodes = _options.SplitPatchT,
-                        PatchTOnly = true
-                    }
-                };
                 await foreach (var image in _fileImporter.Import(actualPath, importParams, _cts.Token))
                 {
                     scan.Add(PostProcessImportedImage(image));
@@ -352,8 +403,10 @@ internal class AutomatedScanning
             }
             catch (Exception ex)
             {
-                Log.ErrorException(string.Format(ConsoleResources.ErrorImporting, filePath), ex);
-                _errorOutput.DisplayError(string.Format(ConsoleResources.ErrorImporting, filePath));
+                var errorMessage = string.Format(ConsoleResources.ErrorImporting, GetDisplayPath(actualPath));
+                Log.ErrorException(errorMessage, ex);
+                _errorOutput.DisplayError(errorMessage);
+                DisplayFileAccessHint(actualPath);
                 // TODO: Should we keep these images?
                 foreach (var image in scan)
                 {
@@ -395,8 +448,8 @@ internal class AutomatedScanning
 
         var message = new EmailMessage
         {
-            Subject = _placeholders.Substitute(_options.EmailSubject, false) ?? "",
-            BodyText = _placeholders.Substitute(_options.EmailBody, false),
+            Subject = _nameManager.Get(_options.EmailSubject, _nameContext with { IsFilePath = false }) ?? "",
+            BodyText = _nameManager.Get(_options.EmailBody, _nameContext with { IsFilePath = false }),
             AutoSend = _options.EmailAutoSend,
             SilentSend = _options.EmailSilentSend
         };
@@ -417,12 +470,13 @@ internal class AutomatedScanning
                 {
                     // The scan has already been exported to PDF, so use that file
                     OutputVerbose(ConsoleResources.AttachingExportedPDF);
-                    int digits = (int) Math.Floor(Math.Log10(_scanList.Count)) + 1;
+                    var context = NameContext.FromSaveParams(_saveParams with { BatchCount = _scanList.Count })
+                        with { IsFilePath = false };
                     int i = 0;
                     foreach (var path in _actualOutputPaths)
                     {
-                        string attachmentName = _placeholders.Substitute(_options.EmailFileName!, false, i++,
-                            _scanList.Count > 1 ? digits : 0);
+                        string attachmentName = _nameManager.Get(_options.EmailFileName!,
+                            context with { BatchIndex = i++ });
                         message.Attachments.Add(new EmailAttachment
                         {
                             FilePath = path,
@@ -546,6 +600,7 @@ internal class AutomatedScanning
             catch (Exception ex)
             {
                 _errorOutput.DisplayError(ConsoleResources.CouldntLoadEncryptionConfig, ex);
+                DisplayFileAccessHint(_options.EncryptConfig!);
                 return false;
             }
         }
@@ -576,6 +631,20 @@ internal class AutomatedScanning
         }
     }
 
+    private string GetDisplayPath(string path) => _sandboxBackend.GetHostPath(Path.GetFullPath(path));
+
+    private void DisplayFileAccessHint(string path)
+    {
+        var fullPath = Path.GetFullPath(path);
+        if (!_sandboxBackend.IsEnabled || File.Exists(fullPath))
+        {
+            return;
+        }
+        var command = _sandboxBackend.GetGrantAccessCommand(_sandboxBackend.GetHostPath(fullPath));
+        _errorOutput.DisplayError(ConsoleResources.MayNotHaveFileAccess + Environment.NewLine +
+                                  string.Format(ConsoleResources.GrantAccessCommand, command));
+    }
+
     private bool IsPdfFile(string? path)
     {
         if (path == null) return false;
@@ -584,9 +653,9 @@ internal class AutomatedScanning
 
     private async Task ExportToImageFiles()
     {
-        var path = _placeholders.Substitute(_options.OutputPath!);
+        var path = _nameManager.Get(_options.OutputPath!, _nameContext);
         await DoExportToImageFiles(_options.OutputPath!);
-        OutputVerbose(ConsoleResources.FinishedSavingImages, Path.GetFullPath(path));
+        OutputVerbose(ConsoleResources.FinishedSavingImages, GetDisplayPath(path));
     }
 
     private async Task DoExportToImageFiles(string outputPath)
@@ -599,6 +668,9 @@ internal class AutomatedScanning
                 : TiffCompression.Auto
         });
 
+        var imageSettings = _config.Get(c => c.ImageSettings);
+        int fileCount = _scanList.Sum(scan => SaveImagesOperation.GetFileCount(outputPath, scan.Count, imageSettings));
+        int fileIndex = 0;
         foreach (var scan in _scanList)
         {
             var op = _operationFactory.Create<SaveImagesOperation>();
@@ -612,8 +684,10 @@ internal class AutomatedScanning
                     i = op.Status.CurrentProgress;
                 }
             };
-            op.Start(outputPath, _placeholders, scan, _config.Get(c => c.ImageSettings));
+            op.Start(outputPath, scan, imageSettings,
+                _saveParams with { BatchCount = fileCount, BatchIndex = fileIndex });
             await op.Success;
+            fileIndex += SaveImagesOperation.GetFileCount(outputPath, scan.Count, imageSettings);
         }
     }
 
@@ -681,9 +755,8 @@ internal class AutomatedScanning
         }
         _config.Run.Set(c => c.PdfSettings.Compat, compat);
 
-        int scanIndex = 0;
         _actualOutputPaths = [];
-        foreach (var fileContents in _scanList)
+        foreach (var (fileContents, scanIndex) in _scanList.Select((x, i) => (x, i)))
         {
             var op = _operationFactory.Create<SavePdfOperation>();
             _cts.Token.Register(op.Cancel);
@@ -696,17 +769,17 @@ internal class AutomatedScanning
                     i = op.Status.CurrentProgress;
                 }
             };
-            int digits = (int) Math.Floor(Math.Log10(_scanList.Count)) + 1;
-            string actualPath = _placeholders.Substitute(path, true, scanIndex++, _scanList.Count > 1 ? digits : 0);
-            op.Start(actualPath, _placeholders, fileContents, _config.Get(c => c.PdfSettings), _ocrParams);
+            op.Start(path, fileContents, _config.Get(c => c.PdfSettings), _ocrParams,
+                saveParams: _saveParams with { BatchCount = _scanList.Count, BatchIndex = scanIndex });
             if (!await op.Success)
             {
                 return false;
             }
+            var actualPath = op.FirstFileSaved!;
             _actualOutputPaths.Add(actualPath);
             if (!email)
             {
-                OutputVerbose(ConsoleResources.SuccessfullySavedPdf, actualPath);
+                OutputVerbose(ConsoleResources.SuccessfullySavedPdf, GetDisplayPath(actualPath));
             }
         }
         return true;
@@ -734,8 +807,16 @@ internal class AutomatedScanning
             {
                 if (_options.WaitScan)
                 {
-                    OutputVerbose(ConsoleResources.PressEnterToScan);
-                    Console.ReadLine();
+                    OutputVerbose(OperatingSystem.IsWindows()
+                        ? ConsoleResources.PressEnterToScanWindows
+                        : ConsoleResources.PressEnterToScan);
+                    var input = Console.ReadLine();
+                    if (input == null)
+                    {
+                        // Ctrl+D or Ctrl+Z then Enter (EOF) detected - stop scanning and save
+                        OutputVerbose(ConsoleResources.StoppingScan);
+                        break;
+                    }
                 }
                 if (_options.Delay > 0)
                 {

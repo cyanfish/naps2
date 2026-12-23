@@ -8,6 +8,7 @@ public class FilePathWithPlaceholders
 {
     private readonly IFormBase _form;
     private readonly DialogHelper? _dialogHelper;
+    private readonly ISandboxBackend? _sandboxBackend;
 
     private readonly TextBox _path = new();
     private readonly Button _choose = new() { Text = UiStrings.Ellipsis };
@@ -16,10 +17,12 @@ public class FilePathWithPlaceholders
     private readonly LayoutVisibility _missingExtensionVis = new(false);
     private LayoutVisibility? _visibility;
 
-    public FilePathWithPlaceholders(IFormBase form, DialogHelper? dialogHelper = null)
+    public FilePathWithPlaceholders(IFormBase form, DialogHelper? dialogHelper = null,
+        ISandboxBackend? sandboxBackend = null)
     {
         _form = form;
         _dialogHelper = dialogHelper;
+        _sandboxBackend = sandboxBackend;
         _choose.Click += OpenPathDialog;
         _path.TextChanged += (_, _) =>
         {
@@ -108,23 +111,28 @@ public class FilePathWithPlaceholders
         {
             if (_dialogHelper!.PromptToSavePdf(_path.Text, out string? savePath))
             {
-                _path.Text = savePath!;
+                SetChosenPath(savePath!);
             }
         }
         else if (ImagesOnly)
         {
             if (_dialogHelper!.PromptToSaveImage(_path.Text, out string? savePath))
             {
-                _path.Text = savePath!;
+                SetChosenPath(savePath!);
             }
         }
         else
         {
             if (_dialogHelper!.PromptToSavePdfOrImage(_path.Text, out string? savePath))
             {
-                _path.Text = savePath!;
+                SetChosenPath(savePath!);
             }
         }
+    }
+
+    private void SetChosenPath(string savePath)
+    {
+        _path.Text = _sandboxBackend?.GetHostPath(savePath) ?? savePath;
     }
 
     private void OpenPlaceholdersForm()

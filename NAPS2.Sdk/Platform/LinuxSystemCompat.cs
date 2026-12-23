@@ -21,9 +21,11 @@ internal class LinuxSystemCompat : ISystemCompat
 
     public bool SupportsTheme => true;
 
-    public bool SupportsShowPageNumbers => false;
+    public bool SupportsShowPageNumbers => true;
 
     public bool SupportsProfilesToolbar => true;
+
+    public bool SupportsToolbarCustomization => true;
 
     public bool SupportsButtonActions => true;
 
@@ -40,8 +42,6 @@ internal class LinuxSystemCompat : ISystemCompat
     public bool CombinedPdfAndImageSaving => false;
 
     public bool ShouldRememberBackgroundOperations => true;
-
-    public bool RenderInWorker => false;
 
     public bool SupportsWinX86Worker => false;
 
@@ -124,5 +124,8 @@ internal class LinuxSystemCompat : ISystemCompat
     public IDisposable FileReadLock(string path) => new FileStream(path, FileMode.Open, FileAccess.Read);
 
     public IDisposable FileWriteLock(string path) => new FileStream(path, FileMode.Open, FileAccess.Write);
+
+    public bool IsFileWriteable(string path) =>
+        LinuxInterop.access(File.Exists(path) ? path : Path.GetDirectoryName(path)!, LinuxInterop.W_OK) == 0;
 }
 #endif

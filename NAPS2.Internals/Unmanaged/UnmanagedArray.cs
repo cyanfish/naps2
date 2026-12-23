@@ -10,7 +10,7 @@ public class UnmanagedArray<T> : UnmanagedBase<T[]> where T : notnull
 {
     public UnmanagedArray(IEnumerable<T> array)
     {
-        ElementSize = Marshal.SizeOf(typeof(T));
+        ElementSize = Marshal.SizeOf<T>();
         var arrayVal = array as IList<T> ?? array.ToList();
 
         Length = arrayVal.Count;
@@ -72,7 +72,7 @@ public class UnmanagedArray<T> : UnmanagedBase<T[]> where T : notnull
     {
         for (int i = 0; i < Length; ++i)
         {
-            Marshal.DestroyStructure(this[i], typeof(T));
+            Marshal.DestroyStructure<T>(this[i]);
         }
     }
 

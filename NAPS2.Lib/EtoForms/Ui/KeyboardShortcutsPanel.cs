@@ -117,7 +117,7 @@ internal class KeyboardShortcutsPanel : SettingsPanel
                 {
                     HeaderText = UiStrings.Shortcut,
                     DataCell = new TextBoxCell { Binding = new DelegateBinding<Shortcut, string>(GetShortcutLabel) },
-                    Width = 150
+                    Width = ShortcutColumnWidth
                 }
             }
         };
@@ -129,6 +129,10 @@ internal class KeyboardShortcutsPanel : SettingsPanel
         UpdateUi();
     }
 
+    // Fits the longest default shortcut ("Ctrl + Shift + Delete") with a small margin
+    private static int ShortcutColumnWidth =>
+        EtoPlatform.Current.IsGtk || EtoPlatform.Current.IsMac ? 140 : EtoPlatform.Current.IsWpf ? 130 : 120;
+
     public override string Title => UiStrings.KeyboardShortcuts;
 
     public override string IconName => "keyboard";
@@ -136,6 +140,11 @@ internal class KeyboardShortcutsPanel : SettingsPanel
     public override void OnShown()
     {
         _gridView.DataStore = Shortcuts;
+        if (EtoPlatform.Current.IsWinForms)
+        {
+            // Fix a WF-specific render glitch
+            Invoker.Current.InvokeDispatch(() => _gridView.Invalidate());
+        }
     }
 
     public override LayoutElement BuildFixedLayout()
@@ -192,7 +201,7 @@ internal class KeyboardShortcutsPanel : SettingsPanel
         {
             return;
         }
-        var text = _ksm.Stringify(e.KeyData);
+        var text = _ksm.KeysToInvariantString(e.KeyData);
         _transact.Set(selected.Accessor, text);
         UpdateUi();
     }
@@ -215,7 +224,7 @@ internal class KeyboardShortcutsPanel : SettingsPanel
         else
         {
             bool locked = _transactionConfig.AppLocked.Has(selected.Accessor);
-            _shortcutText.Text = GetKeyString(selected);
+            _shortcutText.Text = GetShortcutLabel(selected);
             _shortcutText.ReadOnly = true;
             _assign.Enabled = !locked;
             _unassign.Enabled = !locked && _shortcutText.Text != "";
@@ -223,24 +232,17 @@ internal class KeyboardShortcutsPanel : SettingsPanel
         _gridView.Invalidate();
     }
 
-    private string GetKeyString(Shortcut shortcut)
-    {
-        if (shortcut.Accessor == null) return "";
-
-        var keys = _ksm.Parse(_transactionConfig.Get(shortcut.Accessor));
-        return _ksm.Stringify(keys) ?? "";
-    }
-
     private string GetShortcutLabel(Shortcut shortcut)
     {
         if (shortcut.Accessor == null) return "";
 
         var keys = _ksm.Parse(_transactionConfig.Get(shortcut.Accessor));
-        return _ksm.Stringify(keys) ?? "";
+        return _ksm.KeysToLocalizedString(keys) ?? "";
     }
 
     public override void Save()
     {
+        if (!_transact.HasChanges) return;
         _transact.Commit();
         _desktopFormProvider.DesktopForm.ReassignKeyboardShortcuts();
     }

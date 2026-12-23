@@ -294,6 +294,25 @@ namespace NAPS2.Lang.ConsoleResources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to To grant access, run this command and try again:
+        ///{0}.
+        /// </summary>
+        internal static string GrantAccessCommand {
+            get {
+                return ResourceManager.GetString("GrantAccessCommand", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If this file exists, NAPS2 may not have access to it..
+        /// </summary>
+        internal static string MayNotHaveFileAccess {
+            get {
+                return ResourceManager.GetString("MayNotHaveFileAccess", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Imported file {0} of {1}..
         /// </summary>
         internal static string ImportedFile {
@@ -385,6 +404,24 @@ namespace NAPS2.Lang.ConsoleResources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The OCR language &quot;{0}&quot; is not installed. Run &quot;NAPS2.Console --install ocr-{0}&quot; to install it..
+        /// </summary>
+        internal static string OcrLanguageNotInstalled {
+            get {
+                return ResourceManager.GetString("OcrLanguageNotInstalled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The OCR language &quot;{0}&quot; is not recognized. Use a three-letter language code (e.g. &quot;eng&quot; for English)..
+        /// </summary>
+        internal static string OcrLanguageNotRecognized {
+            get {
+                return ResourceManager.GetString("OcrLanguageNotRecognized", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Only one of --interleave, --deinterleave, --altinterleave, --altdeinterleave can be specified..
         /// </summary>
         internal static string OnlyOneInterleaveOption {
@@ -430,11 +467,20 @@ namespace NAPS2.Lang.ConsoleResources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Press Enter to scan..
+        ///   Looks up a localized string similar to Press Enter to scan, or Ctrl+D to stop and save..
         /// </summary>
         internal static string PressEnterToScan {
             get {
                 return ResourceManager.GetString("PressEnterToScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Press Enter to scan, or Ctrl+Z then Enter to stop and save..
+        /// </summary>
+        internal static string PressEnterToScanWindows {
+            get {
+                return ResourceManager.GetString("PressEnterToScanWindows", resourceCulture);
             }
         }
         
@@ -481,6 +527,15 @@ namespace NAPS2.Lang.ConsoleResources {
         internal static string StartingScan {
             get {
                 return ResourceManager.GetString("StartingScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stopping scan and saving....
+        /// </summary>
+        internal static string StoppingScan {
+            get {
+                return ResourceManager.GetString("StoppingScan", resourceCulture);
             }
         }
         

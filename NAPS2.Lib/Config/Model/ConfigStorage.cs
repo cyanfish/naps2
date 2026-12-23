@@ -166,7 +166,7 @@ public class ConfigStorage<TConfig>
         // TODO: We should probably detect and throw an exception for cycles rather than stack overflowing
         foreach (var propData in ConfigLookup.GetPropertyData(node.ValueType))
         {
-            var childObj = propData.PropertyInfo.GetValue(obj);
+            var childObj = propData.Getter(obj);
             var childNode = node.Children.GetOrSet(propData.Name, () => new StorageNode(propData.Type)
             {
                 Key = propData.Name,
@@ -204,9 +204,15 @@ public class ConfigStorage<TConfig>
     {
         if (dst.IsLeaf)
         {
-            var value = serializer.DeserializeFromXElement(dst.ValueType, src);
-            dst.Value = value;
-            dst.State = NodeState.Present;
+            try
+            {
+                dst.Value = serializer.DeserializeFromXElement(dst.ValueType, src);
+                dst.State = NodeState.Present;
+            }
+            catch (Exception ex)
+            {
+                Log.ErrorException($"Error parsing config value for {src.Name}", ex);
+            }
             return;
         }
         var propDataDict = ConfigLookup.GetPropertyData(dst.ValueType).ToDictionary(x => x.Name);
@@ -216,7 +222,7 @@ public class ConfigStorage<TConfig>
             if (!propDataDict.ContainsKey(key))
             {
                 // Unexpected element; best to ignore rather than blow up the config (e.g. after a version downgrade)
-                // TODO: Log?
+                Log.Error($"Unknown config key {key}");
                 continue;
             }
             var propData = propDataDict[key];

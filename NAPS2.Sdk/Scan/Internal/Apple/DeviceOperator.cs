@@ -116,10 +116,14 @@ internal class DeviceOperator : ICScannerDeviceDelegate
 
     public override void DidScanToBandData(ICScannerDevice scanner, ICScannerBandData data)
     {
+        if (data.DataStartRow >= data.FullImageHeight)
+        {
+            _logger.LogDebug("DidScanToBandData ignoring band past the end of the image");
+            return;
+        }
         var expectedBufferLength = (int) (data.FullImageHeight * data.BytesPerRow);
         _buffer ??= new MemoryStream(expectedBufferLength);
         data.DataBuffer!.AsStream().CopyTo(_buffer);
-        // TODO: The buffer gets written pretty much all at once, at least for escl - maybe we can/should reuse TwainProgressEstimator
         _scanEvents.PageProgress(_buffer.Length / (double) expectedBufferLength);
 
         if (_buffer.Length >= expectedBufferLength)
@@ -166,7 +170,6 @@ internal class DeviceOperator : ICScannerDeviceDelegate
                             "{PixelDataType} {NumComponents} {BitsPerComponent}",
                             data.PixelDataType, data.NumComponents, data.BitsPerComponent);
                     }
-                    _scanEvents.PageStart();
                 }
                 finally
                 {
@@ -188,6 +191,10 @@ internal class DeviceOperator : ICScannerDeviceDelegate
             {
                 _callback(image);
             }
+            if (_unit is ICScannerFunctionalUnitDocumentFeeder)
+            {
+                _scanEvents.PageStart();
+            }
         });
     }
 
@@ -204,7 +211,6 @@ internal class DeviceOperator : ICScannerDeviceDelegate
                 var nsImage = new NSImage(url);
                 var image = FromNsImage(nsImage);
                 tcs.SetResult(image);
-                _scanEvents.PageStart();
             }
             catch (Exception ex)
             {

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Threading;
-using Eto.Drawing;
 using Eto.Forms;
 using NAPS2.Config.Model;
 using NAPS2.EtoForms.Layout;
@@ -9,13 +8,6 @@ using NAPS2.ImportExport;
 using NAPS2.Scan;
 using NAPS2.Scan.Batch;
 using NAPS2.Scan.Exceptions;
-using Button = Eto.Forms.Button;
-using Control = Eto.Forms.Control;
-using DialogResult = Eto.Forms.DialogResult;
-using Label = Eto.Forms.Label;
-using MessageBox = Eto.Forms.MessageBox;
-using MessageBoxButtons = Eto.Forms.MessageBoxButtons;
-using RadioButton = Eto.Forms.RadioButton;
 
 namespace NAPS2.EtoForms.Ui;
 
@@ -53,7 +45,8 @@ public class BatchScanForm : EtoDialogBase
     private CancellationTokenSource _cts = new();
 
     public BatchScanForm(Naps2Config config, DialogHelper dialogHelper, IProfileManager profileManager,
-        IBatchScanPerformer batchScanPerformer, ErrorOutput errorOutput, IIconProvider iconProvider)
+        IBatchScanPerformer batchScanPerformer, ErrorOutput errorOutput, IIconProvider iconProvider,
+        ISandboxBackend sandboxBackend)
         : base(config)
     {
         Title = UiStrings.BatchScanFormTitle;
@@ -71,7 +64,7 @@ public class BatchScanForm : EtoDialogBase
         _filePerScan = new RadioButton { Text = UiStrings.OneFilePerScan };
         _filePerPage = new RadioButton(_filePerScan) { Text = UiStrings.OneFilePerPage };
         _separateByPatchT = new RadioButton(_filePerScan) { Text = UiStrings.SeparateByPatchT };
-        _filePath = new(this, dialogHelper) { RequireExtension = true };
+        _filePath = new(this, dialogHelper, sandboxBackend) { RequireExtension = true };
         _profile.Format = x => x.DisplayName;
 
         _start.Click += Start;
@@ -116,9 +109,9 @@ public class BatchScanForm : EtoDialogBase
         UpdateUIFromSettings();
 
         FormStateController.FixedHeightLayout = true;
+        DefaultButton = _start;
         AbortButton = _cancel;
 
-        int profileButtonWidth = EtoPlatform.Current.IsWpf ? 32 : 30;
         LayoutController.Content = L.Column(
             L.Row(
                 _status.Scale().AlignCenter().NaturalWidth(200),
@@ -133,8 +126,10 @@ public class BatchScanForm : EtoDialogBase
                     C.Label(UiStrings.ProfileLabel),
                     L.Row(
                         _profile.AsControl().Scale().NaturalWidth(100),
-                        C.Button(EditProfileCommand, ButtonImagePosition.Overlay).Width(profileButtonWidth),
-                        C.Button(NewProfileCommand, ButtonImagePosition.Overlay).Width(profileButtonWidth)
+                        C.Button(EditProfileCommand, ButtonImagePosition.Overlay)
+                            .Width(EtoPlatform.Current.IconButtonSize),
+                        C.Button(NewProfileCommand, ButtonImagePosition.Overlay)
+                            .Width(EtoPlatform.Current.IconButtonSize)
                     ),
                     _singleScan,
                     _multipleScansPrompt,
@@ -349,14 +344,17 @@ public class BatchScanForm : EtoDialogBase
     {
         try
         {
-            await _batchScanPerformer.PerformBatchScan(_transactionConfig.Get(c => c.BatchSettings), this,
-                image => Invoker.Current.Invoke(() => ImageCallback(image)), ProgressCallback, _cts.Token);
-            Invoker.Current.Invoke(() =>
+            bool started = await _batchScanPerformer.PerformBatchScan(_transactionConfig.Get(c => c.BatchSettings),
+                this, image => Invoker.Current.Invoke(() => ImageCallback(image)), ProgressCallback, _cts.Token);
+            if (started)
             {
-                _status.Text = _cts.IsCancellationRequested
-                    ? MiscResources.BatchStatusCancelled
-                    : MiscResources.BatchStatusComplete;
-            });
+                Invoker.Current.Invoke(() =>
+                {
+                    _status.Text = _cts.IsCancellationRequested
+                        ? UiStrings.BatchStatusCancelled
+                        : UiStrings.BatchStatusComplete;
+                });
+            }
         }
         catch (ScanDriverException ex)
         {
@@ -373,8 +371,8 @@ public class BatchScanForm : EtoDialogBase
         catch (Exception ex)
         {
             Log.ErrorException("Error in batch scan", ex);
-            _errorOutput.DisplayError(MiscResources.BatchError, ex);
-            Invoker.Current.Invoke(() => { _status.Text = MiscResources.BatchStatusError; });
+            _errorOutput.DisplayError(UiStrings.BatchError, ex);
+            Invoker.Current.Invoke(() => { _status.Text = UiStrings.BatchStatusError; });
         }
         Invoker.Current.Invoke(() =>
         {
@@ -382,7 +380,7 @@ public class BatchScanForm : EtoDialogBase
             _cts = new CancellationTokenSource();
             _start.Enabled = true;
             _cancel.Enabled = true;
-            _cancel.Text = MiscResources.Close;
+            _cancel.Text = UiStrings.Close;
             EnableDisableSettings(true);
             Focus();
         });
@@ -393,16 +391,36 @@ public class BatchScanForm : EtoDialogBase
         Invoker.Current.Invoke(() => { _status.Text = status; });
     }
 
+    /// <summary>
+    /// Shows a status as if a batch scan were in progress (or done, if specified).
+    /// </summary>
+    internal void SimulateStatus(string status, bool done)
+    {
+        _status.Text = status;
+        if (done)
+        {
+            _cancel.Text = UiStrings.Close;
+        }
+    }
+
     private void Cancel(object? sender, EventArgs e)
     {
         if (_batchRunning)
         {
-            if (MessageBox.Show(MiscResources.ConfirmCancelBatch, MiscResources.CancelBatch, MessageBoxButtons.YesNo,
-                    MessageBoxType.Question, MessageBoxDefaultButton.Yes) == DialogResult.Yes)
+            var result = MessageDialog.Show(this,
+                new MessageDialogOptions
+                {
+                    Title = UiStrings.BatchScanFormTitle,
+                    Text = UiStrings.ConfirmCancelBatch,
+                    Type = MessageBoxType.Question,
+                    PrimaryText = UiStrings.CancelBatch,
+                    CloseText = UiStrings.KeepScanning
+                });
+            if (result == MessageDialogResult.Primary)
             {
                 _cts.Cancel();
                 _cancel.Enabled = false;
-                _status.Text = MiscResources.BatchStatusCancelling;
+                _status.Text = UiStrings.BatchStatusCancelling;
             }
         }
         else

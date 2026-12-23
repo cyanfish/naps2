@@ -27,8 +27,11 @@
   <data name="OK" xml:space="preserve">
     <value>OK</value>
   </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Försök igen</value>
+  </data>
   <data name="Donate" xml:space="preserve">
-    <value>Donerar</value>
+    <value>Donera</value>
   </data>
   <data name="ProfilesFormTitle" xml:space="preserve">
     <value>Profiler</value>
@@ -159,6 +162,9 @@
   <data name="MoveDown" xml:space="preserve">
     <value>Flytta ner</value>
   </data>
+  <data name="MoveUpDown" xml:space="preserve">
+    <value>Flytta upp/ner</value>
+  </data>
   <data name="Reorder" xml:space="preserve">
     <value>Sortera om</value>
   </data>
@@ -194,6 +200,9 @@
   </data>
   <data name="Settings" xml:space="preserve">
     <value>Inställningar</value>
+  </data>
+  <data name="GeneralSettings" xml:space="preserve">
+    <value>Allmänna inställningar</value>
   </data>
   <data name="Interface" xml:space="preserve">
     <value>Gränssnitt</value>
@@ -284,12 +293,6 @@
   </data>
   <data name="EsclDriver" xml:space="preserve">
     <value>ESCL-drivrutin</value>
-  </data>
-  <data name="EsclNetworkDriver" xml:space="preserve">
-    <value>ESCL-nätverksdrivrutin</value>
-  </data>
-  <data name="EsclUsbDriver" xml:space="preserve">
-    <value>ESCL-USB-drivrutin</value>
   </data>
   <data name="AppleDriver" xml:space="preserve">
     <value>Apple-drivrutin</value>
@@ -427,7 +430,7 @@
     <value>Återgå</value>
   </data>
   <data name="AutoCrop" xml:space="preserve">
-    <value>Auto-Crop</value>
+    <value>Beskär automatiskt</value>
   </data>
   <data name="ApplyToSelected" xml:space="preserve">
     <value>Tillämpa på {0} markerade bilder</value>
@@ -456,6 +459,9 @@
   <data name="SinglePageFiles" xml:space="preserve">
     <value>Enkelsidiga sidfiler</value>
   </data>
+  <data name="AllowJbig2Compression" xml:space="preserve">
+    <value>Allow JBIG2 compression</value>
+  </data>
   <data name="EncryptPdf" xml:space="preserve">
     <value>Kryptera PDF</value>
   </data>
@@ -464,9 +470,6 @@
   </data>
   <data name="RestoreDefaults" xml:space="preserve">
     <value>Återställ standard</value>
-  </data>
-  <data name="PdfSettingsFormTitle" xml:space="preserve">
-    <value>PDF-inställningar</value>
   </data>
   <data name="AllowPrinting" xml:space="preserve">
     <value>Tillåt utskrift</value>
@@ -582,12 +585,6 @@
   <data name="CompressionLabel" xml:space="preserve">
     <value>Komprimera:</value>
   </data>
-  <data name="ImageSettingsFormTitle" xml:space="preserve">
-    <value>Bildinställningar</value>
-  </data>
-  <data name="EmailSettingsFormTitle" xml:space="preserve">
-    <value>E-postinställningar</value>
-  </data>
   <data name="SettingsFormTitle" xml:space="preserve">
     <value>Inställningar</value>
   </data>
@@ -688,7 +685,7 @@
     <value>Räta upp skannade sidor</value>
   </data>
   <data name="AutoCropScannedPages" xml:space="preserve">
-    <value>Auto-crop scanned pages</value>
+    <value>Beskär skannade sidor automatiskt</value>
   </data>
   <data name="BrightnessContrastAfterScan" xml:space="preserve">
     <value>Tillämpa ljus/kontrast efter skanning</value>
@@ -713,6 +710,9 @@
   </data>
   <data name="TwainImplLabel" xml:space="preserve">
     <value>TWAIN-implementering:</value>
+  </data>
+  <data name="AppleImplLabel" xml:space="preserve">
+    <value>Implementering av Apple-drivrutin:</value>
   </data>
   <data name="BatchScanFormTitle" xml:space="preserve">
     <value>Mängdskanning</value>
@@ -822,8 +822,17 @@
   <data name="Connect" xml:space="preserve">
     <value>Anslut</value>
   </data>
+  <data name="WaitingToConnect" xml:space="preserve">
+    <value>Väntar på att ansluta.</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Ansluter...</value>
+  </data>
   <data name="ConnectionError" xml:space="preserve">
     <value>Anslutningsfel.</value>
+  </data>
+  <data name="ConnectionTimedOut" xml:space="preserve">
+    <value>Anslutningen tog för lång tid.</value>
   </data>
   <data name="AlwaysAsk" xml:space="preserve">
     <value>Fråga alltid</value>
@@ -847,9 +856,6 @@
     <value>Hittar du inte din skanner? Läs om begränsningar i NAPS2 som Flatpak.</value>
   </data>
   <data name="KeyboardShortcuts" xml:space="preserve">
-    <value>Kortkommandon</value>
-  </data>
-  <data name="KeyboardShortcutsFormTitle" xml:space="preserve">
     <value>Kortkommandon</value>
   </data>
   <data name="ScanWithProfile" xml:space="preserve">
@@ -958,21 +964,129 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
     <value>Shift</value>
   </data>
   <data name="Compress" xml:space="preserve">
-    <value>Compress</value>
+    <value>Komprimera</value>
   </data>
   <data name="ResolutionDpiLabel" xml:space="preserve">
-    <value>Resolution (dpi):</value>
+    <value>Upplösning (DPI):</value>
   </data>
   <data name="DimensionsLabel" xml:space="preserve">
-    <value>Dimensions:</value>
+    <value>Mått:</value>
   </data>
   <data name="PixelDimensionsLabel" xml:space="preserve">
-    <value>Pixel dimensions:</value>
+    <value>Pixelmått:</value>
   </data>
   <data name="UseJpegCompression" xml:space="preserve">
-    <value>Use JPEG compression</value>
+    <value>Använd JPEG-komprimering</value>
   </data>
   <data name="JpegQualityLabel" xml:space="preserve">
-    <value>JPEG quality:</value>
+    <value>JPEG-kvalitet:</value>
+  </data>
+  <data name="MissingFileExtension" xml:space="preserve">
+    <value>Filnamnsändelse saknas (t.ex. ".pdf")</value>
+  </data>
+  <data name="AlignLeft" xml:space="preserve">
+    <value>Vänsterjustera</value>
+  </data>
+  <data name="AlignCenter" xml:space="preserve">
+    <value>Centrera</value>
+  </data>
+  <data name="AlignRight" xml:space="preserve">
+    <value>Högerjustera</value>
+  </data>
+  <data name="AlignTop" xml:space="preserve">
+    <value>Toppjustera</value>
+  </data>
+  <data name="AlignMiddle" xml:space="preserve">
+    <value>Mittenjustera</value>
+  </data>
+  <data name="AlignBottom" xml:space="preserve">
+    <value>Bottenjustera</value>
+  </data>
+  <data name="Swap" xml:space="preserve">
+    <value>Vänd</value>
+  </data>
+  <data name="SplitVertically" xml:space="preserve">
+    <value>Dela lodrätt</value>
+  </data>
+  <data name="SplitHorizontally" xml:space="preserve">
+    <value>Dela vågrätt</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Hjälp</value>
+  </data>
+  <data name="ToggleOrientation" xml:space="preserve">
+    <value>Växla orientering</value>
+  </data>
+  <data name="ToggleView" xml:space="preserve">
+    <value>Växla visningsläge</value>
+  </data>
+  <data name="ToolbarSettings" xml:space="preserve">
+    <value>Verktygsfältinställningar</value>
+  </data>
+  <data name="CustomizeToolbar" xml:space="preserve">
+    <value>Anpassa verktygsfält</value>
+  </data>
+  <data name="Toolbar" xml:space="preserve">
+    <value>Verktygsfält</value>
+  </data>
+  <data name="ProfilesToolbar" xml:space="preserve">
+    <value>Verktygsfältet "Profiler"</value>
+  </data>
+  <data name="PositionLabel" xml:space="preserve">
+    <value>Position:</value>
+  </data>
+  <data name="ButtonsLabel" xml:space="preserve">
+    <value>Knappar:</value>
+  </data>
+  <data name="WindowsKey" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="EnterKey" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="DeleteKey" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
+  <data name="InsertKey" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="EscapeKey" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="SpaceKey" xml:space="preserve">
+    <value>Space</value>
+  </data>
+  <data name="TabKey" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="BackspaceKey" xml:space="preserve">
+    <value>Backspace</value>
+  </data>
+  <data name="HomeKey" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="EndKey" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="PageUpKey" xml:space="preserve">
+    <value>Page Up</value>
+  </data>
+  <data name="PageDownKey" xml:space="preserve">
+    <value>Page Down</value>
+  </data>
+  <data name="UpArrowKey" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="DownArrowKey" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="LeftArrowKey" xml:space="preserve">
+    <value>Vänster</value>
+  </data>
+  <data name="RightArrowKey" xml:space="preserve">
+    <value>Höger</value>
+  </data>
+  <data name="PauseKey" xml:space="preserve">
+    <value>Pause</value>
   </data>
 </root>

@@ -384,6 +384,33 @@ namespace NAPS2.Lang.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Last Used View.
+        /// </summary>
+        internal static string PreviewPaneMode_LastUsed {
+            get {
+                return ResourceManager.GetString("PreviewPaneMode_LastUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview Pane.
+        /// </summary>
+        internal static string PreviewPaneMode_PreviewPane {
+            get {
+                return ResourceManager.GetString("PreviewPaneMode_PreviewPane", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New Window.
+        /// </summary>
+        internal static string PreviewPaneMode_NewWindow {
+            get {
+                return ResourceManager.GetString("PreviewPaneMode_NewWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Always Prompt.
         /// </summary>
         internal static string SaveButtonDefaultAction_AlwaysPrompt {
@@ -641,6 +668,42 @@ namespace NAPS2.Lang.Resources {
         internal static string WiaVersion_Wia20 {
             get {
                 return ResourceManager.GetString("WiaVersion_Wia20", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Top.
+        /// </summary>
+        internal static string DockStyle_Top {
+            get {
+                return ResourceManager.GetString("DockStyle_Top", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left.
+        /// </summary>
+        internal static string DockStyle_Left {
+            get {
+                return ResourceManager.GetString("DockStyle_Left", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bottom.
+        /// </summary>
+        internal static string DockStyle_Bottom {
+            get {
+                return ResourceManager.GetString("DockStyle_Bottom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right.
+        /// </summary>
+        internal static string DockStyle_Right {
+            get {
+                return ResourceManager.GetString("DockStyle_Right", resourceCulture);
             }
         }
     }

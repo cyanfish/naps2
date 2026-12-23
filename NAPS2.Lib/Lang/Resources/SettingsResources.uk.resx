@@ -16,13 +16,13 @@
     <value>Чорно-біле</value>
   </data>
   <data name="BitDepth_24Color" xml:space="preserve">
-    <value>Кольорове (24-бітне)</value>
+    <value>Кольорове, 24 біти</value>
   </data>
   <data name="BitDepth_8Grayscale" xml:space="preserve">
     <value>Відтінки сірого</value>
   </data>
   <data name="DpiFormat" xml:space="preserve">
-    <value>{0} DPI (точок на дюйм)</value>
+    <value>{0} dpi (точок на дюйм)</value>
   </data>
   <data name="EmailProviderType_CustomSmtp" xml:space="preserve">
     <value>Власний SMTP</value>
@@ -124,7 +124,7 @@
     <value>LZW</value>
   </data>
   <data name="TiffComp_None" xml:space="preserve">
-    <value>Нічого</value>
+    <value>Немає</value>
   </data>
   <data name="TwainImpl_Default" xml:space="preserve">
     <value>За замовчуванням</value>
@@ -143,6 +143,15 @@
   </data>
   <data name="TwainImpl_X64" xml:space="preserve">
     <value>x64</value>
+  </data>
+  <data name="AppleImpl_Default" xml:space="preserve">
+    <value>За замовчуванням</value>
+  </data>
+  <data name="AppleImpl_FileTransfer" xml:space="preserve">
+    <value>Передача файлів</value>
+  </data>
+  <data name="AppleImpl_MemoryTransfer" xml:space="preserve">
+    <value>Передавання через пам'ять</value>
   </data>
   <data name="WiaVersion_Default" xml:space="preserve">
     <value>За замовчуванням</value>
@@ -179,5 +188,17 @@
   </data>
   <data name="Theme_Dark" xml:space="preserve">
     <value>Темна</value>
+  </data>
+  <data name="DockStyle_Top" xml:space="preserve">
+    <value>Зверху</value>
+  </data>
+  <data name="DockStyle_Left" xml:space="preserve">
+    <value>Ліворуч</value>
+  </data>
+  <data name="DockStyle_Bottom" xml:space="preserve">
+    <value>Знизу</value>
+  </data>
+  <data name="DockStyle_Right" xml:space="preserve">
+    <value>Праворуч</value>
   </data>
 </root>
