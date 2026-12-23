@@ -46,6 +46,8 @@ public class ClientServerTests
         Assert.Equal("HP Blah", caps.MakeAndModel);
         Assert.Equal("123abc", caps.SerialNumber);
         Assert.Equal($"http://naps2-{uuid}.local.:{deviceConfig.Port}/eSCL/admin", caps.AdminUri);
+        Assert.Contains("CompressionFactor", caps.Naps2Extensions);
+        Assert.Equal(new EsclRange(0, 99, 25, 1), caps.CompressionFactorSupport);
 
         using var httpClient = new HttpClient();
         var adminResponse =
