@@ -131,8 +131,8 @@ public class MacDesktopForm : DesktopForm
             {
                 new SubMenuItem
                 {
-                    // TODO: Localize this?
-                    Text = "File",
+                    // This matches the default "File" menu so that Eto adds its items (e.g. "Close") to it
+                    Text = UiStrings.File,
                     Items =
                     {
                         Commands.Import,

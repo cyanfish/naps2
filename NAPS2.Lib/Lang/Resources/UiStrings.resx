@@ -321,6 +321,9 @@
   <data name="BrightnessLabel" xml:space="preserve">
     <value>Brightness:</value>
   </data>
+  <data name="BringAllToFront" xml:space="preserve">
+    <value>Bring All To Front</value>
+  </data>
   <data name="ButtonsLabel" xml:space="preserve">
     <value>Buttons:</value>
   </data>
@@ -469,6 +472,9 @@ Hold "{2}" to move faster.</value>
   <data name="CustomRotationHelp" xml:space="preserve">
     <value>Select the angle to rotate.
 Or click and drag to draw a line aligned with the page (vertically or horizontally).</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>Cut</value>
   </data>
   <data name="Day2Digit" xml:space="preserve">
     <value>Day (01-31)</value>
@@ -668,6 +674,9 @@ Or click and drag to draw a line aligned with the page (vertically or horizontal
   <data name="ExitWithUnsavedChanges" xml:space="preserve">
     <value>You have unsaved changes. Are you sure you want to exit and discard those changes?</value>
   </data>
+  <data name="File" xml:space="preserve">
+    <value>File</value>
+  </data>
   <data name="FileInUse" xml:space="preserve">
     <value>The file could not be overwritten because it is currently in use.</value>
   </data>
@@ -742,6 +751,12 @@ Or click and drag to draw a line aligned with the page (vertically or horizontal
   </data>
   <data name="Help" xml:space="preserve">
     <value>Help</value>
+  </data>
+  <data name="HideApp" xml:space="preserve">
+    <value>Hide {0}</value>
+  </data>
+  <data name="HideOthers" xml:space="preserve">
+    <value>Hide Others</value>
   </data>
   <data name="HomeKey" xml:space="preserve">
     <value>Home</value>
@@ -869,6 +884,9 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   </data>
   <data name="Metadata" xml:space="preserve">
     <value>Metadata</value>
+  </data>
+  <data name="Minimize" xml:space="preserve">
+    <value>Minimize</value>
   </data>
   <data name="Minute2Digit" xml:space="preserve">
     <value>Minute (00-59)</value>
@@ -1103,6 +1121,9 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   </data>
   <data name="Provider" xml:space="preserve">
     <value>Provider</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>Quit</value>
   </data>
   <data name="ReadyForScan" xml:space="preserve">
     <value>Ready for scan {0}.</value>
@@ -1341,6 +1362,9 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   <data name="Show" xml:space="preserve">
     <value>Show</value>
   </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Show All</value>
+  </data>
   <data name="ShowNativeTwainProgress" xml:space="preserve">
     <value>Show native TWAIN progress</value>
   </data>
@@ -1514,6 +1538,9 @@ If your scanner doesn't support "Duplex" scanning, follow these instructions:
   </data>
   <data name="WiaVersionLabel" xml:space="preserve">
     <value>Wia Version:</value>
+  </data>
+  <data name="Window" xml:space="preserve">
+    <value>Window</value>
   </data>
   <data name="WindowsKey" xml:space="preserve">
     <value>Win</value>

@@ -32,6 +32,7 @@ public class MacEtoPlatform : EtoPlatform
         var application = new Application(Platforms.macOS);
         var nsApp = (NSApplication) application.ControlObject;
         nsApp.Delegate = new MacAppDelegate();
+        application.LocalizeString += (_, e) => e.LocalizedText = LocalizeSystemString(e.Text);
         application.Initialized += (_, _) =>
         {
             // As we start as a background-only process, the launch doesn't activate us (at least on newer macOS
@@ -46,6 +47,31 @@ public class MacEtoPlatform : EtoPlatform
         };
         return application;
     }
+
+    // Eto creates the standard macOS menus and menu items with English text and raises LocalizeString for each one.
+    private static string? LocalizeSystemString(string text) => text switch
+    {
+        "&File" => UiStrings.File,
+        "&Edit" => UiStrings.Edit,
+        "&Window" => UiStrings.Window,
+        "&Help" => UiStrings.Help,
+        "Hide {0}" => UiStrings.HideApp,
+        "Hide Others" => UiStrings.HideOthers,
+        "Show All" => UiStrings.ShowAll,
+        "Quit" => UiStrings.Quit,
+        "Close" => UiStrings.Close,
+        "Undo" => UiStrings.Undo,
+        "Redo" => UiStrings.Redo,
+        "Cut" => UiStrings.Cut,
+        "Copy" => UiStrings.Copy,
+        "Paste" => UiStrings.Paste,
+        "Delete" => UiStrings.Delete,
+        "Select All" => UiStrings.SelectAll,
+        "Minimize" => UiStrings.Minimize,
+        "Zoom" => UiStrings.Zoom,
+        "Bring All To Front" => UiStrings.BringAllToFront,
+        _ => null
+    };
 
     public override void SetSystemTheme()
     {

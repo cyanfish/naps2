@@ -453,6 +453,12 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string BringAllToFront {
+            get {
+                return ResourceManager.GetString("BringAllToFront", resourceCulture);
+            }
+        }
+        
         internal static string ButtonsLabel {
             get {
                 return ResourceManager.GetString("ButtonsLabel", resourceCulture);
@@ -720,6 +726,12 @@ namespace NAPS2.Lang.Resources {
         internal static string CustomRotationHelp {
             get {
                 return ResourceManager.GetString("CustomRotationHelp", resourceCulture);
+            }
+        }
+        
+        internal static string Cut {
+            get {
+                return ResourceManager.GetString("Cut", resourceCulture);
             }
         }
         
@@ -1119,6 +1131,12 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string File {
+            get {
+                return ResourceManager.GetString("File", resourceCulture);
+            }
+        }
+        
         internal static string FileInUse {
             get {
                 return ResourceManager.GetString("FileInUse", resourceCulture);
@@ -1266,6 +1284,18 @@ namespace NAPS2.Lang.Resources {
         internal static string Help {
             get {
                 return ResourceManager.GetString("Help", resourceCulture);
+            }
+        }
+        
+        internal static string HideApp {
+            get {
+                return ResourceManager.GetString("HideApp", resourceCulture);
+            }
+        }
+        
+        internal static string HideOthers {
+            get {
+                return ResourceManager.GetString("HideOthers", resourceCulture);
             }
         }
         
@@ -1506,6 +1536,12 @@ namespace NAPS2.Lang.Resources {
         internal static string Metadata {
             get {
                 return ResourceManager.GetString("Metadata", resourceCulture);
+            }
+        }
+        
+        internal static string Minimize {
+            get {
+                return ResourceManager.GetString("Minimize", resourceCulture);
             }
         }
         
@@ -1974,6 +2010,12 @@ namespace NAPS2.Lang.Resources {
         internal static string Provider {
             get {
                 return ResourceManager.GetString("Provider", resourceCulture);
+            }
+        }
+        
+        internal static string Quit {
+            get {
+                return ResourceManager.GetString("Quit", resourceCulture);
             }
         }
         
@@ -2451,6 +2493,12 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string ShowAll {
+            get {
+                return ResourceManager.GetString("ShowAll", resourceCulture);
+            }
+        }
+        
         internal static string ShowNativeTwainProgress {
             get {
                 return ResourceManager.GetString("ShowNativeTwainProgress", resourceCulture);
@@ -2796,6 +2844,12 @@ namespace NAPS2.Lang.Resources {
         internal static string WiaVersionLabel {
             get {
                 return ResourceManager.GetString("WiaVersionLabel", resourceCulture);
+            }
+        }
+        
+        internal static string Window {
+            get {
+                return ResourceManager.GetString("Window", resourceCulture);
             }
         }
         
