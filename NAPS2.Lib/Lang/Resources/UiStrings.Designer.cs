@@ -321,6 +321,12 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string AutoLevels {
+            get {
+                return ResourceManager.GetString("AutoLevels", resourceCulture);
+            }
+        }
+        
         internal static string AutoSaveError {
             get {
                 return ResourceManager.GetString("AutoSaveError", resourceCulture);

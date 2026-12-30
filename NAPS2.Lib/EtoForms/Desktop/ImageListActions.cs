@@ -75,6 +75,10 @@ public class ImageListActions
         _imageList.Mutate(new ImageListMutation.AddTransforms([new CorrectionTransform(CorrectionMode.Document)]),
             Selection);
 
+    public void AutoLevels() =>
+        _imageList.Mutate(new ImageListMutation.AddTransforms([new CorrectionTransform(CorrectionMode.AutoLevels)]),
+            Selection);
+
     // TODO: Does it make sense to move this method somewhere else?
     public void Deskew()
     {

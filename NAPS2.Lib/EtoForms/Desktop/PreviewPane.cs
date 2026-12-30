@@ -307,6 +307,7 @@ public class PreviewPane : IDisposable
             MakeEditToolButton<BlackWhiteEditor>(),
             MakeEditToolButton<SharpenEditor>(),
             MakeToolButton(Commands.DocumentCorrection),
+            MakeToolButton(Commands.AutoLevels),
             MakeEditToolButton<CompressEditor>(),
             MakeEditToolButton<SplitEditor>(),
             MakeEditToolButton<CombineEditor>()
@@ -392,6 +393,7 @@ public class PreviewPane : IDisposable
             EditToggle<BlackWhiteEditor>(),
             EditToggle<SharpenEditor>(),
             HeaderButton(CreateHeaderButton(Commands.DocumentCorrection)),
+            HeaderButton(CreateHeaderButton(Commands.AutoLevels)),
             EditToggle<CompressEditor>(),
             EditToggle<SplitEditor>(),
             EditToggle<CombineEditor>()
@@ -761,6 +763,7 @@ public class PreviewPane : IDisposable
         _previewKsm.Assign(ks.ImageSaturation, Commands.HueSat);
         _previewKsm.Assign(ks.ImageSharpen, Commands.Sharpen);
         _previewKsm.Assign(ks.ImageDocumentCorrection, Commands.DocumentCorrection);
+        _previewKsm.Assign(ks.ImageAutoLevels, Commands.AutoLevels);
         _previewKsm.Assign(ks.ImageCompress, Commands.Compress);
         _previewKsm.Assign(ks.ImageSplit, Commands.Split);
         _previewKsm.Assign(ks.ImageCombine, Commands.Combine);

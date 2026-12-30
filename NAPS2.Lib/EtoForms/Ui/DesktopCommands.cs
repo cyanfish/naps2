@@ -182,6 +182,11 @@ public class DesktopCommands : IDisposable
             Text = UiStrings.DocumentCorrection,
             IconName = "document"
         };
+        AutoLevels = new ActionCommand(imageListActions.AutoLevels)
+        {
+            Text = UiStrings.AutoLevels,
+            IconName = "color_gradient"
+        };
         Compress = new ActionCommand(desktopSubFormController.ShowCompressForm)
         {
             Text = UiStrings.Compress,
@@ -482,6 +487,7 @@ public class DesktopCommands : IDisposable
     public ActionCommand BlackWhite { get; set; }
     public ActionCommand Sharpen { get; set; }
     public ActionCommand DocumentCorrection { get; set; }
+    public ActionCommand AutoLevels { get; set; }
     public ActionCommand Compress { get; set; }
     public ActionCommand Split { get; set; }
     public ActionCommand Combine { get; set; }
