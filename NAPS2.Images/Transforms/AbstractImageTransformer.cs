@@ -87,6 +87,11 @@ internal abstract class AbstractImageTransformer<TImage> where TImage : IMemoryI
             image.Dispose();
             return image2;
         }
+        else if (transform.Mode == CorrectionMode.AutoLevels)
+        {
+            AutoLevelsOp.PerformFullOp(image);
+            return image;
+        }
         else
         {
             WhiteBlackPointOp.PerformFullOp(image, transform.Mode);

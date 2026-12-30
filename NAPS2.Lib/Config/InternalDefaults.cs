@@ -196,6 +196,7 @@ public static class InternalDefaults
                 ImageSaturation = "",
                 ImageSharpen = "",
                 ImageDocumentCorrection = "",
+                ImageAutoLevels = "",
                 ImageCompress = "",
                 ImageSplit = "",
                 ImageCombine = "",

@@ -276,6 +276,7 @@ public class RemotePostProcessorTests : ContextualTests
     [Theory]
     [InlineData(300, 0, false, CorrectionMode.None)]
     [InlineData(0, 90, true, CorrectionMode.Document)]
+    [InlineData(0, 0, false, CorrectionMode.AutoLevels)]
     public void OcrInputAndThumbnailMatchRenderedPage(int brightness, int rotateDegrees, bool autoCrop,
         CorrectionMode correctionMode)
     {

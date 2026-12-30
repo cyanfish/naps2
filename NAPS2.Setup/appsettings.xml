@@ -129,6 +129,7 @@
     <ImageSaturation></ImageSaturation>
     <ImageSharpen></ImageSharpen>
     <ImageDocumentCorrection></ImageDocumentCorrection>
+    <ImageAutoLevels></ImageAutoLevels>
     <ImageSplit></ImageSplit>
     <ImageCombine></ImageCombine>
     <ImageEditWith></ImageEditWith>

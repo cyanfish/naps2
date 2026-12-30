@@ -255,6 +255,9 @@
   <data name="AutoIncrementing4Digit" xml:space="preserve">
     <value>Auto-incrementing number (4 digits)</value>
   </data>
+  <data name="AutoLevels" xml:space="preserve">
+    <value>Auto Levels</value>
+  </data>
   <data name="AutoSaveError" xml:space="preserve">
     <value>An error occurred when trying to auto save.</value>
   </data>

@@ -4,5 +4,6 @@ public enum CorrectionMode
 {
     None,
     Document,
-    Photo
+    Photo,
+    AutoLevels
 }

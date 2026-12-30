@@ -53,6 +53,7 @@ internal class KeyboardShortcutsPanel : SettingsPanel
         new(UiStrings.HueSaturation, c => c.KeyboardShortcuts.ImageHue),
         new(UiStrings.Sharpen, c => c.KeyboardShortcuts.ImageSharpen),
         new(UiStrings.DocumentCorrection, c => c.KeyboardShortcuts.ImageDocumentCorrection),
+        new(UiStrings.AutoLevels, c => c.KeyboardShortcuts.ImageAutoLevels),
         new(UiStrings.Compress, c => c.KeyboardShortcuts.ImageCompress),
         new(UiStrings.Split, c => c.KeyboardShortcuts.ImageSplit),
         new(UiStrings.Combine, c => c.KeyboardShortcuts.ImageCombine),
