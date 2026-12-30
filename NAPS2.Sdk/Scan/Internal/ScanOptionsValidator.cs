@@ -65,6 +65,11 @@ internal class ScanOptionsValidator
             throw new ArgumentException("OCR is enabled but no OCR engine is set on ScanningContext.");
         }
 
+        if (!string.IsNullOrEmpty(options.AutoRotateOcrParams.LanguageCode) && scanningContext.OcrEngine == null)
+        {
+            throw new ArgumentException("Auto-rotate is enabled but no OCR engine is set on ScanningContext.");
+        }
+
         // TODO: Do we need to validate the presence of a device?
         // TODO: Probably more things as well.
 

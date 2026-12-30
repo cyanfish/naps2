@@ -44,6 +44,22 @@ public class TesseractLanguageManager
     public virtual IEnumerable<Language> NotInstalledLanguages =>
         LanguageComponents.Where(x => !x.IsInstalled).Select(x => _languageData.LanguageMap[x.Id]);
 
+    /// <summary>
+    /// Gets parameters for quickly checking if there's readable text, using the preferred language(s) if installed or
+    /// otherwise any installed language. If there are none, OcrParams.Empty is returned.
+    /// </summary>
+    public OcrParams GetAutoRotateParams(string? preferredLanguageCode, double timeoutInSeconds)
+    {
+        var installed = InstalledLanguages.Select(x => x.Code).ToList();
+        var code = !string.IsNullOrEmpty(preferredLanguageCode) &&
+                   preferredLanguageCode!.Split('+').All(installed.Contains)
+            ? preferredLanguageCode
+            : installed.Contains("eng")
+                ? "eng"
+                : installed.FirstOrDefault();
+        return code == null ? OcrParams.Empty : new OcrParams(code, OcrMode.Fast, timeoutInSeconds);
+    }
+
     public Language GetLanguage(string code) => _languageData.LanguageMap["ocr-" + code];
 
     public IEnumerable<IExternalComponent> LanguageComponents { get; }

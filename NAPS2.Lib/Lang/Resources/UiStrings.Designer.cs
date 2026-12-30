@@ -321,6 +321,30 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string AutoRotate {
+            get {
+                return ResourceManager.GetString("AutoRotate", resourceCulture);
+            }
+        }
+        
+        internal static string AutoRotateProgress {
+            get {
+                return ResourceManager.GetString("AutoRotateProgress", resourceCulture);
+            }
+        }
+        
+        internal static string AutoRotateScannedPages {
+            get {
+                return ResourceManager.GetString("AutoRotateScannedPages", resourceCulture);
+            }
+        }
+        
+        internal static string AutoRotating {
+            get {
+                return ResourceManager.GetString("AutoRotating", resourceCulture);
+            }
+        }
+        
         internal static string AutoSaveError {
             get {
                 return ResourceManager.GetString("AutoSaveError", resourceCulture);

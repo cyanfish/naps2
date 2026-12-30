@@ -297,6 +297,7 @@ public class PreviewPane : IDisposable
                     Commands.RotateLeft,
                     Commands.RotateRight,
                     Commands.Flip,
+                    Commands.AutoRotate,
                     Commands.Deskew,
                     Commands.CustomRotate
                 }
@@ -380,6 +381,7 @@ public class PreviewPane : IDisposable
             .Append(Commands.RotateLeft)
             .Append(Commands.RotateRight)
             .Append(Commands.Flip)
+            .Append(Commands.AutoRotate)
             .Append(Commands.Deskew)
             .Append(Commands.CustomRotate));
         rotate.Click += (_, _) => rotateMenu.Show(rotate);
@@ -766,6 +768,7 @@ public class PreviewPane : IDisposable
         _previewKsm.Assign(ks.ImageCombine, Commands.Combine);
         _previewKsm.Assign(ks.ImageEditWith, Commands.CreateEditWithApp());
 
+        _previewKsm.Assign(ks.RotateAuto, Commands.AutoRotate);
         _previewKsm.Assign(ks.RotateCustom, Commands.CustomRotate);
         _previewKsm.Assign(ks.RotateDeskew, Commands.Deskew);
         _previewKsm.Assign(ks.RotateFlip, Commands.Flip);

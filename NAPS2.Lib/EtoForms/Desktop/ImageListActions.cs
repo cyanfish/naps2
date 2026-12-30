@@ -1,5 +1,6 @@
 using NAPS2.EtoForms.Notifications;
 using NAPS2.ImportExport;
+using NAPS2.Ocr;
 
 namespace NAPS2.EtoForms.Desktop;
 
@@ -13,10 +14,13 @@ public class ImageListActions
     private readonly IExportController _exportController;
     private readonly INotify _notify;
     private readonly EditWithController _editWithController;
+    private readonly AutoRotateSetup _autoRotateSetup;
+    private readonly TesseractLanguageManager _tesseractLanguageManager;
 
     public ImageListActions(UiImageList imageList, IOperationFactory operationFactory,
         OperationProgress operationProgress, Naps2Config config, ThumbnailController thumbnailController,
-        IExportController exportController, INotify notify, EditWithController editWithController)
+        IExportController exportController, INotify notify, EditWithController editWithController,
+        AutoRotateSetup autoRotateSetup, TesseractLanguageManager tesseractLanguageManager)
     {
         _imageList = imageList;
         _operationFactory = operationFactory;
@@ -26,6 +30,8 @@ public class ImageListActions
         _exportController = exportController;
         _notify = notify;
         _editWithController = editWithController;
+        _autoRotateSetup = autoRotateSetup;
+        _tesseractLanguageManager = tesseractLanguageManager;
     }
 
     private Func<ListSelection<UiImage>>? SelectionFunc { get; init; }
@@ -35,7 +41,7 @@ public class ImageListActions
     public ImageListActions WithSelection(Func<ListSelection<UiImage>> selectionFunc)
     {
         return new ImageListActions(_imageList, _operationFactory, _operationProgress, _config, _thumbnailController,
-            _exportController, _notify, _editWithController)
+            _exportController, _notify, _editWithController, _autoRotateSetup, _tesseractLanguageManager)
         {
             SelectionFunc = selectionFunc
         };
@@ -86,6 +92,27 @@ public class ImageListActions
 
         var op = _operationFactory.Create<DeskewOperation>();
         if (op.Start(_imageList, images.ToList(), new DeskewParams { ThumbnailSize = _thumbnailController.RenderSize }))
+        {
+            _operationProgress.ShowProgress(op);
+        }
+    }
+
+    public void AutoRotate()
+    {
+        var images = Selection ?? _imageList.Selection;
+        if (!images.Any() || !_autoRotateSetup.EnsureLanguageInstalled())
+        {
+            return;
+        }
+
+        var op = _operationFactory.Create<AutoRotateOperation>();
+        var autoRotateParams = new AutoRotateParams
+        {
+            OcrParams = _tesseractLanguageManager.GetAutoRotateParams(
+                _config.Get(c => c.OcrLanguageCode), _config.Get(c => c.OcrTimeoutInSeconds)),
+            ThumbnailSize = _thumbnailController.RenderSize
+        };
+        if (op.Start(_imageList, images.ToList(), autoRotateParams))
         {
             _operationProgress.ShowProgress(op);
         }

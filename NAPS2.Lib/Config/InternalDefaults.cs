@@ -204,6 +204,7 @@ public static class InternalDefaults
                 RotateRight = "Mod+Shift+Right",
                 RotateFlip = "Mod+Shift+Down",
                 RotateCustom = "",
+                RotateAuto = "",
                 RotateDeskew = "",
                 MoveUp = "Mod+Up",
                 MoveDown = "Mod+Down",

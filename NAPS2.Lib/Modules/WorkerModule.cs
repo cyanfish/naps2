@@ -1,4 +1,6 @@
 ﻿using Autofac;
+using NAPS2.Ocr;
+using NAPS2.Scan;
 using NAPS2.Scan.Internal.Twain;
 
 namespace NAPS2.Modules;
@@ -23,5 +25,12 @@ public class WorkerModule : Module
             builder.RegisterType<StubTwainController>().As<ITwainController>();
         }
 #endif
+
+        // Used for ScanOptions.AutoRotateOcrParams
+        builder.RegisterBuildCallback(ctx =>
+        {
+            ctx.Resolve<ScanningContext>().OcrEngine = TesseractOcrEngine.BundledWithModes(
+                ctx.Resolve<TesseractLanguageManager>().TessdataBasePath);
+        });
     }
 }

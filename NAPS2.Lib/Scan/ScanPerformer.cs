@@ -40,12 +40,13 @@ internal class ScanPerformer : IScanPerformer
     private readonly IScanBridgeFactory _scanBridgeFactory;
     private readonly OcrOperationManager _ocrOperationManager;
     private readonly WriteAccessManager _writeAccessManager;
+    private readonly TesseractLanguageManager _tesseractLanguageManager;
 
     public ScanPerformer(IDevicePrompt devicePrompt, Naps2Config config, OperationProgress operationProgress,
         AutoSaver autoSaver, IProfileManager profileManager, ErrorOutput errorOutput,
         ScanOptionsValidator scanOptionsValidator, IScanBridgeFactory scanBridgeFactory,
         ScanningContext scanningContext, OcrOperationManager ocrOperationManager,
-        WriteAccessManager writeAccessManager)
+        WriteAccessManager writeAccessManager, TesseractLanguageManager tesseractLanguageManager)
     {
         _devicePrompt = devicePrompt;
         _config = config;
@@ -58,6 +59,7 @@ internal class ScanPerformer : IScanPerformer
         _scanningContext = scanningContext;
         _ocrOperationManager = ocrOperationManager;
         _writeAccessManager = writeAccessManager;
+        _tesseractLanguageManager = tesseractLanguageManager;
     }
 
     public async Task<DeviceChoice> PromptForDevice(ScanProfile scanProfile, bool allowAlwaysAsk,
@@ -321,6 +323,10 @@ internal class ScanPerformer : IScanPerformer
             Contrast = scanProfile.Contrast,
             Dpi = scanProfile.Resolution.Dpi,
             Quality = scanProfile.Quality,
+            AutoRotateOcrParams = scanProfile.AutoRotate
+                ? _tesseractLanguageManager.GetAutoRotateParams(
+                    _config.Get(c => c.OcrLanguageCode), _config.Get(c => c.OcrTimeoutInSeconds))
+                : OcrParams.Empty,
             AutoDeskew = scanProfile.AutoDeskew,
             AutoCrop = scanProfile.AutoCrop,
             CorrectionMode = scanProfile.DocumentCorrection ? CorrectionMode.Document : CorrectionMode.None,

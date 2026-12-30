@@ -61,6 +61,7 @@ public class KeyboardShortcuts
     public string? RotateLeft { get; set; }
     public string? RotateRight { get; set; }
     public string? RotateFlip { get; set; }
+    public string? RotateAuto { get; set; }
     public string? RotateDeskew { get; set; }
     public string? RotateCustom { get; set; }
 

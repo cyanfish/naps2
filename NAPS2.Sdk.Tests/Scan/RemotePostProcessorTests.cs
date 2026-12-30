@@ -334,6 +334,73 @@ public class RemotePostProcessorTests : ContextualTests
         ImageAsserts.Similar(ImageResources.autocrop_doc, original);
     }
 
+    private static readonly OcrParams AutoRotateOcrParams = new("eng", OcrMode.Fast);
+
+    [Theory]
+    [InlineData(0, 0, 0)]
+    [InlineData(90, 0, 270)]
+    [InlineData(180, 0, 180)]
+    [InlineData(270, 0, 90)]
+    // Fixed quarter turns are replaced by the detected orientation, smaller angles are kept
+    [InlineData(270, 90, 90)]
+    [InlineData(0, 180, 0)]
+    [InlineData(270, 5, 95)]
+    public void AutoRotate(int turned, double fixedRotation, double expected)
+    {
+        SetUpOcr();
+        var image = LoadImage(BinaryResources.ocr_test).PerformTransform(new RotationTransform(turned));
+        using var result = _remotePostProcessor.PostProcess(image,
+            new ScanOptions { AutoRotateOcrParams = AutoRotateOcrParams, RotateDegrees = fixedRotation },
+            new PostProcessingContext())!;
+
+        Assert.Equal(expected, GetRotation(result), 3);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(90)]
+    public void AutoRotateWithoutText(double fixedRotation)
+    {
+        SetUpOcr();
+        using var result = _remotePostProcessor.PostProcess(LoadImage(ImageResources.dog),
+            new ScanOptions { AutoRotateOcrParams = AutoRotateOcrParams, RotateDegrees = fixedRotation },
+            new PostProcessingContext())!;
+
+        Assert.Equal(fixedRotation, GetRotation(result), 3);
+    }
+
+    [Fact]
+    public void AutoRotateWithFlippedDuplexPage()
+    {
+        SetUpOcr();
+        using var result = _remotePostProcessor.PostProcess(LoadImage(BinaryResources.ocr_test),
+            new ScanOptions
+            {
+                AutoRotateOcrParams = AutoRotateOcrParams, PaperSource = PaperSource.Duplex, FlipDuplexedPages = true
+            },
+            new PostProcessingContext { PageNumber = 2 })!;
+
+        Assert.Equal(0, GetRotation(result), 3);
+    }
+
+    [Theory]
+    [InlineData(87, 273)]
+    [InlineData(183, 177)]
+    [InlineData(268, 92)]
+    public void AutoRotateThenDeskew(int turned, double expected)
+    {
+        SetUpOcr();
+        var image = LoadImage(BinaryResources.ocr_test).PerformTransform(new RotationTransform(turned));
+        using var result = _remotePostProcessor.PostProcess(image,
+            new ScanOptions { AutoRotateOcrParams = AutoRotateOcrParams, AutoDeskew = true },
+            new PostProcessingContext())!;
+
+        Assert.InRange(GetRotation(result), expected - 0.3, expected + 0.3);
+    }
+
+    private static double GetRotation(ProcessedImage image) =>
+        image.TransformState.Transforms.OfType<RotationTransform>().Sum(x => x.Angle);
+
     [Fact]
     public void AutoDeskewWithRotation()
     {

@@ -388,6 +388,7 @@ public class EditProfileForm : EtoDialogBase
             AutoSaveSettings = ScanProfile.AutoSaveSettings,
             Quality = ScanProfile.Quality,
             BrightnessContrastAfterScan = ScanProfile.BrightnessContrastAfterScan,
+            AutoRotate = ScanProfile.AutoRotate,
             AutoDeskew = ScanProfile.AutoDeskew,
             AutoCrop = ScanProfile.AutoCrop,
             DocumentCorrection = ScanProfile.DocumentCorrection,

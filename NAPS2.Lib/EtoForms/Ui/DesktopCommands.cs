@@ -226,6 +226,10 @@ public class DesktopCommands : IDisposable
             Text = UiStrings.Flip,
             IconName = "arrow_switch"
         };
+        AutoRotate = new ActionCommand(imageListActions.AutoRotate)
+        {
+            Text = UiStrings.AutoRotate
+        };
         Deskew = new ActionCommand(imageListActions.Deskew)
         {
             Text = UiStrings.Deskew
@@ -491,6 +495,7 @@ public class DesktopCommands : IDisposable
     public ActionCommand RotateLeft { get; set; }
     public ActionCommand RotateRight { get; set; }
     public ActionCommand Flip { get; set; }
+    public ActionCommand AutoRotate { get; set; }
     public ActionCommand Deskew { get; set; }
     public ActionCommand CustomRotate { get; set; }
     public ActionCommand MoveUp { get; set; }

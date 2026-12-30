@@ -104,6 +104,8 @@ public class ScanProfile
 
     public int Quality { get; set; }
 
+    public bool AutoRotate { get; set; }
+
     public bool AutoDeskew { get; set; }
 
     public bool AutoCrop { get; set; }

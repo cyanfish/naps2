@@ -255,6 +255,18 @@
   <data name="AutoIncrementing4Digit" xml:space="preserve">
     <value>Auto-incrementing number (4 digits)</value>
   </data>
+  <data name="AutoRotate" xml:space="preserve">
+    <value>Auto-Rotate</value>
+  </data>
+  <data name="AutoRotateProgress" xml:space="preserve">
+    <value>Auto-Rotate Progress</value>
+  </data>
+  <data name="AutoRotateScannedPages" xml:space="preserve">
+    <value>Auto-rotate scanned pages</value>
+  </data>
+  <data name="AutoRotating" xml:space="preserve">
+    <value>Rotating...</value>
+  </data>
   <data name="AutoSaveError" xml:space="preserve">
     <value>An error occurred when trying to auto save.</value>
   </data>

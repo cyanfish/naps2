@@ -1,5 +1,6 @@
 using Eto.Drawing;
 using Eto.Forms;
+using NAPS2.EtoForms.Desktop;
 using NAPS2.EtoForms.Layout;
 using NAPS2.EtoForms.Widgets;
 using NAPS2.Lang;
@@ -15,6 +16,9 @@ public class AdvancedProfileForm : EtoDialogBase
     private readonly CheckBox _excludeBlank = new() { Text = UiStrings.ExcludeBlankPages };
     private readonly SliderWithTextBox _whiteThreshold = new(new SliderWithTextBox.IntConstraints(0, 100, 10));
     private readonly SliderWithTextBox _coverageThreshold = new(new SliderWithTextBox.IntConstraints(0, 100, 10));
+    private readonly AutoRotateSetup _autoRotateSetup;
+
+    private readonly CheckBox _autoRotate = new() { Text = UiStrings.AutoRotateScannedPages };
     private readonly CheckBox _deskew = new() { Text = UiStrings.DeskewScannedPages };
     private readonly CheckBox _autoCrop = new() { Text = UiStrings.AutoCropScannedPages };
     private readonly CheckBox _documentCorrection = new() { Text = UiStrings.FixWhiteBalanceAndRemoveNoise };
@@ -37,8 +41,10 @@ public class AdvancedProfileForm : EtoDialogBase
     private readonly EnumDropDownWidget<AppleImpl> _appleImpl = new();
     private readonly Button _restoreDefaults = new() { Text = UiStrings.RestoreDefaults };
 
-    public AdvancedProfileForm(Naps2Config config, IIconProvider iconProvider) : base(config)
+    public AdvancedProfileForm(Naps2Config config, IIconProvider iconProvider,
+        AutoRotateSetup autoRotateSetup) : base(config)
     {
+        _autoRotateSetup = autoRotateSetup;
         Title = UiStrings.AdvancedProfileFormTitle;
         IconName = "blueprints";
 
@@ -89,6 +95,7 @@ public class AdvancedProfileForm : EtoDialogBase
             L.GroupBox(
                 UiStrings.PostProcessing,
                 L.Column(
+                    _autoRotate,
                     _deskew,
                     _autoCrop,
                     _documentCorrection
@@ -132,6 +139,7 @@ public class AdvancedProfileForm : EtoDialogBase
         _maximumQuality.Checked = scanProfile.MaxQuality;
         _quality.IntValue = scanProfile.Quality;
         _brightContAfterScan.Checked = scanProfile.BrightnessContrastAfterScan;
+        _autoRotate.Checked = scanProfile.AutoRotate;
         _deskew.Checked = scanProfile.AutoDeskew;
         _autoCrop.Checked = scanProfile.AutoCrop;
         _documentCorrection.Checked = scanProfile.DocumentCorrection;
@@ -162,6 +170,7 @@ public class AdvancedProfileForm : EtoDialogBase
         ScanProfile!.Quality = _quality.IntValue;
         ScanProfile.MaxQuality = _maximumQuality.IsChecked();
         ScanProfile.BrightnessContrastAfterScan = _brightContAfterScan.IsChecked();
+        ScanProfile.AutoRotate = _autoRotate.IsChecked() && _autoRotateSetup.EnsureLanguageInstalled();
         ScanProfile.AutoDeskew = _deskew.IsChecked();
         ScanProfile.AutoCrop = _autoCrop.IsChecked();
         ScanProfile.DocumentCorrection = _documentCorrection.IsChecked();

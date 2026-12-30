@@ -136,6 +136,7 @@
     <RotateLeft>Ctrl+Shift+Left</RotateLeft>
     <RotateRight>Ctrl+Shift+Right</RotateRight>
     <RotateFlip>Ctrl+Shift+Down</RotateFlip>
+    <RotateAuto></RotateAuto>
     <RotateDeskew></RotateDeskew>
     <RotateCustom></RotateCustom>
     <MoveUp>Ctrl+Up</MoveUp>
