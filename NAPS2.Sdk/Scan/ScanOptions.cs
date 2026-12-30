@@ -132,6 +132,13 @@ public class ScanOptions
     public int? ThumbnailSize { get; set; }
 
     /// <summary>
+    /// If the LanguageCode is non-null, scanned pages that are sideways or upside down are automatically rotated. OCR is
+    /// used to check which way up the text can be read. Pages where the orientation can't be detected (e.g. as there isn't
+    /// enough text) are left as is. This requires ScanningContext.OcrEngine to be set.
+    /// </summary>
+    public OcrParams AutoRotateOcrParams { get; set; } = OcrParams.Empty;
+
+    /// <summary>
     /// Whether scanned images should go through automatic deskewing to straighten pages that are at a slight angle.
     /// </summary>
     public bool AutoDeskew { get; set; }
@@ -150,7 +157,8 @@ public class ScanOptions
 
     /// <summary>
     /// A fixed number of degrees to rotate each scanned page clockwise. If AutoDeskew is true, the fixed rotation
-    /// happens first.
+    /// happens first. If AutoRotateOcrParams is set and the page orientation is detected, that takes priority over
+    /// multiples of 90 degrees specified here.
     /// </summary>
     public double RotateDegrees { get; set; }
 

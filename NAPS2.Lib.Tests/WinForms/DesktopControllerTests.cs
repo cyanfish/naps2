@@ -78,7 +78,7 @@ public class DesktopControllerTests : ContextualTests
             _notify,
             _imageClipboard,
             new ImageListActions(_imageList, _operationFactory, _operationProgress,
-                _config, _thumbnailController, _exportHelper, _notify, null!),
+                _config, _thumbnailController, _exportHelper, _notify, null!, null!, null!),
             _dialogHelper,
             _desktopImagesController,
             _desktopScanController,

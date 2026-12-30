@@ -225,7 +225,10 @@ public class TesseractOcrEngine : IOcrEngine
                             ? wordBounds.y + wordBounds.h
                             : CalculateBaseline(baselineParams, lineBounds, wordBounds),
                         GetFontSize(wordElement),
-                        ImmutableList<OcrResultElement>.Empty);
+                        ImmutableList<OcrResultElement>.Empty)
+                    {
+                        Confidence = GetConfidence(wordElement)
+                    };
                 }).ToImmutableList();
             if (lineWords.Count == 0) continue;
             words.AddRange(lineWords);
@@ -291,6 +294,16 @@ public class TesseractOcrEngine : IOcrEngine
             fontSize = int.Parse(parts[1], CultureInfo.InvariantCulture);
         }
         return fontSize;
+    }
+
+    private float GetConfidence(XElement? element)
+    {
+        float confidence = 0;
+        if (ParseData(element, "x_wconf", 1, out string[] parts))
+        {
+            confidence = float.Parse(parts[1], CultureInfo.InvariantCulture);
+        }
+        return confidence;
     }
 
     private (float m, float b) GetBaselineParams(XElement? element)

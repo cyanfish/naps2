@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using NAPS2.Images.Bitwise;
+using NAPS2.Ocr;
 
 namespace NAPS2.Scan.Internal;
 
@@ -152,6 +153,7 @@ internal class RemotePostProcessor : IRemotePostProcessor
             page.AddTransform(new TrueContrastTransform(options.Contrast));
         }
 
+        double fixedRotation = 0;
         if (options.PaperSource == PaperSource.Duplex)
         {
             data = data with
@@ -160,18 +162,33 @@ internal class RemotePostProcessor : IRemotePostProcessor
             };
             if (options.FlipDuplexedPages && data.PageSide == PageSide.Back)
             {
-                page.AddTransform(new RotationTransform(180));
+                fixedRotation += 180;
             }
         }
 
-        if (options.RotateDegrees != 0)
+        fixedRotation += options.RotateDegrees;
+
+        int? detectedRotation = null;
+        if (!string.IsNullOrEmpty(options.AutoRotateOcrParams.LanguageCode))
         {
-            page.AddTransform(new RotationTransform(options.RotateDegrees));
+            var original = page.GetRendered(TransformState.Empty);
+            // Task.Run avoids deadlocks if the scan driver calls us with a synchronization context
+            detectedRotation = Task.Run(() => AutoRotator.DetectRotation(
+                _scanningContext, original, options.AutoRotateOcrParams)).Result;
+        }
+        if (detectedRotation != null)
+        {
+            // The detected orientation replaces the fixed quarter turns but keeps any smaller fixed angle
+            fixedRotation += detectedRotation.Value - Math.Round(fixedRotation / 90) * 90;
+        }
+        if (RotationTransform.NormalizeAngle(fixedRotation) != 0)
+        {
+            page.AddTransform(new RotationTransform(fixedRotation));
         }
 
         if (options.AutoDeskew)
         {
-            page.AddTransform(Deskewer.GetDeskewTransform(page.GetRendered(TransformState.Empty)));
+            page.AddTransform(GetDeskewTransform(page.GetRendered(TransformState.Empty), detectedRotation ?? 0));
         }
 
         if (options.AutoCrop)
@@ -203,6 +220,17 @@ internal class RemotePostProcessor : IRemotePostProcessor
             };
         }
         page.SetPostProcessingData(data);
+    }
+
+    private static RotationTransform GetDeskewTransform(IMemoryImage image, int detectedRotation)
+    {
+        if (detectedRotation == 0)
+        {
+            return Deskewer.GetDeskewTransform(image);
+        }
+        // Deskewing only looks at near-horizontal lines, so the page needs to be upright
+        using var upright = image.Copy().PerformTransform(new RotationTransform(detectedRotation));
+        return Deskewer.GetDeskewTransform(upright);
     }
 
     private string? SaveForBackgroundOcr(PostProcessingPage page, ScanOptions options)

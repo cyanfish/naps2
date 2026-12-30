@@ -62,6 +62,7 @@ internal class KeyboardShortcutsPanel : SettingsPanel
         new(UiStrings.RotateLeft, c => c.KeyboardShortcuts.RotateLeft),
         new(UiStrings.RotateRight, c => c.KeyboardShortcuts.RotateRight),
         new(UiStrings.Flip, c => c.KeyboardShortcuts.RotateFlip),
+        new(UiStrings.AutoRotate, c => c.KeyboardShortcuts.RotateAuto),
         new(UiStrings.Deskew, c => c.KeyboardShortcuts.RotateDeskew),
         new(UiStrings.CustomRotation, c => c.KeyboardShortcuts.RotateCustom),
         Shortcut.Separator,

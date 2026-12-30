@@ -42,6 +42,24 @@ public class TesseractLanguageManagerTests : ContextualTests
         Assert.Equal(_legacyBasePath, manager.TessdataBasePath);
     }
 
+    [Theory]
+    [InlineData("", null, null)]
+    [InlineData("deu", null, "deu")]
+    [InlineData("deu,eng", "", "eng")]
+    [InlineData("deu,eng", "deu", "deu")]
+    [InlineData("deu,eng", "deu+eng", "deu+eng")]
+    [InlineData("deu,eng", "fra", "eng")]
+    public void AutoRotateLanguage(string installed, string? preferred, string? expected)
+    {
+        Directory.CreateDirectory(Path.Combine(_newBasePath, "fast"));
+        foreach (var code in installed.Split(',').Where(x => x != ""))
+        {
+            File.WriteAllText(Path.Combine(_newBasePath, "fast", $"{code}.traineddata"), "");
+        }
+        var manager = new TesseractLanguageManager(FolderPath);
+        Assert.Equal(expected, manager.GetAutoRotateParams(preferred, 0).LanguageCode);
+    }
+
     [Fact]
     public void UsesNewBasePathWhenBothPresent()
     {
