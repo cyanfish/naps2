@@ -437,6 +437,9 @@ Hold "Shift" to change the alignment instead (if the images aren't the same size
   <data name="CopyrightFormat" xml:space="preserve">
     <value>Copyright {0} NAPS2 Contributors</value>
   </data>
+  <data name="CorrectPerspective" xml:space="preserve">
+    <value>Correct perspective</value>
+  </data>
   <data name="CoverageThreshold" xml:space="preserve">
     <value>Coverage Threshold</value>
   </data>
