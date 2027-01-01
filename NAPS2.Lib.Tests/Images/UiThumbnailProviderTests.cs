@@ -31,6 +31,10 @@ public class UiThumbnailProviderTests : ContextualTests
             new RotationTransform(10),
             new ResizeTransform(300, 200)
         ]));
+        Assert.Equal((300, 100), UiThumbnailProvider.ApplyTransforms(2000, 1000, [
+            new PerspectiveTransform(10, 20, 400, 30, 390, 480, 20, 470, 150, 50, 1000, 500),
+            new PerspectiveTransform()
+        ]));
     }
 
     private (int, int)? ReadSize(string fileName, byte[] data)

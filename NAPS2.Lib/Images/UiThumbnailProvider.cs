@@ -107,6 +107,9 @@ public class UiThumbnailProvider
                     width = Math.Max(width - (int) Math.Round((crop.Left + crop.Right) * xScale), 1);
                     height = Math.Max(height - (int) Math.Round((crop.Top + crop.Bottom) * yScale), 1);
                     break;
+                case PerspectiveTransform { IsNull: false } perspective:
+                    (_, width, height) = perspective.ScaleTo(width, height);
+                    break;
                 case ScaleTransform scale:
                     width = (int) Math.Max(Math.Round(width * scale.ScaleFactor), 1);
                     height = (int) Math.Max(Math.Round(height * scale.ScaleFactor), 1);

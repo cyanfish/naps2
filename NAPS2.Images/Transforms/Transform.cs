@@ -22,6 +22,7 @@ public abstract record Transform
         typeof(FileFormatTransform),
         typeof(GrayscaleTransform),
         typeof(HueTransform),
+        typeof(PerspectiveTransform),
         typeof(ResizeTransform),
         typeof(ResolutionTransform),
         typeof(RotationTransform),
