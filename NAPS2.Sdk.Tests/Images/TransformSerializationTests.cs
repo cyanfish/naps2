@@ -24,7 +24,8 @@ public class TransformSerializationTests : ContextualTests
             new ThumbnailTransform(15),
             new TrueContrastTransform(16),
             new ResolutionTransform(17.5f),
-            new FileFormatTransform(ImageFileFormat.Jpeg)
+            new FileFormatTransform(ImageFileFormat.Jpeg),
+            new PerspectiveTransform(18.5, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29)
         };
 
         var doc = serializer.SerializeToXDocument(original);
@@ -43,6 +44,7 @@ public class TransformSerializationTests : ContextualTests
         Assert.True(copy[9] is TrueContrastTransform tct && tct.Contrast == 16);
         Assert.True(copy[10] is ResolutionTransform rst && Math.Abs(rst.Dpi - 17.5) < TOLERANCE);
         Assert.True(copy[11] is FileFormatTransform fft && fft.Format == ImageFileFormat.Jpeg);
+        Assert.Equal(original[12], copy[12]);
     }
 
     [Fact]

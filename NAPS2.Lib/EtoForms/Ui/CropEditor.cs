@@ -7,15 +7,18 @@ namespace NAPS2.EtoForms.Ui;
 
 public class CropEditor : UnaryImageEditor
 {
-    private static CropTransform? _lastTransform;
+    private static Transform? _lastTransform;
+    private static bool _lastCorrectPerspective;
 
     private const int HANDLE_WIDTH = 3;
     private const double HANDLE_LENGTH_RATIO = 0.07;
     private const int HANDLE_MIN_LENGTH = 30;
     private const int FREEFORM_MIN_SIZE = 10;
+    private const int CORNERS_MIN_DISTANCE = 8;
 
     private readonly ColorScheme _colorScheme;
     private readonly Button _autoCrop = C.Button(UiStrings.AutoCrop);
+    private readonly CheckBox _correctPerspective = new() { Text = UiStrings.CorrectPerspective };
 
     // TODO: Textboxes for direct editing
 
@@ -27,6 +30,13 @@ public class CropEditor : UnaryImageEditor
 
     // Crop amounts from each side as pixels of the image to be cropped (updated on mouse up)
     private float _realL, _realR, _realT, _realB;
+
+    // When correcting perspective, each corner of the crop area moves on its own. These are in pixels of the image to
+    // be cropped (updated as the user drags).
+    private Quad _corners;
+
+    // The corners as they were on mouse down
+    private Quad _cornersStart;
 
     // The crop handle currently being moved by the user
     private Handle _activeHandle;
@@ -55,36 +65,71 @@ public class CropEditor : UnaryImageEditor
     private int HandleLength =>
         (int) Math.Max(Math.Round(Math.Min(ViewH, ViewW) * HANDLE_LENGTH_RATIO), HANDLE_MIN_LENGTH);
 
+    private bool CorrectPerspective => _correctPerspective.IsChecked();
+
+    // The corners of the (rectangular) crop area
+    private Quad CropCorners => Quad.FromRect(_realL, _realT, RealImageWidth - _realR, RealImageHeight - _realB);
+
     protected override void OnInitialize()
     {
         base.OnInitialize();
-        if (_lastTransform != null && _lastTransform.OriginalWidth == RealImageWidth &&
-            _lastTransform.OriginalHeight == RealImageHeight)
+        if (_lastTransform is CropTransform lastCrop && lastCrop.OriginalWidth == RealImageWidth &&
+            lastCrop.OriginalHeight == RealImageHeight)
         {
-            _realL = _lastTransform.Left;
-            _realR = _lastTransform.Right;
-            _realT = _lastTransform.Top;
-            _realB = _lastTransform.Bottom;
+            _realL = lastCrop.Left;
+            _realR = lastCrop.Right;
+            _realT = lastCrop.Top;
+            _realB = lastCrop.Bottom;
             _cropL = _realL / RealImageWidth;
             _cropR = _realR / RealImageWidth;
             _cropT = _realT / RealImageHeight;
             _cropB = _realB / RealImageHeight;
         }
+        _corners = _lastTransform is PerspectiveTransform lastPerspective &&
+                   lastPerspective.OriginalWidth == RealImageWidth &&
+                   lastPerspective.OriginalHeight == RealImageHeight
+            ? lastPerspective.Corners
+            : CropCorners;
+        _cornersStart = _corners;
+        _correctPerspective.Checked = _lastCorrectPerspective;
+        _correctPerspective.CheckedChanged += CorrectPerspective_CheckedChanged;
     }
 
     protected override void Apply()
     {
         base.Apply();
-        _lastTransform = (CropTransform) Transforms.Single();
+        _lastTransform = Transforms.Single();
+        _lastCorrectPerspective = CorrectPerspective;
     }
 
     protected override void Revert()
     {
         _cropT = _cropL = _cropB = _cropR = _realT = _realL = _realB = _realR = 0;
+        _corners = _cornersStart = CropCorners;
         Invalidate();
     }
 
+    protected override LayoutElement CreateControls() => L.Column(_correctPerspective, base.CreateControls());
+
     protected override LayoutElement CreateExtraButtons() => L.Row(base.CreateExtraButtons(), _autoCrop);
+
+    private void CorrectPerspective_CheckedChanged(object? sender, EventArgs e)
+    {
+        if (CorrectPerspective)
+        {
+            _corners = _cornersStart = CropCorners;
+        }
+        else
+        {
+            // Go back to a rectangle, around the corners
+            _cropL = (float) (_corners.Left / RealImageWidth).Clamp(0, 1);
+            _cropR = (float) (1 - _corners.Right / RealImageWidth).Clamp(0, 1);
+            _cropT = (float) (_corners.Top / RealImageHeight).Clamp(0, 1);
+            _cropB = (float) (1 - _corners.Bottom / RealImageHeight).Clamp(0, 1);
+            UpdateRealCoords();
+        }
+        Invalidate();
+    }
 
     private void AutoCrop_Click(object? sender, EventArgs e)
     {
@@ -99,6 +144,7 @@ public class CropEditor : UnaryImageEditor
         _cropT = op.Top / (float) image.Height;
         _cropB = op.Bottom / (float) image.Height;
         UpdateRealCoords();
+        _corners = _cornersStart = CropCorners;
         Invalidate();
     }
 
@@ -107,16 +153,36 @@ public class CropEditor : UnaryImageEditor
         return WorkingImage!.Clone();
     }
 
-    protected override List<Transform> Transforms =>
-    [
-        new CropTransform(
-            (int) Math.Round(_realL),
-            (int) Math.Round(_realR),
-            (int) Math.Round(_realT),
-            (int) Math.Round(_realB),
-            RealImageWidth,
-            RealImageHeight)
-    ];
+    protected override List<Transform> Transforms
+    {
+        get
+        {
+            double left = _realL, right = _realR, top = _realT, bottom = _realB;
+            if (CorrectPerspective)
+            {
+                var corners = _corners.Round();
+                if (corners.IsValid(CORNERS_MIN_DISTANCE) && !corners.IsRectangle)
+                {
+                    return [PerspectiveTransform.FromCorners(corners, RealImageWidth, RealImageHeight)];
+                }
+                // A rectangle doesn't have any perspective to correct, so it's a normal crop
+                left = corners.Left;
+                right = RealImageWidth - corners.Right;
+                top = corners.Top;
+                bottom = RealImageHeight - corners.Bottom;
+            }
+            return
+            [
+                new CropTransform(
+                    (int) Math.Round(left),
+                    (int) Math.Round(right),
+                    (int) Math.Round(top),
+                    (int) Math.Round(bottom),
+                    RealImageWidth,
+                    RealImageHeight)
+            ];
+        }
+    }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -124,6 +190,27 @@ public class CropEditor : UnaryImageEditor
         bool moveOtherHandle = e.Modifiers.HasFlag(Application.Instance.CommonModifier);
         bool moveWhole = e.Modifiers.HasFlag(Keys.Alt);
         int d = accelerate ? 10 : 1;
+
+        if (CorrectPerspective)
+        {
+            // The same as without perspective, where the handles that move are the sides between the corners
+            var (handle, deltaX, deltaY) = e.Key switch
+            {
+                Keys.Up => (moveOtherHandle ? Handle.Top : Handle.Bottom, 0, -d),
+                Keys.Down => (moveOtherHandle ? Handle.Top : Handle.Bottom, 0, d),
+                Keys.Left => (moveOtherHandle ? Handle.Left : Handle.Right, -d, 0),
+                Keys.Right => (moveOtherHandle ? Handle.Left : Handle.Right, d, 0),
+                _ => (Handle.None, 0, 0)
+            };
+            if (handle != Handle.None)
+            {
+                MoveCorners(moveWhole ? Handle.Middle : handle, deltaX, deltaY);
+                _cornersStart = _corners;
+                Invalidate();
+                e.Handled = true;
+            }
+            return;
+        }
 
         if (e.Key == Keys.Up)
         {
@@ -206,6 +293,26 @@ public class CropEditor : UnaryImageEditor
 
     private Handle GetHandleUnderMouse(MouseEventArgs e)
     {
+        if (CorrectPerspective)
+        {
+            var corners = ViewCorners;
+            (Handle handle, PointF location)[] handles =
+            [
+                (Handle.TopLeft, corners[0]),
+                (Handle.TopRight, corners[1]),
+                (Handle.BottomRight, corners[2]),
+                (Handle.BottomLeft, corners[3]),
+                (Handle.Top, (corners[0] + corners[1]) / 2),
+                (Handle.Right, (corners[1] + corners[2]) / 2),
+                (Handle.Bottom, (corners[2] + corners[3]) / 2),
+                (Handle.Left, (corners[3] + corners[0]) / 2),
+                (Handle.Middle, ToView(_corners.Center))
+            ];
+            var nearest = handles.MinBy(x => x.location.Distance(e.Location));
+            // The user can click/drag the handle even if they miss a bit
+            return nearest.location.Distance(e.Location) < HandleLength * 1.5 ? nearest.handle : Handle.None;
+        }
+
         // We calculate the distance between the mouse and each handle side
         // The 0.1 offset is to provide a bit of affinity so that if the crop size is 0 (so all distances are the same),
         // you can still e.g. pick the top-left handle if you put the mouse a bit top-left of it.
@@ -241,6 +348,11 @@ public class CropEditor : UnaryImageEditor
     protected override void OnMouseUp(MouseEventArgs e)
     {
         UpdateRealCoords();
+        if (_freeformActive)
+        {
+            _corners = CropCorners;
+        }
+        _cornersStart = _corners;
         _activeHandle = Handle.None;
         _freeformAvailable = false;
         _freeformActive = false;
@@ -283,6 +395,13 @@ public class CropEditor : UnaryImageEditor
                 _cropR = (1 - origin.X / ViewW).Clamp(0, 1);
             }
         }
+        else if (CorrectPerspective)
+        {
+            if (_activeHandle != Handle.None)
+            {
+                MoveCorners(_activeHandle, delta.X, delta.Y);
+            }
+        }
         else
         {
             if (_activeHandle.HasFlag(Handle.Top))
@@ -307,6 +426,35 @@ public class CropEditor : UnaryImageEditor
             }
         }
     }
+
+    private void MoveCorners(Handle handle, float deltaX, float deltaY)
+    {
+        // A side handle moves both of its corners
+        var moved = _cornersStart.Move(
+            handle is Handle.TopLeft or Handle.Top or Handle.Left or Handle.Middle,
+            handle is Handle.TopRight or Handle.Top or Handle.Right or Handle.Middle,
+            handle is Handle.BottomRight or Handle.Bottom or Handle.Right or Handle.Middle,
+            handle is Handle.BottomLeft or Handle.Bottom or Handle.Left or Handle.Middle,
+            deltaX * RealImageWidth / ViewW,
+            deltaY * RealImageHeight / ViewH,
+            RealImageWidth,
+            RealImageHeight);
+        // The corners have to stay those of a page (with no dent and not too close together), so a corner stops when
+        // it can't go any further. If they aren't to begin with (e.g. the crop area was empty), anything goes.
+        if (moved.IsValid(CORNERS_MIN_DISTANCE) || !_corners.IsValid(CORNERS_MIN_DISTANCE))
+        {
+            _corners = moved;
+        }
+    }
+
+    private PointF ToView(QuadPoint point) => new(
+        ViewL + (float) (point.X * ViewW / RealImageWidth),
+        ViewT + (float) (point.Y * ViewH / RealImageHeight));
+
+    private PointF[] ViewCorners =>
+    [
+        ToView(_corners.TopLeft), ToView(_corners.TopRight), ToView(_corners.BottomRight), ToView(_corners.BottomLeft)
+    ];
 
     private void MoveWholeArea(float deltaX, float deltaY)
     {
@@ -377,6 +525,11 @@ public class CropEditor : UnaryImageEditor
         {
             return;
         }
+        if (CorrectPerspective && !_freeformActive)
+        {
+            PaintCorners(e);
+            return;
+        }
 
         var offsetL = _cropL * ViewW;
         var offsetT = _cropT * ViewH;
@@ -439,6 +592,60 @@ public class CropEditor : UnaryImageEditor
             e.Graphics.DrawLine(handlePen, xMid, yMid - midHandleLen / 2f, xMid, yMid + midHandleLen / 2f);
             e.Graphics.DrawLine(handlePen, xMid - midHandleLen / 2f, yMid, xMid + midHandleLen / 2f, yMid);
         }
+    }
+
+    private void PaintCorners(PaintEventArgs e)
+    {
+        var corners = ViewCorners;
+        var fillColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
+        var handlePen = new Pen(_colorScheme.CropColor, HANDLE_WIDTH);
+
+        // Fade out the cropped-out portions of the image
+        using var fade = new GraphicsPath { FillMode = FillMode.Alternate };
+        fade.AddRectangle(ViewL, ViewT, ViewW, ViewH);
+        fade.StartFigure();
+        fade.AddLines(corners);
+        fade.CloseFigure();
+        e.Graphics.FillPath(fillColor, fade);
+
+        // Draw the sides too, as they have to be lined up with the sides of the page
+        e.Graphics.DrawPolygon(new Pen(_colorScheme.CropColor), corners);
+
+        float midHandleLen = HandleLength;
+        for (int i = 0; i < 4; i++)
+        {
+            var corner = corners[i];
+            var previous = corners[(i + 3) % 4];
+            var next = corners[(i + 1) % 4];
+            // For a small crop selection, we shrink the handles so they don't overlap
+            var previousHandleLen = Math.Min(HandleLength, corner.Distance(previous) / 5);
+            var nextHandleLen = Math.Min(HandleLength, corner.Distance(next) / 5);
+            midHandleLen = Math.Min(midHandleLen, nextHandleLen);
+
+            // Draw corner handle
+            e.Graphics.DrawLines(handlePen,
+                Towards(corner, previous, previousHandleLen),
+                corner,
+                Towards(corner, next, nextHandleLen));
+
+            // Draw edge handle
+            var edgeMid = (corner + next) / 2;
+            e.Graphics.DrawLine(handlePen,
+                Towards(edgeMid, corner, nextHandleLen / 2),
+                Towards(edgeMid, next, nextHandleLen / 2));
+        }
+
+        // Draw middle handle
+        var mid = ToView(_corners.Center);
+        midHandleLen /= 3;
+        e.Graphics.DrawLine(handlePen, mid.X, mid.Y - midHandleLen / 2f, mid.X, mid.Y + midHandleLen / 2f);
+        e.Graphics.DrawLine(handlePen, mid.X - midHandleLen / 2f, mid.Y, mid.X + midHandleLen / 2f, mid.Y);
+    }
+
+    private static PointF Towards(PointF from, PointF to, float distance)
+    {
+        var length = from.Distance(to);
+        return length > 0 ? from + (to - from) * (distance / length) : from;
     }
 
     [Flags]

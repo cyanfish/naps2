@@ -34,6 +34,8 @@ internal abstract class AbstractImageTransformer<TImage> where TImage : IMemoryI
                 return PerformTransform(image, rotationTransform);
             case CropTransform cropTransform:
                 return PerformTransform(image, cropTransform);
+            case PerspectiveTransform perspectiveTransform:
+                return PerformTransform(image, perspectiveTransform);
             case ScaleTransform scaleTransform:
                 return PerformTransform(image, scaleTransform);
             case ResizeTransform resizeTransform:
@@ -188,6 +190,26 @@ internal abstract class AbstractImageTransformer<TImage> where TImage : IMemoryI
         image.Dispose();
 
         return (TImage) result;
+    }
+
+    protected virtual TImage PerformTransform(TImage image, PerspectiveTransform transform)
+    {
+        if (transform.IsNull)
+        {
+            return image;
+        }
+        var (corners, width, height) = transform.ScaleTo(image.Width, image.Height);
+
+        // Each pixel of the result is a mix of several original pixels, which black & white can't represent
+        EnsurePixelFormat(ref image);
+        var result = (TImage) ImageContext.Create(width, height, image.PixelFormat);
+        result.SetResolution(image.HorizontalResolution, image.VerticalResolution);
+        result.OriginalFileFormat = image.OriginalFileFormat;
+        new PerspectiveImageOp(corners).Perform(image, result);
+        OptimizePixelFormat(image, ref result);
+        image.Dispose();
+
+        return result;
     }
 
     protected virtual TImage PerformTransform(TImage image, ScaleTransform transform)

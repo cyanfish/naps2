@@ -675,6 +675,12 @@ namespace NAPS2.Lang.Resources {
             }
         }
         
+        internal static string CorrectPerspective {
+            get {
+                return ResourceManager.GetString("CorrectPerspective", resourceCulture);
+            }
+        }
+        
         internal static string CoverageThreshold {
             get {
                 return ResourceManager.GetString("CoverageThreshold", resourceCulture);

@@ -428,7 +428,10 @@ internal class CommonTestScenarios : TestScenarioProvider
         {
             var images = LoadImages();
             return ShowForm<ImageEditorForm>(
-                [K(UiStrings.AutoCrop), K(UiStrings.ControlKey), K(UiStrings.AltKey), K(UiStrings.ShiftKey)],
+                [
+                    K(UiStrings.AutoCrop), K(UiStrings.CorrectPerspective), K(UiStrings.ControlKey),
+                    K(UiStrings.AltKey), K(UiStrings.ShiftKey)
+                ],
                 f => SetEditor<CropEditor>(f, images[0]),
                 before: f => TestScenarioUi.Click(TestScenarioUi.FindControl(f, UiStrings.Help, null, null)));
         });
